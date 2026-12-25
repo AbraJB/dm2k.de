@@ -7,7 +7,7 @@ const CONFIG = {
   // Dazu einmal https://discord.gg/UrXF2cfJ7F beitreten. Leer = kein Live-Status auf der Seite.
   discordId: "824036729932873748",
   twitch: "abrajb", // zeigt "Jetzt live", solange der Kanal streamt. Leer = aus
-  aimRekord: 83, // dein Rekord im Aim-Spiel, ab 1 müssen ihn die Besucher schlagen
+  aimRekord: 12025, // dein Rekord im Aim-Spiel, ab 1 müssen ihn die Besucher schlagen
   // art: "steam", "twitch", "instagram", "youtube" oder "tiktok"
   links: [
     { art: "steam", text: "Steam", url: "https://steamcommunity.com/id/abrajb/" },
