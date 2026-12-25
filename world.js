@@ -664,5 +664,28 @@ export function arena() {
   return o;
 }
 
+// ---------- Baustelle: ein Hammer setzt den Play-Knopf aus Blöcken zusammen ----------
+export function yard() {
+  const g = new T.Group(), core = new T.Group(); g.add(core); const dark = mat("#171022", { roughness: .5 }), violet = mat("#6a35ea"), steel = mat("#c9bce6", { metalness: 1, roughness: .22 }), lamp = glow(GREEN, 1.5);
+  const ring = new T.Group(); core.add(ring); mesh(new T.TorusGeometry(1.86, .17, 24, 110), violet, 0, 0, 0, ring); mesh(new T.TorusGeometry(1.86, .05, 12, 110), glow("#a071ff", 1.6), 0, 0, .17, ring); mesh(new T.CylinderGeometry(1.8, 1.8, .12, 80).rotateX(1.571), dark, 0, 0, -.18, ring);
+  const S = .36, cubes = []; [1, 3, 5, 6, 5, 3, 1].forEach((n, r) => { for (let i = 0; i < n; i++) { const o = mesh(box(S - .02, S - .02, .42, .05), (i + r) % 4 === 3 ? mat("#a4f79b", { roughness: .25 }) : mat("#4fd64c", { roughness: .3 }), 0, 0, 0, core); cubes.push({ o, home: new T.Vector3(-.82 + i * S, (3 - r) * S, .14) }); } });
+  cubes.sort((a, b) => a.home.y - b.home.y || a.home.x - b.home.x);
+  // Hütchen und Absperrung
+  const cone = (x, y, z, s) => { const c = new T.Group(); c.position.set(x, y, z); c.scale.setScalar(s); core.add(c); mesh(box(.86, .1, .86, .04), dark, 0, 0, 0, c); mesh(new T.CylinderGeometry(.07, .34, 1.05, 40), mat(GREEN), 0, .55, 0, c); mesh(new T.CylinderGeometry(.17, .235, .22, 40), mat(WHITE), 0, .58, 0, c); mesh(new T.CylinderGeometry(.275, .31, .1, 40), mat(WHITE), 0, .26, 0, c); return c; };
+  const cones = [cone(-2.35, -1.95, .9, 1), cone(2.45, -1.95, .5, .82), cone(-1.55, -2, 1.5, .62)];
+  const cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = 512; cv.height = 64; x.fillStyle = "#6df266"; x.fillRect(0, 0, 512, 64); x.fillStyle = "#08060d"; for (let i = -1; i < 9; i++) { x.beginPath(); x.moveTo(i * 64, 64); x.lineTo(i * 64 + 32, 64); x.lineTo(i * 64 + 80, 0); x.lineTo(i * 64 + 48, 0); x.fill(); } const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 6;
+  const fence = new T.Group(); fence.position.set(.75, -1.72, 1.55); fence.rotation.y = -.22; core.add(fence); mesh(box(2.3, .34, .1, .03), dark, 0, .2, 0, fence); mesh(new T.PlaneGeometry(2.24, .28), new T.MeshStandardMaterial({ map: tex, roughness: .45 }), 0, .2, .056, fence); const lights = [-.95, .95].map(v => { mesh(box(.09, .95, .09, .02), steel, v, .02, -.08, fence); mesh(box(.12, .07, .6, .02), dark, v, -.42, -.05, fence); const m = glow(GREEN, .2); mesh(new T.SphereGeometry(.13, 24, 16), m, v, .58, -.06, fence); const h = puff(GREEN, 0, fence); h.position.set(v, .58, 0); return { m, h }; });
+  const hammer = new T.Group(), swing = new T.Group(); g.add(hammer); hammer.add(swing); mesh(new T.CylinderGeometry(.07, .09, 1.5, 20), violet, 0, .75, 0, swing); mesh(new T.CylinderGeometry(.1, .1, .5, 20), dark, 0, .28, 0, swing); mesh(box(.78, .36, .36, .06), steel, 0, 1.58, 0, swing); mesh(box(.07, .4, .4, .02), lamp, -.24, 1.58, 0, swing);
+  const sparks = Array.from({ length: 18 }, () => mesh(new T.TetrahedronGeometry(.06), new T.MeshBasicMaterial({ color: "#d9ffcf" }), 0, 0, 0, core)), at = new T.Vector3(2, 0, 1), STEP = .2, N = cubes.length, HOLD = N * STEP + 3.4, LOOP = HOLD + 1.3; let t0 = 0, now = -9, hit = -9;
+  return { g, act() { const c = (now - t0) % LOOP; if (c < HOLD) t0 = now - HOLD; }, update(t, dt, still) {
+    if (t - now > .5) t0 = t; now = t; const c = still ? N * STEP + 1 : (t - t0) % LOOP, idx = Math.floor(c / STEP), busy = idx < N, burst = Math.max(0, c - HOLD), done = c > N * STEP && !burst, beat = done ? Math.max(0, 1 - (c - N * STEP) * 1.6) : 0;
+    core.rotation.set(0, Math.sin(t * .5) * .2 - .12, 0); g.position.y = .12 + Math.sin(t * .9) * .04; ring.scale.setScalar(1 + Math.sin(beat * Math.PI) * .07);
+    cubes.forEach(({ o, home }, i) => { const q = Math.min(1, Math.max(0, (c - i * STEP) / (STEP * .9))), e = 1 - (1 - q) ** 2; o.visible = q > 0 && burst < 1.25; const a = rnd(i) * 6.283, v = 1.5 + rnd(i + 5) * 3; o.position.set(home.x + Math.cos(a) * v * burst, home.y + (Math.sin(a) * v + 2) * burst - 5 * burst * burst, home.z + (1 - e) * 1.3 + burst * (1 + rnd(i + 3) * 3)); o.rotation.set(burst * 6 * rnd(i), burst * 7 * rnd(i + 1), 0); o.scale.setScalar((.4 + .6 * e) * (1 + Math.sin(beat * Math.PI) * .08) * Math.max(.001, 1 - Math.max(0, burst - .8) * 2.2)); });
+    const next = busy ? cubes[idx].home : null, f = (c % STEP) / STEP, k = 1 - Math.exp(-dt * 16); if (still) at.set(1.85, -.2, .9); else { at.x += ((next ? next.x + 1.25 : 2.1) - at.x) * k; at.y += ((next ? next.y - .95 : -.1 + Math.sin(t * 1.7) * .1) - at.y) * k; at.z += ((next ? 1.05 : .9) - at.z) * k; } hammer.position.copy(at); swing.rotation.set(-.25, 0, busy ? .75 - Math.sin(f * Math.PI) * .75 : -.35 + Math.sin(t * 1.4) * .08);
+    if (busy && f > .82) hit = t; sparks.forEach((s, i) => { const q = (t - hit) * 2.6 - rnd(i) * .1, h = cubes[Math.min(N - 1, idx)].home, a = i * 2.4; s.visible = q > 0 && q < 1 && busy; s.position.set(h.x + Math.cos(a) * q * .9, h.y + Math.sin(a) * q * .9, .5 + q * .6); s.scale.setScalar(1 - q); });
+    lights.forEach(({ m, h }, i) => { const v = Math.sin(t * 4.5 + i * Math.PI) > 0 ? 1 : 0; m.emissiveIntensity = .2 + v * 3; h.material.opacity = v * .7; }); cones.forEach((q, i) => { q.rotation.z = Math.sin(t * 9 + i) * .05 * (burst ? 1 : 0); q.position.y = -1.95 + (burst ? Math.abs(Math.sin(burst * 7 + i)) * .3 * Math.max(0, 1 - burst) : 0); });
+  } };
+}
+
 export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, basis: outpost, tresor: vault, ring: sword, block: island, ball: rocket };
 export { T };

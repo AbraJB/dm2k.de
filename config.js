@@ -5,14 +5,15 @@ const CONFIG = {
   discord: "AbraJB", // wird beim Klick kopiert
   // Lange Zahl, nicht der Name: Discord > Einstellungen > Erweitert > Entwicklermodus an, dann Rechtsklick auf dich > "Benutzer-ID kopieren".
   // Dazu einmal https://discord.gg/UrXF2cfJ7F beitreten. Leer = kein Live-Status auf der Seite.
-  discordId: "",
+  discordId: "824036729932873748",
   twitch: "abrajb", // zeigt "Jetzt live", solange der Kanal streamt. Leer = aus
-  aimRekord: 0, // dein Rekord im Aim-Spiel, ab 1 müssen ihn die Besucher schlagen
+  aimRekord: 83, // dein Rekord im Aim-Spiel, ab 1 müssen ihn die Besucher schlagen
   // art: "steam", "twitch", "instagram", "youtube" oder "tiktok"
   links: [
     { art: "steam", text: "Steam", url: "https://steamcommunity.com/id/abrajb/" },
     { art: "twitch", text: "Twitch", url: "https://www.twitch.tv/abrajb" },
     { art: "instagram", text: "Instagram", url: "https://www.instagram.com/_abrajb/" },
+    { art: "youtube", text: "YouTube", url: "https://www.youtube.com/@AbraTheGhost" },
   ],
   // bild = 3D-Welt: "gewehr", "ziel", "kristall", "generator", "globus", "basis", "tresor"
   // rang steht als "Höchster Rang: …", titel ohne Zusatz
@@ -37,7 +38,7 @@ const CONFIG = {
   // },
   projekte: [],
   projekteLeer: "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.",
-  // Clips erscheinen, sobald hier welche stehen. "spiel" muss so heißen wie oben:
+  // Solange hier keine Clips stehen, zeigt der Bereich die Baustelle. "spiel" muss so heißen wie oben:
   // { titel: "Mein Ace", spiel: "Valorant", url: "https://…" },
   // Links von Twitch und YouTube oder eigene Dateien ("clips/ace.mp4") laufen direkt auf der Seite.
   clips: [],
@@ -70,6 +71,7 @@ const CONFIG = {
     "Neuer eigener Rekord!": "New personal best!", "Du hast AbraJB geschlagen!": "You beat AbraJB!", "Geheimcode {x} gefunden": "Secret code {x} found", "{n} von {m}": "{n} of {m}",
     "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp doch mal was.": "There are {m} secret codes hidden on this page. Try typing something.",
     "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp mal öfter auf den Namen unter der Tastatur.": "There are {m} secret codes hidden on this page. Try tapping the name below the keyboard a few times.", "Clip ansehen": "Watch clip",
+    "Meine besten Clips kommen bald.": "My best clips are coming soon.",
     "OFFEN": "OPEN", "ideeHaben": "haveIdea", "programmieren": "writeCode", "testen": "test", "projekt": "project", "sprache": "language", "starten": "run",
   },
   // Audiodateien, laufen nacheinander und dann wieder von vorn

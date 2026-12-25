@@ -24,7 +24,11 @@ stage.style.height = (N * STEP + 1.08) * 100 + "svh";
 document.title = CONFIG.name;
 $("who").textContent = CONFIG.name; $("last").textContent = [...CONFIG.spiele].sort((a, b) => b.stunden - a.stunden)[0].name;
 say($("hint"), CONFIG.setupHinweis);
-if (!CONFIG.clips.length) { $("clips").remove(); document.querySelector('nav a[href="#clips"]').remove(); }
+const building = !CONFIG.clips.length;
+if (building) {
+  const c = $("clips"); c.className = "building"; $("cliplist").remove(); const tape = cls => { const b = make("div", "", c, "tape " + cls), r = make("div", "", b); b.ariaHidden = "true"; for (let i = 0; i < 16; i++) make("span", "Under Construction", r); };
+  tape("back"); const p = make("div", "", c); p.id = "yard"; make("canvas", "", p).ariaHidden = "true"; tape("front"); say(make("p", "", c, "soon"), "Meine besten Clips kommen bald.");
+}
 const letters = (w, h, n = 0) => [...w].forEach(c => make("i", c, h).style.setProperty("--n", n++));
 const time = (s, n) => tr(s.zeit).replace("{n}", num(n));
 const words = [CONFIG.name, ...CONFIG.spiele.map(s => s.name)].map((w, i) => {
@@ -140,7 +144,7 @@ const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null;
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, arena, WORLDS } = await import("./world.js?v=7");
+  const { T, environment, keyboard, computer, laptop, arena, yard, WORLDS } = await import("./world.js?v=8");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -184,6 +188,7 @@ try {
     draw(t, ps, dt) { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = Math.sin(t * .9) * .05 - (innerWidth < 760 ? .3 : 0); el.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); },
   }; });
   gl.aim = extra($("range"), root => { const o = arena(); root.add(o.g); gl.arena = o; return { size: v => { o.vis = v; }, draw: (...v) => o.update(...v) }; });
+  if (building) gl.yard = extra($("yard"), root => { const o = yard(); root.add(o.g); $("clips").addEventListener("click", () => o.act()); return { size: v => { root.scale.setScalar(Math.min(1.08, v / 5.6)); }, draw: (t, dt) => { root.position.y = .3; root.rotation.set(.1 + m.y * .1, m.x * .25, 0); o.update(t, dt, calm); } }; });
   gl.dev = extra(lab, root => { const o = laptop(); root.add(o.g); let vis = 10; gl.lab = o; lab.addEventListener("click", () => o.act()); return {
     size: v => { vis = v; },
     // c: 0 = Einstieg, 1 bis P = Projekte. Beim Wechsel dreht sich der Laptop einmal um sich selbst.
@@ -198,7 +203,7 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-const extras = await import("./extras.js?v=7").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+const extras = await import("./extras.js?v=8").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -251,6 +256,7 @@ function tick(ms) {
   const phone = innerWidth < 760, from = phone ? .78 : .68, span = phone ? .24 : .28;
   const ps = gear.map(d => { const y = d.getBoundingClientRect().top / innerHeight, p = clamp((.96 - y) / .18); if (d.p !== p) d.style.setProperty("--p", (d.p = p).toFixed(3)); return clamp((from - y) / span); });
   gl?.pc?.(t, ps, calm ? 1 : dt);
+  gl?.yard?.(t, dt);
   gl?.aim?.(ms / 1000, dt, ...(extras?.play(real) ?? [false, 0, 0]));
   if (!calm || extras?.busy()) queue();
 }
