@@ -13,6 +13,7 @@ document.title = CONFIG.name;
 $("who").textContent = CONFIG.name; $("last").textContent = [...CONFIG.spiele].sort((a, b) => b.stunden - a.stunden)[0].name;
 $("hint").textContent = CONFIG.setupHinweis;
 if (!CONFIG.clips.length) { $("clips").remove(); document.querySelector('nav a[href="#clips"]').remove(); }
+const letters = (w, h, n = 0) => [...w].forEach(c => make("i", c, h).style.setProperty("--n", n++));
 const time = (s, n) => s.zeit.replace("{n}", de(n));
 const words = [CONFIG.name, ...CONFIG.spiele.map(s => s.name)].map((w, i) => {
   const h = make(i ? "h2" : "h1", "", $("words")); h.ariaLabel = w; let n = 0;
@@ -40,6 +41,19 @@ const shots = CONFIG.clips.map(c => {
   const s = make("div", "", a, "shot"); s.innerHTML = '<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="29" fill="#6df266"/><path d="M23 17l20 12-20 12z" fill="#08060d"/></svg>';
   make("b", c.titel, a); make("span", c.spiel, a); return { s, i: CONFIG.spiele.findIndex(g => g.name === c.spiel) };
 });
+// Developing: ein Bildschirm pro Projekt
+const lab = $("lab"), P = CONFIG.projekte.length, devPal = [{ bg: "#1d0d4d", glow: "#6a35ea" }, { bg: "#052410", glow: "#12803a" }, { bg: "#08060d", glow: "#3a1a8a" }], devColor = i => devPal[i % 3];
+const drawer = $("play"), frame = drawer.querySelector("iframe"), local = u => !/^[a-z]+:/i.test(u);
+letters("Developing", $("devword")); $("devnote").textContent = P ? "" : CONFIG.projekteLeer; if (!P) $("developing").style.height = "140svh";
+const items = CONFIG.projekte.map(p => {
+  const e = make("article", "", $("projects"), "project"); make("h3", p.name, e); const facts = [p.sprache, p.version && "Version " + p.version, p.groesse].filter(Boolean); if (facts.length) make("div", facts.join(", "), e, "soft"); make("p", p.text, e);
+  const acts = make("div", "", e, "acts"), link = (text, url, cls) => { const a = make("a", text, acts, cls); a.href = url; if (!local(url)) { a.target = "_blank"; a.rel = "noopener"; } return a; };
+  if (p.download) { const a = link("", p.download, "get"); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5"/><path d="M4 21h16"/></svg>'; const s = make("span", "Herunterladen", a); a.ariaLabel = p.name + " herunterladen"; if (local(p.download)) a.download = ""; a.addEventListener("click", () => { gl?.lab?.drop(); tone(620, 140, .28, .35, "triangle"); s.textContent = "Download gestartet"; setTimeout(() => { s.textContent = "Herunterladen"; }, 2600); }); }
+  if (p.testen) { const a = link("Im Browser testen", p.testen); if (local(p.testen)) a.onclick = v => { v.preventDefault(); $("playname").textContent = p.name; $("playtab").href = frame.src = p.testen; drawer.showModal(); frame.focus(); }; }
+  if (p.code) link("Code ansehen", p.code);
+  return e;
+});
+$("playend").onclick = () => drawer.close(); drawer.onclose = () => { frame.src = "about:blank"; };
 const gear = CONFIG.setup.map(([k, v, url]) => { const d = make("div", "", $("gear")); make("dt", k, d); const e = make("dd", url ? "" : v, d); if (url) { const a = make("a", v, e); a.href = url; a.target = "_blank"; a.rel = "noopener"; } return e; });
 const bands = [...$("band").children]; bands.forEach(b => { for (let r = 0; r < 4; r++) CONFIG.spiele.forEach(s => make("span", s.name, b)); });
 
@@ -50,7 +64,7 @@ else { let line = 0, n = CONFIG.bio[0].length, dir = -1, wait = 45; $("bio").tex
 // Riesenwort: so breit wie möglich, die Schrift wird dafür gedehnt
 function fit() {
   const W = view.clientWidth, H = view.clientHeight, tall = W < H * .9;
-  words.forEach(h => {
+  [...words, $("devword")].forEach(h => {
     const two = h.querySelector(".gap") && (tall || h.ariaLabel.length > 13), lines = two ? 2 : 1;
     h.querySelectorAll(".gap").forEach(g => { g.textContent = g.dataset.join; if (two && g.classList.contains("last")) g.innerHTML = "<br>"; });
     const cap = H * (tall ? .3 / lines : lines > 1 ? .4 : .6); let size = 100, pick = 50;
@@ -65,7 +79,7 @@ let raw = 0, cur = 0, active = -1, started = false, boom = 0, A = 0, vA = 0, kic
 const unit = () => view.clientHeight * STEP;
 const go = i => scrollTo({ top: stage.offsetTop + clamp(i, 0, N) * unit(), behavior: calm ? "instant" : "smooth" });
 $("toGames").onclick = e => { e.preventDefault(); go(1); };
-document.querySelectorAll('nav a[href="#clips"],nav a[href="#setup"]').forEach(a => { a.onclick = e => { e.preventDefault(); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? "instant" : "smooth" }); }; });
+document.querySelectorAll('nav a:not(#toGames)').forEach(a => { a.onclick = e => { e.preventDefault(); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? "instant" : "smooth" }); }; });
 let down = null;
 view.addEventListener("pointerdown", e => { if (!e.target.closest("a,button")) down = { x: e.clientX, y: e.clientY }; });
 addEventListener("pointerup", e => { if (down) { const x = e.clientX - down.x; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(e.clientY - down.y)) go(Math.round(raw) - Math.sign(x)); else if (started && !gl?.tap(e)) kick = 1; } down = null; });
@@ -113,7 +127,7 @@ const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null;
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, WORLDS } = await import("./world.js");
+  const { T, environment, keyboard, computer, laptop, WORLDS } = await import("./world.js?v=2");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -142,20 +156,39 @@ try {
       renderer.render(scene, cam);
     },
   };
-  // Zweite Bühne: der PC im Setup-Bereich, wird erst aufgebaut, wenn er in die Nähe kommt
-  const pcBox = $("pc"); let pc;
-  const buildPc = () => {
-    const r2 = new T.WebGLRenderer({ canvas: pcBox.firstElementChild, antialias: true, alpha: true }), s2 = new T.Scene(), c2 = new T.PerspectiveCamera(32, 1, .1, 60), o = computer(), root = new T.Group();
-    r2.toneMapping = T.NeutralToneMapping; s2.environment = environment(r2); s2.add(root); root.add(o.g); const l = new T.DirectionalLight("#ffffff", 1.4), a = new T.PointLight("#6df266", 40, 14), b = new T.PointLight("#8a55ff", 40, 14); l.position.set(2, 4, 6); a.position.set(-3, 1, 4); b.position.set(4, -1, 3); s2.add(l, a, b); c2.position.z = 11;
-    const size = () => { const w = pcBox.clientWidth, h = pcBox.clientHeight; if (!w || !h) return; r2.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r2.setSize(w, h, false); c2.aspect = w / h; c2.updateProjectionMatrix(); root.scale.setScalar(Math.min(innerWidth < 760 ? 1.22 : 1.34, 6.31 * c2.aspect * .95 / 4)); };
-    size(); new ResizeObserver(size).observe(pcBox);
-    pc = (t, ps, dt) => { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = Math.sin(t * .9) * .05 - (innerWidth < 760 ? .3 : 0); pcBox.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); r2.render(s2, c2); };
+  // Weitere Bühnen (Laptop und PC), werden erst aufgebaut, wenn sie in die Nähe kommen
+  const extra = (el, build) => {
+    let run; const make3d = () => {
+      const r = new T.WebGLRenderer({ canvas: el.querySelector("canvas"), antialias: true, alpha: true }), s = new T.Scene(), c = new T.PerspectiveCamera(32, 1, .1, 60), root = new T.Group(); r.toneMapping = T.NeutralToneMapping; s.environment = environment(r); s.add(root); c.position.z = 11;
+      const l = new T.DirectionalLight("#ffffff", 1.4), a = new T.PointLight("#6df266", 40, 14), b = new T.PointLight("#8a55ff", 40, 14); l.position.set(2, 4, 6); a.position.set(-3, 1, 4); b.position.set(4, -1, 3); s.add(l, a, b);
+      const o = build(root, el); const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix(); o.size?.(6.31 * c.aspect); };
+      size(); new ResizeObserver(size).observe(el); return (...v) => { o.draw(...v); r.render(s, c); };
+    };
+    return (...v) => { const b = el.getBoundingClientRect(); if (b.top > innerHeight * 1.6 || b.bottom < 0) return; run ??= make3d(); if (b.top < innerHeight) run(...v); };
   };
-  gl.pc = (t, ps, dt) => { const b = pcBox.getBoundingClientRect(); if (b.top > innerHeight * 1.6 || b.bottom < 0) return; if (!pc) buildPc(); if (b.top < innerHeight) pc(t, ps, dt); };
+  gl.pc = extra($("pc"), (root, el) => { const o = computer(); root.add(o.g); return {
+    size: vis => root.scale.setScalar(Math.min(innerWidth < 760 ? 1.22 : 1.34, vis * .95 / 4)),
+    draw(t, ps, dt) { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = Math.sin(t * .9) * .05 - (innerWidth < 760 ? .3 : 0); el.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); },
+  }; });
+  gl.dev = extra(lab, root => { const o = laptop(); root.add(o.g); let vis = 10; gl.lab = o; lab.addEventListener("click", () => o.act()); return {
+    size: v => { vis = v; },
+    // c: 0 = Einstieg, 1 bis P = Projekte. Beim Wechsel dreht sich der Laptop einmal um sich selbst.
+    draw(t, dt, c, open) {
+      const small = innerWidth < 760, k = Math.min(1, c), turn = Math.sin((c - Math.floor(c)) * Math.PI) ** 2, now = Math.round(c);
+      o.show(now ? CONFIG.projekte[now - 1] : null);
+      root.scale.setScalar(small ? Math.min(.95, vis / 4.3) * (1 - k * .16) : Math.min(1.12, vis / 7.4) * (1 - k * .12)); root.position.set(small ? 0 : -vis * .235 * k, small ? (P ? k * 1.25 - .1 : .1) : (P ? -.25 : 0) + k * .25, 0);
+      o.body.rotation.set(.2 + (1 - open) * .35 + m.y * .12, c * Math.PI * 2 + k * .42 + m.x * .28 + Math.sin(t * .5) * .07, 0); o.body.position.y = Math.sin(t * .9) * .05;
+      o.update(t, dt, open * (1 - turn * .62), small ? .62 : 1 - k * .2);
+    },
+  }; });
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
-const sheets = document.querySelectorAll(".sheet");
-const paint = (e, i) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", PAL[i].bg); e.style.setProperty("--glow", PAL[i].glow); } };
+const sheets = view.querySelectorAll(".sheet");
+const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
+// Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
+const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
+const devSheets = lab.querySelectorAll(".sheet"); CONFIG.projekte.forEach((p, i) => { p.pal = devColor(i + 1); });
+let dev = 0;
 words.forEach((h, i) => { h.style.color = PAL[i].word; });
 
 let shake = 0, kickSpin = 0, spinV = 0, prev = 0, lastY = scrollY, vel = 0, slide = 0, counting = 0;
@@ -174,9 +207,7 @@ function tick(ms) {
   if (inStage) {
     raw = clamp((y - stage.offsetTop) / unit(), 0, N); const f = Math.floor(raw), goal = f + smooth((raw - f - .18) / .64);
     cur = calm ? Math.round(raw) : cur + (goal - cur) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - cur) < .0004) cur = goal;
-    const a = Math.min(N, Math.floor(cur)), b = Math.min(N, a + 1), k = cur - a;
-    // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
-    paint(sheets[0], a); paint(sheets[1], b); const x = 115 - k * 130; sheets[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; sheets[1].style.visibility = k > .001 ? "visible" : "hidden";
+    wipe(sheets, cur, N, i => PAL[i]);
     words.forEach((h, i) => {
       const d = i - cur, on = Math.abs(d) < .95; h.style.visibility = on ? "visible" : "hidden"; if (!on) return;
       h.style.setProperty("--d", d.toFixed(4)); h.style.transform = `translate(calc(-50% + ${(-m.x * 22).toFixed(1)}px),calc(-50% + ${(-m.y * 14).toFixed(1)}px))`;
@@ -192,7 +223,16 @@ function tick(ms) {
     slide += dt * (90 + Math.abs(vel) * 700);
     bands.forEach((b, i) => { const w = b.scrollWidth / 4, x = slide * (i ? .7 : 1) % w; b.style.transform = `translate3d(${i ? x - w : -x}px,0,0) skewX(${clamp(-vel * 9, -16, 16)}deg)`; });
   }
-  const ps = gear.map(d => { const p = clamp((innerHeight * .98 - d.getBoundingClientRect().top) / (innerHeight * .34)); if (d.p !== p) d.style.setProperty("--p", (d.p = p).toFixed(3)); return p; });
+  const H = lab.clientHeight, top = lab.parentElement.getBoundingClientRect().top;
+  if (top < H * 1.7 && lab.parentElement.getBoundingClientRect().bottom > 0) {
+    const r = -top / H, q = clamp(r, 0, P), f = Math.floor(q), goal = f + smooth((q - f - .18) / .64); dev = calm ? Math.round(q) : dev + (goal - dev) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - dev) < .0004) dev = goal;
+    wipe(devSheets, dev, P, devColor); const w = $("devword"), d = r < 0 ? -r * .6 : -dev; w.style.visibility = d > -.95 ? "visible" : "hidden"; w.style.setProperty("--d", calm ? 0 : d.toFixed(4)); if (calm && dev) w.style.visibility = "hidden";
+    items.forEach((e, i) => { const d = i + 1 - r; e.style.setProperty("--o", clamp(1.75 - Math.abs(d) * 2.7).toFixed(3)); e.style.setProperty("--d", calm ? 0 : d.toFixed(4)); });
+    gl?.dev?.(t, calm ? 5 : dt, dev, calm ? 1 : smooth((r + .72) / .66));
+  }
+  // Erst wird der Link lesbar, danach fliegt das passende Teil in den PC
+  const phone = innerWidth < 760, from = phone ? .78 : .68, span = phone ? .24 : .28;
+  const ps = gear.map(d => { const y = d.getBoundingClientRect().top / innerHeight, p = clamp((.96 - y) / .18); if (d.p !== p) d.style.setProperty("--p", (d.p = p).toFixed(3)); return clamp((from - y) / span); });
   gl?.pc?.(t, ps, calm ? 1 : dt);
   if (!calm) requestAnimationFrame(tick);
 }

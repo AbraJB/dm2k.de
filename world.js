@@ -447,5 +447,73 @@ export function computer() {
   } };
 }
 
+// ---------- Laptop für den Developing-Bereich ----------
+export function laptop() {
+  const g = new T.Group(), body = new T.Group(), signs = new T.Group(), W = 3.8, D = 2.5; g.add(body, signs);
+  const shell = mat("#241a3a", { metalness: .55, roughness: .3 }), dark = mat("#0d0a14", { roughness: .5 }), violet = mat("#5b28dc"), steel = mat("#c9bce6", { metalness: 1, roughness: .25 }), green = glow(GREEN, 1.3);
+  const base = new T.Group(), lid = new T.Group(); base.position.y = lid.position.y = -.95; lid.position.y += .1; lid.position.z = -D / 2 + .06; body.add(base, lid);
+  mesh(box(W, .17, D, .07), shell, 0, 0, 0, base); mesh(box(W - .3, .02, 1.28, .01), dark, 0, .085, -.3, base); mesh(box(1.2, .02, .72, .01), violet, 0, .085, .78, base); mesh(box(W - .5, .035, .02, .008), green, 0, -.02, D / 2, base);
+  mesh(new T.CylinderGeometry(.07, .07, W - .7, 24).rotateZ(Math.PI / 2), steel, 0, .1, -D / 2 + .05, base);
+  const cols = 14, rows = 5, total = cols * rows, caps = new T.InstancedMesh(box(.205, .07, .2, .03), mat("#ffffff", { roughness: .45 }), total), press = new Float32Array(total), M = new T.Matrix4(), col = new T.Color(); base.add(caps);
+  for (let i = 0; i < total; i++) caps.setColorAt(i, col.set(i === 0 || i === 41 ? GREEN : i % cols === cols - 1 || i % cols === 0 ? "#5b28dc" : "#2c2145"));
+  mesh(box(W, 2.44, .1, .07), shell, 0, 1.2, 0, lid); mesh(box(W - .1, 2.34, .02, .01), dark, 0, 1.2, .048, lid);
+  // Zeichen aus Röhren: auf dem Deckel und schwebend um den Laptop
+  const rod = (pts, r, m, parent) => { const v = pts.map(p => new T.Vector3(p[0], p[1], 0)); for (let i = 1; i < v.length; i++) { const a = v[i - 1], b = v[i], c = mesh(new T.CylinderGeometry(r, r, a.distanceTo(b), 18), m, 0, 0, 0, parent); c.position.copy(a).lerp(b, .5); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), b.clone().sub(a).normalize()); } v.forEach(p => mesh(new T.SphereGeometry(r, 18, 14), m, p.x, p.y, 0, parent)); };
+  const bend = (pts, r, m, parent) => { const c = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0], p[1], 0))); mesh(new T.TubeGeometry(c, 60, r, 16), m, 0, 0, 0, parent); for (const p of [pts[0], pts.at(-1)]) mesh(new T.SphereGeometry(r, 18, 14), m, p[0], p[1], 0, parent); };
+  const logo = new T.Group(); logo.position.set(0, 1.2, -.06); logo.rotation.y = Math.PI; lid.add(logo);
+  rod([[-.32, .3], [-.62, 0], [-.32, -.3]], .055, green, logo); rod([[.32, .3], [.62, 0], [.32, -.3]], .055, green, logo); rod([[.12, .36], [-.12, -.36]], .055, green, logo);
+  const brace = s => [[.26, .62], [.08, .56], [.02, .34], [0, .14], [-.18, 0], [0, -.14], [.02, -.34], [.08, -.56], [.26, -.62]].map(p => [p[0] * s, p[1]]), round = s => [[.18, .6], [-.04, .3], [-.1, 0], [-.04, -.3], [.18, -.6]].map(p => [p[0] * s, p[1]]);
+  const G = mat(GREEN), V = mat("#7a45f5"), L2 = mat(WHITE);
+  const list = [
+    [[-2.75, .75, -.6], m => bend(brace(1), .105, G, m), 1.25], [[2.75, .7, -.6], m => bend(brace(-1), .105, G, m), 1.25],
+    [[-2.35, -1.05, 1], m => rod([[.25, .32], [-.2, 0], [.25, -.32]], .1, V, m), .85], [[2.45, -.95, .9], m => rod([[-.25, .32], [.2, 0], [-.25, -.32]], .1, L2, m), .8],
+    [[-1.6, 2.15, -2.3], m => rod([[.16, .42], [-.16, -.42]], .1, L2, m), .8], [[1.7, 2.2, -2.3], m => { rod([[-.3, .14], [.3, .14]], .09, V, m); rod([[-.3, -.14], [.3, -.14]], .09, V, m); }, .85],
+    [[-3.3, -.4, -1.6], m => bend(round(1), .1, V, m), .9], [[3.35, -.1, -1.6], m => bend(round(-1), .1, V, m), .9],
+    [[.15, 2.75, -2.4], m => { mesh(new T.SphereGeometry(.13, 20, 16), G, 0, .24, 0, m); bend([[.02, -.12], [.03, -.24], [-.1, -.42]], .1, G, m); }, .9],
+  ].map(([home, build, size], i) => { const m = new T.Group(); build(m); signs.add(m); return { m, home: new T.Vector3(...home), size, i }; });
+  // Diskette, springt beim Herunterladen aus dem Bildschirm
+  const disk = new T.Group(); mesh(box(1, 1, .08, .04), violet, 0, 0, 0, disk); mesh(box(.52, .32, .1, .02), steel, .02, .34, 0, disk); mesh(box(.12, .22, .11, .01), dark, .14, .34, 0, disk); mesh(box(.74, .48, .092, .02), mat(WHITE), 0, -.2, 0, disk);
+  rod([[0, -.04], [0, -.32]], .03, green, disk); rod([[-.12, -.22], [0, -.34], [.12, -.22]], .03, green, disk); disk.children.slice(-8).forEach(c => { c.position.z += .06; }); disk.visible = false; g.add(disk);
+  // Bildschirm: Code tippt sich ein, danach schneidet sich das Projektbild ins Bild
+  const cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = 1152; cv.height = 720; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+  mesh(new T.PlaneGeometry(3.52, 2.2), new T.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 1.2, .062, lid);
+  const K = "#b99cff", S = "#6df266", C = "#f3effc", R = "#8f7fb5", q = v => ['"' + (v.length > 24 ? v.slice(0, 23) + "…" : v) + '"', S];
+  const idle = [[["while", K], [" (true) {", C]], [["  ideeHaben", S], ["();", C]], [["  programmieren", S], ["();", C]], [["  testen", S], ["();", C]], [["}", C]]];
+  let now, code = idle, count = 0, clock = 0, drawn = "", image = null, fly = 9, out = 0, lastN = 0;
+  const draw = (n, k, blink) => {
+    x.globalAlpha = 1; x.fillStyle = "#0b0714"; x.fillRect(0, 0, 1152, 720); x.fillStyle = "#1c1430"; x.fillRect(0, 0, 1152, 62);
+    ["#6df266", "#7a45f5", "#f3effc"].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(38 + i * 36, 31, 10, 0, 7); x.fill(); });
+    x.font = "600 50px ui-monospace, Consolas, Menlo, monospace"; x.textBaseline = "middle"; let y = 152, left = n, cx = 60, cy = y;
+    for (const line of code) { let px = 60; for (const [text, color] of line) { const part = text.slice(0, Math.max(0, left)); left -= text.length; x.fillStyle = color; x.fillText(part, px, y); px += x.measureText(part).width; if (part) { cx = px; cy = y; } } y += 86; }
+    if (blink) { x.fillStyle = S; x.fillRect(cx + 6, cy - 30, 26, 58); }
+    if (k > 0 && now) {
+      const e = 1220 - k * 1400; x.save(); x.beginPath(); x.moveTo(e + 130, 0); x.lineTo(1300, 0); x.lineTo(1300, 720); x.lineTo(e - 130, 720); x.clip();
+      if (image?.naturalWidth) { const s = Math.max(1152 / image.naturalWidth, 720 / image.naturalHeight), w = image.naturalWidth * s, h = image.naturalHeight * s; x.drawImage(image, (1152 - w) / 2, (720 - h) / 2, w, h); }
+      else {
+        const f = x.createLinearGradient(0, 0, 1152, 720); f.addColorStop(0, now.pal.glow); f.addColorStop(1, now.pal.bg); x.fillStyle = f; x.fillRect(0, 0, 1152, 720);
+        x.save(); x.globalAlpha = .16; x.fillStyle = "#fff"; for (let i = 0; i < 7; i++) { x.beginPath(); x.moveTo(i * 210 - 40, 0); x.lineTo(i * 210 + 40, 0); x.lineTo(i * 210 - 220, 720); x.lineTo(i * 210 - 300, 720); x.fill(); } x.restore();
+        x.textAlign = "center"; x.fillStyle = "#f3effc"; const name = now.name.toUpperCase(); x.font = "900 200px Anybody"; const w = x.measureText(name).width; x.font = `900 ${Math.min(230, 200 * 1010 / w)}px Anybody`; x.fillText(name, 576, now.sprache ? 335 : 370);
+        if (now.sprache) { x.font = "600 54px Rubik"; x.fillStyle = S; x.fillText(now.sprache, 576, 520); } x.textAlign = "left";
+      }
+      x.restore();
+    }
+    tex.needsUpdate = true;
+  };
+  return { g, body, act() { out = 0; for (let i = 0; i < 24; i++) press[Math.random() * total | 0] = 1; }, drop() { fly = 0; }, show(p) {
+    if (p === now && drawn) return; now = p; clock = 0; image = null; drawn = "x"; lastN = 0;
+    code = p ? [[["const", K], [" projekt = {", C]], [["  name: ", C], q(p.name), [",", C]], ...(p.sprache ? [[["  sprache: ", C], q(p.sprache), [",", C]]] : []), ...(p.version ? [[["  version: ", C], q(p.version), [",", C]]] : []), [["};", C]], [["starten", S], ["(projekt);", C]]] : idle;
+    count = code.flat().reduce((a, b) => a + b[0].length, 0); if (p?.bild) { image = new Image(); image.onload = () => { drawn = "x"; }; image.src = p.bild; }
+  }, update(t, dt, open, near) {
+    lid.rotation.x = Math.PI / 2 - .02 - open * 1.83; clock += open > .8 ? dt : 0;
+    const speed = now ? 1.5 : 3.4, loop = now ? clock : clock % 8.5, n = Math.min(count, Math.floor(loop / speed * count)), k = now ? Math.min(1, Math.max(0, (clock - speed - .35) / .55)) : 0, e = k * k * (3 - 2 * k), blink = n < count || (clock * 1.8 | 0) % 2 === 0, key = n + "|" + k.toFixed(3) + (k < 1 && blink);
+    if (key !== drawn) { draw(n, e, blink); drawn = key; } if (n > lastN) press[(n * 37 + 11) % total] = 1; lastN = n;
+    for (let i = 0; i < total; i++) { press[i] *= Math.exp(-dt * 11); const r = i / cols | 0; caps.setMatrixAt(i, M.makeTranslation((i % cols - (cols - 1) / 2) * .24, .12 - press[i] * .045, -.8 + r * .25)); } caps.instanceMatrix.needsUpdate = true;
+    // Zeichen fliegen beim Aufklappen aus dem Bildschirm auf ihre Plätze
+    out += ((open > .55 ? 1 : 0) - out) * (1 - Math.exp(-dt * 3.2)); green.emissiveIntensity = .5 + open * .9 + Math.sin(t * 2.4) * .2;
+    list.forEach(({ m, home, size, i }) => { const b = Math.min(1, Math.max(0, out * 1.5 - i * .055)), p = 1 - (1 - b) ** 3; m.position.set(home.x * near * p, .2 + (home.y - .2) * p + Math.sin(t * .9 + i * 2) * .1 * p + Math.sin(p * Math.PI) * .7, home.z * p - .6 * (1 - p)); m.scale.setScalar(size * p + .001); m.rotation.set(Math.sin(t * .6 + i) * .25, Math.sin(t * .5 + i * 1.7) * .6 + (1 - p) * 7, Math.sin(t * .4 + i * 3) * .16); });
+    if (fly < 9) { fly += dt; const a = Math.min(1, fly / .5), up = 1 - (1 - a) ** 3, f = Math.max(0, fly - .75); disk.visible = fly < 2; disk.position.set(0, .3 + up * .35 - f * f * 9, -.6 + up * 3); disk.scale.setScalar(.15 + up * .95); disk.rotation.set(f * 1.5, (1 - up) * 9 + Math.sin(fly * 2) * .2, (1 - up) * -2 + f * .8); }
+  } };
+}
+
 export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, ring: sword, block: island, ball: rocket };
 export { T };

@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://dm2k.de/"><meta property="og:title" content="AbraJB">
 <meta property="og:description" content="Meine Spiele, meine Ränge und mein PC-Setup."><meta property="og:image" content="https://dm2k.de/vorschau.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6a35ea">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=2">
 </head><body>
 <aside id="music" aria-label="Musik" hidden>
   <div><button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="wave" d="M15 8.5a5 5 0 010 7M17.5 5.5a9 9 0 010 13"/><path class="mute" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button>
@@ -18,7 +18,7 @@
   <div class="sheet"></div><div class="sheet"></div>
   <div id="words"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
-  <nav><a href="#spiele" id="toGames">Spiele</a><a href="#clips">Clips</a><a href="#setup">Setup</a></nav>
+  <nav><a href="#spiele" id="toGames">Spiele</a><a href="#developing">Developing</a><a href="#clips">Clips</a><a href="#setup">Setup</a></nav>
   <div id="panels">
     <div class="panel hero" data-i="0">
       <div><p id="who" aria-hidden="true"></p><p id="bio"></p><p class="soft">Am meisten gespielt: <b id="last"></b></p></div>
@@ -29,8 +29,13 @@
   <button id="enter"><span>Klicken zum Starten</span></button>
 </div></header>
 <div id="band" aria-hidden="true"><div></div><div></div></div>
+<div id="developing" role="region" aria-label="Developing">
+  <div id="lab"><div class="sheet"></div><div class="sheet"></div><h2 id="devword" aria-label="Developing"></h2><canvas aria-hidden="true"></canvas><p id="devnote"></p></div>
+  <div id="projects"></div>
+</div>
 <section id="clips"><h2>Clips</h2><div id="cliplist"></div></section>
 <section id="setup"><h2>Mein Setup</h2><div class="build"><div><dl id="gear"></dl><p id="hint" class="soft"></p></div><div id="pc" aria-hidden="true"><canvas></canvas></div></div></section>
 <footer><h2>Lust auf eine Runde?</h2><button id="copy2"></button></footer>
-<script src="config.js"></script><script src="icons.js"></script><script type="module" src="app.js"></script>
+<dialog id="play" aria-labelledby="playname"><div><b id="playname"></b><a id="playtab" target="_blank" rel="noopener">Neuer Tab</a><button id="playend">Schließen</button></div><iframe title="Programm testen" allow="fullscreen; gamepad; autoplay"></iframe></dialog>
+<script src="config.js?v=2"></script><script src="icons.js?v=2"></script><script type="module" src="app.js?v=2"></script>
 </body></html>

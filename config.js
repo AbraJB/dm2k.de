@@ -19,6 +19,16 @@ const CONFIG = {
     { name: "Dead by Daylight", bild: "generator", stunden: 500, zeit: "{n}+ Std.", rang: "Iridescent 1", info: "The Huntress Main" },
     { name: "GeoGuessr", bild: "globus", stunden: 700, zeit: "{n}+ Std.", rang: "Champion", info: "No Move Player" },
   ],
+  // Eigene Programme im Bereich "Developing". Nur "name" und "text" sind Pflicht:
+  // {
+  //   name: "Mein Programm", text: "Was es kann, in ein bis zwei Sätzen.",
+  //   sprache: "Python", version: "1.0", groesse: "12 MB",
+  //   download: "downloads/mein-programm.zip",  // Datei im Ordner downloads oder ein Link
+  //   testen: "projekte/mein-spiel/index.html", // läuft direkt auf der Seite, Links öffnen einen neuen Tab
+  //   code: "https://github.com/…", bild: "projekte/mein-spiel/bild.jpg",
+  // },
+  projekte: [],
+  projekteLeer: "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.",
   // Clips erscheinen, sobald hier welche stehen. "spiel" muss so heißen wie oben:
   // { titel: "Mein Ace", spiel: "Valorant", url: "https://…" },
   clips: [],
