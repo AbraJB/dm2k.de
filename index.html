@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://dm2k.de/"><meta property="og:title" content="AbraJB">
 <meta property="og:description" content="Meine Spiele, meine Ränge und mein PC-Setup."><meta property="og:image" content="https://dm2k.de/vorschau.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6a35ea">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head><body>
 <button id="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg><span></span></button>
 <aside id="music" data-l="Musik" hidden>
@@ -19,7 +19,7 @@
   <div class="sheet"></div><div class="sheet"></div>
   <div id="words"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
-  <nav><a href="#spiele" id="toGames" data-t>Spiele</a><a href="#developing">Developing</a><a href="#setup">Setup</a><a href="#clips">Clips</a><a href="#aim">Aim</a><a id="onair" target="_blank" rel="noopener" hidden><i></i><span data-t>Jetzt live</span></a></nav>
+  <nav><a href="#spiele" id="toGames" data-t>Spiele</a><a href="#developing">Developing</a><a href="#setup">Setup</a><a href="#clips">Clips</a><a href="#aim">Aim</a><a href="#musik" data-t>Musik</a><a id="onair" target="_blank" rel="noopener" hidden><i></i><span data-t>Jetzt live</span></a></nav>
   <div id="panels">
     <div class="panel hero" data-i="0">
       <div><p id="who" aria-hidden="true"></p><p id="bio"></p><button id="now" hidden><i></i><span></span></button><p class="soft"><span data-t>Am meisten gespielt: </span><b id="last"></b></p></div>
@@ -43,9 +43,13 @@
   <div id="aimtop" aria-hidden="true" hidden><b id="aimtime"></b><b id="aimscore"></b><div id="aimbar"></div></div>
   <div id="aimbox"><h2 data-t>Aim-Spiel</h2><p id="aimsay" role="status"></p><p id="aimsub" class="soft"></p><button id="aimgo"></button></div>
 </section>
+<div id="levels" class="gap" aria-hidden="true"><canvas></canvas></div>
+<section id="musik"><div id="deck"><canvas aria-hidden="true"></canvas></div>
+  <div id="song"><h2 data-t>Musik</h2><p id="songnow"></p><p id="songname"></p><p id="songby" class="soft"></p><div id="songbar" hidden><i></i><span></span><span></span></div><a id="songgo" target="_blank" rel="noopener" hidden></a></div>
+</section>
 <div id="keys" aria-hidden="true"></div>
-<footer><h2 data-t>Lust auf eine Runde?</h2><button id="copy2"></button><p id="hunt"></p></footer>
+<footer><h2 data-t>Lust auf eine Runde?</h2><button id="copy2"></button><div id="visits" hidden><div aria-hidden="true"></div><p data-t>Besuche auf dieser Seite</p></div><p id="hunt"></p></footer>
 <div id="toast" role="status"></div>
 <dialog id="play" aria-labelledby="playname"><div><b id="playname"></b><a id="playtab" target="_blank" rel="noopener" data-t>Neuer Tab</a><button id="playend" data-t>Schließen</button></div><iframe title="Programm testen" allow="fullscreen; gamepad; autoplay"></iframe></dialog>
-<script src="config.js?v=13"></script><script src="icons.js?v=13"></script><script type="module" src="app.js?v=13"></script>
+<script src="config.js?v=14"></script><script src="icons.js?v=14"></script><script type="module" src="app.js?v=14"></script>
 </body></html>

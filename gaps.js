@@ -1,7 +1,7 @@
 // Übergänge zwischen den Abschnitten. Jeder passt zu dem, was danach kommt.
 const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-export default function ({ $, make, clamp, calm, click, name, games, pictures, devColor }) {
+export default function ({ $, make, clamp, calm, click, name, games, pictures, devColor, playing }) {
   const vh = () => innerHeight;
   // Zeichenfläche, die nur arbeitet, solange der Übergang im Bild ist
   const surface = (el, ratio, build, draw) => {
@@ -18,10 +18,10 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     const S = Math.min(W * .4, H * .44, 270), cx = W / 2, cy = H / 2, small = W < 760, inner = small ? 6 : 10, outer = small ? 3 : 7, traces = [], pins = [];
     const add = (pts, low, n) => { let L = 0; for (let i = 1; i < pts.length; i++) L += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); traces.push({ pts, L, low, late: rnd(n) * .3, speed: 150 + rnd(n + 50) * 130, shift: rnd(n + 90) * 900 }); };
     for (const low of [0, 1]) {
-      const Y = y => low ? H - y : y, end = (n, max) => Math.min(max - 16, 16 + rnd(n) * H * .12);
+      const Y = y => low ? H - y : y, end = (n, max) => Math.min(max - 14, 16 + rnd(n) * H * .12);
       for (let i = 0; i < inner; i++) {
-        const o = (i + .5) / inner - .5, px = cx + o * S * .84, sx = cx + o * S * (small ? 1.7 : 1.9), dx = Math.abs(sx - px), y2 = cy - S / 2 - 16 - (1 - Math.abs(o) * 2) * 8;
-        add([[sx, Y(end(i + low * 40, y2 - dx))], [sx, Y(y2 - dx)], [px, Y(y2)], [px, Y(cy - S / 2)]], low, i + low * 40); pins.push([px, Y(cy - S / 2 - 5), 0]);
+        const o = (i + .5) / inner - .5, px = cx + o * S * .84, sx = cx + o * S * (small ? 1.7 : 1.9), y2 = cy - S / 2 - 16 - (1 - Math.abs(o) * 2) * 8, dx = Math.min(Math.abs(sx - px), y2 - 32);
+        add([[px + Math.sign(o) * dx, Y(end(i + low * 40, y2 - dx))], [px + Math.sign(o) * dx, Y(y2 - dx)], [px, Y(y2)], [px, Y(cy - S / 2)]], low, i + low * 40); pins.push([px, Y(cy - S / 2 - 5), 0]);
       }
       for (const side of [-1, 1]) for (let i = 0; i < outer; i++) {
         const from = S * (small ? .92 : 1.16), sx = cx + side * (from + (W / 2 - from) * (i + .4) / outer), py = cy - S * .42 + S * .36 * i / Math.max(1, outer - 1), k = 26 + i * 3, n = i + side * 9 + low * 70 + 200;
@@ -85,12 +85,22 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     }
   });
 
-  // ---------- Aim zum Schluss: Tastenreihen, die sich selbst tippen ----------
+  // ---------- Aim zu Musik: Ein Equalizer wächst in den violetten Bereich ----------
+  const levels = surface($("levels"), 1.5, W => { const n = Math.max(12, Math.min(44, Math.round(W / 44))); return Array.from({ length: n }, (_, i) => ({ i, h: 0, peak: 0, fall: 0 })); }, (c, bars, W, H, top, t, dt) => {
+    const p = calm ? 1 : clamp((vh() - top) / (H * 1.05)), step = W / bars.length, gap = step * .2, tempo = playing() ? 1.7 : 1;
+    for (const b of bars) {
+      const x = b.i / bars.length, wave = .5 + .22 * Math.sin(t * 2.1 * tempo + b.i * .55) + .16 * Math.sin(t * 3.7 * tempo - b.i * .9) + .12 * Math.sin(t * 6.1 * tempo + b.i * 2.3), hill = .55 + .45 * Math.sin(x * Math.PI * 3 + 1) ** 2, want = H * .84 * p * wave * hill;
+      b.h += (want - b.h) * (calm ? 1 : 1 - Math.exp(-dt * 14)); if (b.h >= b.peak) { b.peak = b.h; b.fall = 0; } else { b.fall += dt * 420; b.peak = Math.max(b.h, b.peak - b.fall * dt); }
+      c.fillStyle = "#2b1178"; c.fillRect(b.i * step + gap / 2, H - b.h, step - gap, b.h + 1); c.fillStyle = "#6df266"; c.fillRect(b.i * step + gap / 2, H - b.peak - step * .3, step - gap, step * .18);
+    }
+  });
+
+  // ---------- Musik zum Schluss: Tastenreihen, die sich selbst tippen ----------
   const keys = $("keys"), caps = []; let typed = -1;
   ["GOOD GAME", "WELL PLAYED"].forEach((line, r) => { const row = make("div", "", keys); [...line].forEach((l, i) => { const k = make("span", "", row), b = make("b", l === " " ? "" : l, k); if (l === " ") b.className = "v"; else if ((i + r * 2) % 4 === 1) b.className = "g"; k.onpointerdown = () => { b.classList.add("down"); click(); setTimeout(() => b.classList.remove("down"), 160); }; caps.push({ k, b, row: r, x: i / line.length }); }); });
 
   return (t, dt, vel) => {
-    circuit(t, dt); shooting(t, dt);
+    circuit(t, dt); shooting(t, dt); levels(t, dt);
     if (!calm) {
       let b = film.getBoundingClientRect(); reel += dt * (55 + Math.min(6, Math.abs(vel)) * 620);
       if (b.top < vh() * 1.2 && b.bottom > -80) strip.style.transform = `translate3d(${(reel % (strip.scrollWidth / 4) - strip.scrollWidth / 4).toFixed(1)}px,0,0)`;

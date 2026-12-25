@@ -687,5 +687,49 @@ export function yard() {
   } };
 }
 
+// ---------- Plattenspieler ----------
+export function turntable(name) {
+  const g = new T.Group(), deck = new T.Group(), X = -.5; g.add(deck);
+  const shell = mat("#1b1230", { metalness: .4 }), steel = mat("#d8caf2", { metalness: 1, roughness: .2 }), green = glow(GREEN, 1.4), violet = mat("#6a35ea"), dark = mat("#0d0a14");
+  mesh(box(4.9, .46, 3.7, .16), shell, 0, 0, 0, deck); mesh(box(4.94, .05, 3.74, .02), green, 0, -.07, 0, deck);
+  for (const [x, z] of [[-2, -1.4], [2, -1.4], [-2, 1.4], [2, 1.4]]) mesh(new T.CylinderGeometry(.24, .28, .2, 28), dark, x, -.32, z, deck);
+  // Platte mit Rillen, das Etikett zeigt das Cover
+  const plate = new T.Group(); plate.position.set(X, .27, 0); deck.add(plate); mesh(new T.CylinderGeometry(1.62, 1.66, .12, 80), steel, 0, 0, 0, plate);
+  const beads = new T.InstancedMesh(new T.BoxGeometry(.05, .05, .03), green, 72), M = new T.Matrix4(); plate.add(beads); for (let i = 0; i < 72; i++) { const a = i / 72 * 6.2832; M.makeRotationY(-a + Math.PI / 2).setPosition(Math.cos(a) * 1.65, 0, Math.sin(a) * 1.65); beads.setMatrixAt(i, M); }
+  const canvas = s => { const c = document.createElement("canvas"); c.width = c.height = s; return [c, c.getContext("2d")]; };
+  const [gc, gx] = canvas(1024); gx.fillStyle = "#0b0812"; gx.fillRect(0, 0, 1024, 1024); for (let r = 190; r < 506; r += 3.2) { const quiet = [262, 335, 412].some(q => Math.abs(r - q) < 4); gx.strokeStyle = quiet ? "#050308" : `rgb(${40 + rnd(r) * 26} ${32 + rnd(r) * 22} ${58 + rnd(r) * 34})`; gx.lineWidth = quiet ? 5 : 1.5; gx.beginPath(); gx.arc(512, 512, r, 0, 7); gx.stroke(); }
+  // Lichtkeile, damit man das Drehen sieht
+  for (const a of [.4, 3.55]) { const w = gx.createConicGradient(a, 512, 512); w.addColorStop(0, "rgb(150 110 255/0)"); w.addColorStop(.05, "rgb(150 110 255/.3)"); w.addColorStop(.1, "rgb(150 110 255/0)"); gx.fillStyle = w; gx.beginPath(); gx.arc(512, 512, 506, 0, 7); gx.arc(512, 512, 190, 0, 7, true); gx.fill(); }
+  const groove = new T.CanvasTexture(gc); groove.colorSpace = T.SRGBColorSpace; groove.anisotropy = 8; const vinyl = mat("#0b0812"), disc = mesh(new T.CylinderGeometry(1.52, 1.52, .05, 96), [vinyl, new T.MeshPhysicalMaterial({ map: groove, roughness: .34, clearcoat: .7, clearcoatRoughness: .25 }), vinyl], 0, .09, 0, plate);
+  const [lc, lx] = canvas(512), [sc, sx] = canvas(512), label = new T.CanvasTexture(lc), art = new T.CanvasTexture(sc); for (const q of [label, art]) { q.colorSpace = T.SRGBColorSpace; q.anisotropy = 8; }
+  mesh(new T.CircleGeometry(.56, 64).rotateX(-Math.PI / 2), new T.MeshStandardMaterial({ map: label, roughness: .6 }), 0, .12, 0, plate); mesh(new T.CylinderGeometry(.035, .035, .18, 16), steel, 0, .18, 0, plate);
+  // Hülle hinter dem Gerät
+  const sleeve = new T.Group(); mesh(box(2.5, 2.5, .07, .02), dark, 0, 0, 0, sleeve); mesh(new T.PlaneGeometry(2.44, 2.44), new T.MeshStandardMaterial({ map: art, roughness: .5 }), 0, 0, .04, sleeve); sleeve.position.set(-1.05, 1.25, -2.25); sleeve.rotation.set(-.16, .12, .06); deck.add(sleeve);
+  // Tonarm: wandert mit dem Lied nach innen
+  const arm = new T.Group(); arm.position.set(1.8, .5, -1.15); deck.add(arm); mesh(new T.CylinderGeometry(.3, .34, .34, 40), shell, 1.8, .32, -1.15, deck); mesh(new T.CylinderGeometry(.16, .16, .3, 32), steel, 0, 0, 0, arm);
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0, .1, -.55], [0, .1, .2], [.06, .1, 1], [0, .06, 1.9]].map(p => new T.Vector3(...p))), 50, .045, 14), steel, 0, 0, 0, arm); mesh(new T.CylinderGeometry(.17, .17, .32, 30).rotateX(Math.PI / 2), violet, 0, .1, -.62, arm); mesh(box(.2, .1, .42, .04), green, 0, .02, 2.08, arm); mesh(new T.ConeGeometry(.03, .1, 10).rotateX(Math.PI), steel, 0, -.07, 2.2, arm);
+  // Regler und Knöpfe
+  mesh(box(.12, .03, 1.1, .01), dark, 2.05, .235, .75, deck); const fader = mesh(box(.3, .12, .16, .04), violet, 2.05, .28, .6, deck); const knob = mesh(new T.CylinderGeometry(.19, .21, .12, 32), green, -2.1, .28, 1.45, deck); mesh(new T.CylinderGeometry(.11, .12, .1, 28), violet, 1.55, .27, 1.52, deck);
+  // Noten schweben auf, solange Musik läuft
+  const notes = [GREEN, "#9a70ff", WHITE, GREEN, "#9a70ff"].map((c, i) => {
+    const n = new T.Group(), m = mat(c), two = i % 2; const head = x => { const h = mesh(new T.SphereGeometry(.17, 24, 18), m, x, 0, 0, n); h.scale.set(1.2, .85, .8); h.rotation.z = .4; mesh(new T.CylinderGeometry(.04, .04, .8, 14), m, x + .16, .4, 0, n); };
+    head(0); if (two) { head(.6); const b = mesh(box(.72, .15, .1, .04), m, .46, .8, 0, n); b.rotation.z = .02; } else { const f = mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[.16, .8, 0], [.3, .62, 0], [.46, .5, 0], [.4, .25, 0]].map(p => new T.Vector3(...p))), 24, .045, 10), m, 0, 0, 0, n); f.position.z = 0; }
+    g.add(n); return n;
+  });
+  const cover = im => {
+    for (const [c, x, q] of [[lc, lx, label], [sc, sx, art]]) {
+      if (im) x.drawImage(im, 0, 0, 512, 512); else { const v = x.createLinearGradient(0, 0, 512, 512); v.addColorStop(0, "#6df266"); v.addColorStop(.5, "#6df266"); v.addColorStop(.5, "#6a35ea"); v.addColorStop(1, "#6a35ea"); x.fillStyle = v; x.fillRect(0, 0, 512, 512); x.fillStyle = "#08060d"; x.textAlign = "center"; x.font = `900 ${c === lc ? 84 : 118}px Anybody, sans-serif`; x.fillText(name, 256, c === lc ? 160 : 292, 440); }
+      q.needsUpdate = true;
+    }
+  }; cover();
+  let speed = 0, swing = 0, push = 0, spin = 0;
+  return { g, disc, cover, scratch() { push = -13; }, update(t, dt, on, part) {
+    speed += ((on ? 3.5 : 0) - speed) * (1 - Math.exp(-dt * 1.6)); push *= Math.exp(-dt * 5); spin += (speed + push) * dt; plate.rotation.y = -spin;
+    const want = on ? .5 + part * .27 : 0; swing += (want - swing) * (1 - Math.exp(-dt * 2.2)); arm.rotation.y = -swing; arm.rotation.x = -.1 * Math.min(1, Math.abs(want - swing) * 6) - (on ? 0 : .02); fader.position.z = .75 + Math.sin(t * .3) * .12; knob.material.emissiveIntensity = on ? 1.4 + Math.sin(t * 6) * .4 : .25;
+    const live = Math.min(1, speed / 3.5); beads.visible = true; notes.forEach((n, i) => { const k = (t * .16 + i / 5) % 1, a = i * 1.9 + t * .12; n.position.set(Math.sin(a) * 2.1 + (i - 2) * .35, .7 + k * 2.6, .6 + Math.cos(a) * .7); n.rotation.set(0, Math.sin(t + i) * .5, Math.sin(t * .9 + i * 2) * .25); n.scale.setScalar(live * Math.sin(k * Math.PI) ** .6 * .8 + .0001); });
+    sleeve.position.y = 1.25 + Math.sin(t * 1.1) * .03; deck.position.y = on ? Math.abs(Math.sin(t * 4)) * .025 * live : 0;
+  } };
+}
+
 export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, basis: outpost, tresor: vault, ring: sword, block: island, ball: rocket };
 export { T };

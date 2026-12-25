@@ -14,7 +14,8 @@ export default ({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, w
     const acts = d.activities ?? [], game = acts.find(a => a.type === 0 && CONFIG.spiele.some(s => plain(a.name).includes(plain(s.name)))) ?? acts.find(a => a.type === 0);
     const i = game ? CONFIG.spiele.findIndex(s => plain(game.name).includes(plain(s.name))) : -1;
     status = game ? { game: i < 0 ? game.name : CONFIG.spiele[i].name } : d.spotify ? { song: `${d.spotify.song} (${d.spotify.artist})` } : d.discord_status !== "offline" ? {} : null;
-    chip.hidden = !status; chip.disabled = i < 0; chip.onclick = () => go(i + 1); dots.forEach((b, n) => b.classList.toggle("live", i >= 0 && n === i + 1));
+    document.dispatchEvent(new CustomEvent("song", { detail: d.spotify ?? null }));
+    chip.hidden = !status; chip.disabled = i < 0 && !status?.song; chip.onclick = () => status?.song ? $("musik").scrollIntoView({ behavior: calm ? "instant" : "smooth" }) : go(i + 1); dots.forEach((b, n) => b.classList.toggle("live", i >= 0 && n === i + 1));
     chipText();
     byDiscord = acts.some(a => a.type === 1); air();
   }

@@ -7,6 +7,10 @@ const CONFIG = {
   // Dazu einmal https://discord.gg/UrXF2cfJ7F beitreten. Leer = kein Live-Status auf der Seite.
   discordId: "824036729932873748",
   twitch: "abrajb", // zeigt "Jetzt live", solange der Kanal streamt. Leer = aus
+  // Link zu deiner Spotify-Playlist oder deinem Profil, erscheint im Bereich "Musik". Leer = nur die Live-Anzeige.
+  // Für die Live-Anzeige muss Spotify in Discord verbunden sein (Einstellungen > Verknüpfungen, "Spotify als Status anzeigen").
+  spotify: "",
+  zaehler: true, // Besucherzähler ganz unten, false = aus
   aimRekord: 12025, // dein Rekord im Aim-Spiel, ab 1 müssen ihn die Besucher schlagen
   // art: "steam", "twitch", "instagram", "youtube" oder "tiktok"
   links: [
@@ -64,6 +68,8 @@ const CONFIG = {
     "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.": "My own programs are coming soon, ready to download and try out.",
     "Herunterladen": "Download", "Download gestartet": "Download started", "Im Browser testen": "Try in browser", "Code ansehen": "View code", "Neuer Tab": "New tab", "Schließen": "Close", "Programm testen": "Try the program",
     "Discord-Name kopieren": "Copy Discord name", "Discord-Name kopiert.": "Discord name copied.", "Kopiert!": "Copied!",
+    "Läuft gerade auf Spotify": "Playing on Spotify right now", "Gerade läuft nichts.": "Nothing playing right now.", "Sobald ich Spotify anmache, siehst du hier live, was ich höre.": "As soon as I start Spotify, you can see live what I'm listening to.", "von {x}": "by {x}", "In Spotify anhören": "Listen on Spotify", "Mein Spotify-Profil": "My Spotify profile",
+    "Besuche auf dieser Seite": "Visits to this page",
     "Musik": "Music", "Lautstärke": "Volume", "Musik einschalten": "Turn music on", "Musik ausschalten": "Turn music off", "Spiel wählen": "Choose a game",
     "Spielt gerade {x}": "Playing {x} right now", "Hört gerade {x}": "Listening to {x} right now", "Gerade online": "Online right now", "Jetzt live": "Live now",
     "Aim-Spiel": "Aim game", "Aim": "Aim", "20 Sekunden. Triff so viele Ziele, wie du kannst.": "20 seconds. Hit as many targets as you can.", "Spiel starten": "Start game", "Nochmal": "Play again",
