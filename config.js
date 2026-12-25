@@ -9,7 +9,7 @@ const CONFIG = {
     { art: "twitch", text: "Twitch", url: "https://www.twitch.tv/abrajb" },
     { art: "instagram", text: "Instagram", url: "https://www.instagram.com/_abrajb/" },
   ],
-  // bild = 3D-Welt: "gewehr", "ziel", "kristall", "generator", "globus", "basis"
+  // bild = 3D-Welt: "gewehr", "ziel", "kristall", "generator", "globus", "basis", "tresor"
   // rang steht als "Höchster Rang: …", titel ohne Zusatz
   // Weitere fertige Welten: "ring" (Schwert), "block" (Insel), "ball" (Auto und Ball)
   // zeit: {n} wird durch die Stunden ersetzt und hochgezählt
@@ -20,6 +20,7 @@ const CONFIG = {
     { name: "Dead by Daylight", bild: "generator", stunden: 500, zeit: "{n}+ Std.", rang: "Iridescent 1", info: "The Huntress Main" },
     { name: "GeoGuessr", bild: "globus", stunden: 700, zeit: "{n}+ Std.", rang: "Champion", info: "No Move Player" },
     { name: "Wardogs", bild: "basis", stunden: 240, zeit: "{n}+ Std.", titel: "Beta Tester", info: "Base Builder" },
+    { name: "Rob Run", bild: "tresor", stunden: 200, zeit: "{n}+ Std.", titel: "700+ Years Jail Time", info: "Raider" },
   ],
   // Eigene Programme im Bereich "Developing". Nur "name" und "text" sind Pflicht:
   // {

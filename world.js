@@ -513,6 +513,53 @@ function outpost() {
   } };
 }
 
+// ---------- Tresor: wird geknackt, geht auf, Alarm und Geldregen ----------
+function vault() {
+  const g = new T.Group(), core = new T.Group(); g.add(core); const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const iron = mat("#2a2040", { metalness: .55, roughness: .38 }), dark = mat("#120c1c", { metalness: .4, roughness: .5 }), steel = mat("#c9bce6", { metalness: 1, roughness: .2 }), violet = mat("#6a35ea", { metalness: .2 }), cash = mat("#3fae45", { roughness: .6 }), paper = mat(WHITE, { roughness: .7 }), ring = glow(GREEN, 1.4), lilac = glow("#8a55ff", 1.6);
+  // Wand mit rundem Ausschnitt
+  const w = new T.Shape(); w.moveTo(-1.8, -2); w.lineTo(1.8, -2); w.quadraticCurveTo(2, -2, 2, -1.8); w.lineTo(2, 1.8); w.quadraticCurveTo(2, 2, 1.8, 2); w.lineTo(-1.8, 2); w.quadraticCurveTo(-2, 2, -2, 1.8); w.lineTo(-2, -1.8); w.quadraticCurveTo(-2, -2, -1.8, -2); const h = new T.Path(); h.absarc(0, 0, 1.42, 0, 6.283); w.holes.push(h);
+  mesh(extrude(w, 1.3, .07, 5), iron, 0, 0, 0, core); mesh(new T.TorusGeometry(1.5, .055, 16, 90), ring, 0, 0, .72, core); mesh(box(4.3, .22, 1.75, .06), violet, 0, -2.13, 0, core); mesh(box(4.32, .04, 1.77, .01), ring, 0, -2.05, 0, core);
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + .26; mesh(new T.SphereGeometry(.075, 18, 12), steel, Math.cos(a) * 1.74, Math.sin(a) * 1.74, .72, core); }
+  // Innenraum mit Geldbündeln und Barren
+  mesh(new T.CylinderGeometry(1.44, 1.44, 1.5, 60, 1, true).rotateX(1.571), mat("#3b1f8c", { side: T.BackSide, roughness: .4 }), 0, 0, -.15, core); mesh(new T.CircleGeometry(1.44, 60), mat("#25125f"), 0, 0, -.88, core); const inner = puff("#9a70ff", .8, core); inner.position.set(0, .2, -.6); inner.scale.setScalar(2.8);
+  for (const y of [-.72, .16]) { mesh(box(2.4, .07, 1, .02), dark, 0, y, -.25, core); mesh(box(2.4, .03, .03, .01), ring, 0, y, .26, core); }
+  const wad = (x, y, z, r) => { const b = new T.Group(); b.position.set(x, y, z); b.rotation.y = r; core.add(b); mesh(box(.46, .13, .24, .015), cash, 0, 0, 0, b); mesh(box(.12, .137, .25, .01), paper, 0, 0, 0, b); };
+  for (let i = 0; i < 15; i++) wad(-.8 + (i % 5) * .13 + (i % 5 > 2 ? .3 : 0), -.61 + (i / 5 | 0) * .14, -.1 + rnd(i) * .1, (rnd(i + 4) - .5) * .4); for (let i = 0; i < 8; i++) wad(-.55 + (i % 2) * .52, .27 + (i / 2 | 0) * .14, -.1 + rnd(i) * .08, (rnd(i) - .5) * .3);
+  const bar = (() => { const q = new T.Shape(); q.moveTo(-.13, 0); q.lineTo(.13, 0); q.lineTo(.09, .13); q.lineTo(-.09, .13); q.closePath(); return extrude(q, .42, .012, 2); })(); [[0, 0], [.29, 0], [.58, 0], [.15, .15], [.44, .15], [.29, .3]].forEach(([x, y]) => mesh(bar, steel, .4 + x, -.67 + y, 0, core)); [[0, 0], [.29, 0], [.145, .15]].forEach(([x, y]) => mesh(bar, mat("#8dff7f", { metalness: .9, roughness: .15 }), .62 + x, .21 + y, 0, core));
+  // Tür mit Riegeln und Drehrad
+  const door = new T.Group(), leaf = new T.Group(), wheel = new T.Group(), bolts = []; door.position.set(-1.62, 0, .74); core.add(door); leaf.position.x = 1.62; door.add(leaf);
+  mesh(new T.CylinderGeometry(1.6, 1.6, .24, 80).rotateX(1.571), iron, 0, 0, .14, leaf); mesh(new T.CylinderGeometry(1.36, 1.36, .5, 80).rotateX(1.571), dark, 0, 0, -.2, leaf); mesh(new T.TorusGeometry(1.52, .07, 16, 90), steel, 0, 0, .26, leaf); mesh(new T.TorusGeometry(1.08, .035, 12, 80), lilac, 0, 0, .27, leaf); mesh(new T.CylinderGeometry(.98, 1.02, .1, 70).rotateX(1.571), violet, 0, 0, .3, leaf);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; mesh(new T.SphereGeometry(.05, 14, 10), steel, Math.cos(a) * 1.3, Math.sin(a) * 1.3, .27, leaf); }
+  mesh(new T.TorusGeometry(1.05, .04, 12, 80), ring, 0, 0, -.45, leaf); for (const a of [.785, -.785]) mesh(box(2.1, .16, .08, .03), steel, 0, 0, -.48, leaf).rotation.z = a; mesh(new T.CylinderGeometry(.3, .3, .16, 40).rotateX(1.571), violet, 0, 0, -.5, leaf);
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283 + .39, b = new T.Group(); b.rotation.z = a; leaf.add(b); const m = mesh(new T.CylinderGeometry(.11, .11, .62, 24).rotateZ(1.571), steel, 1.2, 0, -.24, b); bolts.push(m); }
+  wheel.position.z = .52; leaf.add(wheel); mesh(new T.CylinderGeometry(.12, .16, .4, 30).rotateX(1.571), dark, 0, 0, -.12, wheel); mesh(new T.TorusGeometry(.6, .06, 16, 70), steel, 0, 0, .06, wheel); mesh(new T.CylinderGeometry(.2, .2, .14, 36).rotateX(1.571), steel, 0, 0, .06, wheel); mesh(new T.CylinderGeometry(.12, .12, .04, 30).rotateX(1.571), ring, 0, 0, .14, wheel);
+  for (let i = 0; i < 5; i++) { const r = new T.Group(); r.rotation.z = i * 1.2566; wheel.add(r); mesh(new T.CylinderGeometry(.045, .055, .84, 16).rotateZ(1.571), steel, .42, 0, .06, r); mesh(new T.SphereGeometry(.105, 22, 16), mat(GREEN), .88, 0, .06, r); }
+  for (const y of [-.8, .8]) { mesh(new T.CylinderGeometry(.14, .14, .5, 26), steel, -1.68, y, .84, core); mesh(box(.5, .26, .12, .03), dark, -1.5 + 1.62, y, .2, door).position.x = .12; }
+  // Decoder mit Anzeige, hängt an der Wand
+  const cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = 256; cv.height = 192; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; const dec = new T.Group(); dec.position.set(2.02, -.25, .95); dec.rotation.set(0, .1, -.06); core.add(dec);
+  mesh(box(.98, 1.42, .24, .08), violet, 0, 0, 0, dec); mesh(box(.86, .68, .04, .02), dark, 0, .28, .12, dec); mesh(new T.PlaneGeometry(.8, .6), new T.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, .28, .145, dec); const pads = Array.from({ length: 9 }, (_, i) => mesh(box(.2, .11, .06, .02), i % 4 ? dark : mat(GREEN), -.26 + (i % 3) * .26, -.25 - (i / 3 | 0) * .16, .13, dec)); mesh(new T.CylinderGeometry(.03, .03, .5, 12), dark, .34, .9, 0, dec); mesh(new T.SphereGeometry(.06, 16, 12), ring, .34, 1.16, 0, dec);
+  mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[2, -.95, .95], [1.95, -1.6, 1.25], [1.45, -1.8, 1.2], [1.2, -1.45, .8]].map(v => new T.Vector3(...v))), 40, .04, 10), mat(GREEN), 0, 0, 0, core);
+  let shown = ""; const screen = (n, open) => { const k = n + "|" + open; if (k === shown) return; shown = k; x.fillStyle = open ? "#6df266" : "#0b0714"; x.fillRect(0, 0, 256, 192); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = open ? "#08060d" : "#6df266"; x.font = `800 ${open ? 74 : 84}px Rubik`; x.fillText(open ? "OFFEN" : n + "%", 128, open ? 100 : 76); if (!open) { x.fillStyle = "#33254f"; x.fillRect(24, 136, 208, 26); x.fillStyle = "#6df266"; x.fillRect(24, 136, 2.08 * n, 26); } tex.needsUpdate = true; };
+  // Alarmleuchten
+  const sirens = [[-1.2, "#8a55ff"], [1.2, GREEN]].map(([px, c]) => { const o = new T.Group(); o.position.set(px, 2.12, .1); core.add(o); mesh(new T.CylinderGeometry(.3, .34, .14, 32), dark, 0, 0, 0, o); const m = glow(c, .3); mesh(new T.CapsuleGeometry(.2, .16, 8, 26), m, 0, .2, 0, o); const l = puff(c, 0, o); l.position.y = .25; l.scale.setScalar(3); return { m, l }; });
+  // Geldscheine
+  const nv = document.createElement("canvas"), n2 = nv.getContext("2d"); nv.width = 256; nv.height = 120; n2.fillStyle = "#59d653"; n2.fillRect(0, 0, 256, 120); n2.strokeStyle = "#14652f"; n2.lineWidth = 7; n2.strokeRect(10, 10, 236, 100); n2.fillStyle = "#d9ffcf"; n2.beginPath(); n2.arc(128, 60, 37, 0, 7); n2.fill(); n2.stroke(); n2.fillStyle = "#14652f"; n2.textAlign = "center"; n2.textBaseline = "middle"; n2.font = "900 34px Rubik, sans-serif"; n2.fillText("JB", 128, 63); n2.font = "800 26px Rubik, sans-serif"; n2.fillText("100", 48, 34); n2.fillText("100", 208, 88);
+  const ntex = new T.CanvasTexture(nv); ntex.colorSpace = T.SRGBColorSpace; ntex.anisotropy = 4; const sheet = new T.PlaneGeometry(.78, .37, 10, 1), sp = sheet.attributes.position; for (let i = 0; i < sp.count; i++) sp.setZ(i, Math.sin(sp.getX(i) * 5.5) * .06); sheet.computeVertexNormals(); const note = new T.MeshStandardMaterial({ map: ntex, side: T.DoubleSide, roughness: .7 });
+  const bills = Array.from({ length: 30 }, () => mesh(sheet, note, 0, 0, 0, core)), coin = new T.CylinderGeometry(.2, .2, .05, 36);
+  const fly = debris(g, 16, i => i % 3 ? mesh(sheet, note) : mesh(coin, i % 2 ? steel : mat("#8dff7f", { metalness: .9, roughness: .15 })), 41);
+  const ease = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); }, LOOP = 12.5; let t0 = 0, now = -99, burst = -99;
+  return { g, size: 5.4, max: .76, shake: .09, act() { const c = (now - t0) % LOOP; if (c < 2.4 || c > 11.2) t0 = now - 2.4; else burst = now; }, bg: "#0a2114", glow: "#1d8a42", word: "#2aa552", update(t, d, _, still) {
+    if (t - now > .5) t0 = t; now = t; const c = still || calm ? 6.3 : (t - t0) % LOOP, hack = Math.min(1, c / 2.4), turn = ease((c - 2.4) / 1.1) - ease((c - 10.9) / .9), o = (c - 3.3) / 1.3, back = o < 1 ? (o < 0 ? 0 : 1 + 2.1 * (o - 1) ** 3 + 1.1 * (o - 1) ** 2) : 1, open = back * (1 - ease((c - 9.7) / 1.2)), pull = ease((c - 2.4) / .9) - ease((c - 4.5) / .4) + ease((c - 9.2) / .4) - ease((c - 10.9) / .5), alarm = c > 3.5 && c < 10.4, jolt = c > 10.9 && c < 11.2 ? Math.sin(c * 90) * .02 : hack < 1 ? Math.sin(t * 50) * .006 : 0;
+    core.rotation.set(.12 + Math.sin(t * .5) * .04, -.42 + Math.sin(t * .38) * .16 + d * 2, 0); core.position.set(jolt, .02 + Math.sin(t * .9) * .06, 0);
+    screen(c > 10.9 ? 0 : Math.floor(hack * 100), c >= 2.4 && c < 10.9); pads.forEach((m, i) => { m.position.z = .13 - (hack < 1 && Math.floor(t * 11) * 7 % 9 === i ? .03 : 0); });
+    wheel.rotation.z = -turn * 9.42 + (hack < 1 ? Math.sin(t * 9) * .05 : 0); bolts.forEach(m => { m.position.x = 1.34 - pull * .3; }); door.rotation.y = -open * 1.95; inner.material.opacity = .25 + open * .6;
+    sirens.forEach(({ m, l }, i) => { const f = alarm ? Math.max(0, Math.sin(t * 9 + i * Math.PI)) : .06; m.emissiveIntensity = .3 + f * 3.4; l.material.opacity = f * .75; });
+    bills.forEach((m, i) => { const e = c - 4 - i * .085, age = e % 2.6, start = 4 + i * .085 + Math.floor(e / 2.6) * 2.6, extra = t - burst - i * .012, own = e > 0 && start < 9.1, q = extra > 0 && extra < 2.2 ? extra : own ? age : -1; m.visible = q >= 0; if (q < 0) return; const a = rnd(i + 2) * 6.283, v = .5 + rnd(i * 3) * 1.1; m.position.set(Math.cos(a) * v * q * 1.15 + .25 * q, .1 + (Math.sin(a) * .7 + 1.5) * q - q * q * 1.25, .1 + q * (1.3 + rnd(i + 8) * .9)); m.rotation.set(i + q * 4.2, i * 2 + q * 2.6, i + q * 1.8); m.scale.setScalar(Math.min(1, q * 4) * Math.min(1, (2.6 - q) * 3) * .82); });
+    fly(t, d);
+  } };
+}
+
 // ---------- Laptop für den Developing-Bereich ----------
 export function laptop() {
   const g = new T.Group(), body = new T.Group(), signs = new T.Group(), W = 3.8, D = 2.5; g.add(body, signs);
@@ -581,5 +628,5 @@ export function laptop() {
   } };
 }
 
-export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, basis: outpost, ring: sword, block: island, ball: rocket };
+export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, basis: outpost, tresor: vault, ring: sword, block: island, ball: rocket };
 export { T };
