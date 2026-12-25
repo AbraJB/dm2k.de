@@ -1,0 +1,38 @@
+// Hier stehen alle Inhalte der Seite. Zum Anpassen nur diese Datei ändern.
+const CONFIG = {
+  name: "AbraJB",
+  bio: ["Brimstone Main in Valorant", "Huntress Main in Dead by Daylight", "No Move Player in GeoGuessr", "Support Main in League of Legends"],
+  discord: "AbraJB", // wird beim Klick kopiert
+  // art: "steam", "twitch", "instagram", "youtube" oder "tiktok"
+  links: [
+    { art: "steam", text: "Steam", url: "https://steamcommunity.com/id/abrajb/" },
+    { art: "twitch", text: "Twitch", url: "https://www.twitch.tv/abrajb" },
+    { art: "instagram", text: "Instagram", url: "https://www.instagram.com/_abrajb/" },
+  ],
+  // bild = 3D-Welt: "gewehr", "ziel", "kristall", "generator", "globus"
+  // Weitere fertige Welten: "ring" (Schwert), "block" (Insel), "ball" (Auto und Ball)
+  // zeit: {n} wird durch die Stunden ersetzt und hochgezählt
+  spiele: [
+    { name: "Counter-Strike", bild: "gewehr", stunden: 3500, zeit: "{n}+ Std.", rang: "Global Elite bzw. 25.000", info: "" },
+    { name: "Valorant", bild: "ziel", stunden: 1500, zeit: "{n}+ Std.", rang: "Platinum 1", info: "Brimstone Main" },
+    { name: "League of Legends", bild: "kristall", stunden: 30, zeit: "ca. {n} Std.", rang: "Iron 2", info: "Support Main" },
+    { name: "Dead by Daylight", bild: "generator", stunden: 500, zeit: "{n}+ Std.", rang: "Iridescent 1", info: "The Huntress Main" },
+    { name: "GeoGuessr", bild: "globus", stunden: 700, zeit: "{n}+ Std.", rang: "Champion", info: "No Move Player" },
+  ],
+  // Clips erscheinen, sobald hier welche stehen. "spiel" muss so heißen wie oben:
+  // { titel: "Mein Ace", spiel: "Valorant", url: "https://…" },
+  clips: [],
+  setup: [
+    ["Gehäuse", "NZXT H6 Flow RGB", "https://amzn.to/4vkUdIk"],
+    ["Mainboard", "Gigabyte B650M Gaming Plus WiFi", "https://amzn.to/4sq2yrr"],
+    ["Grafikkarte", "AMD Radeon RX 9060 XT 16 GB", "https://amzn.to/48xFaB3"],
+    ["Prozessor", "AMD Ryzen 5 7500F", "https://amzn.to/41RDGhn"],
+    ["CPU-Kühler", "be quiet! Pure Rock 3 LX", "https://amzn.to/3O0hPBb"],
+    ["Arbeitsspeicher", "32 GB DDR5-6000 CL30 Kingston/Corsair", "https://amzn.to/4tg584J"],
+    ["SSD", "2 TB NVMe WD Blue SN5000", "https://amzn.to/4cuWh91"],
+    ["Netzteil", "650 W be quiet! System Power 11 B 80+ Bronze", "https://amzn.to/4vhJuhB"],
+  ],
+  setupHinweis: "Die Links führen zu Amazon.",
+  // Audiodateien, laufen nacheinander und dann wieder von vorn
+  musik: ["musik/teil1.mp3", "musik/teil2.mp3"],
+};

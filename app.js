@@ -1,0 +1,200 @@
+const $ = id => document.getElementById(id);
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const make = (tag, text, parent, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent?.append(e); return e; };
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const smooth = v => (v = clamp(v), v * v * (3 - 2 * v));
+const N = CONFIG.spiele.length, STEP = 1.1, view = $("view"), stage = $("stage");
+const de = n => Math.round(n).toLocaleString("de-DE");
+stage.style.height = (N * STEP + 1.08) * 100 + "svh";
+
+// ---------- Inhalte ----------
+document.title = CONFIG.name;
+$("who").textContent = CONFIG.name; $("last").textContent = [...CONFIG.spiele].sort((a, b) => b.stunden - a.stunden)[0].name;
+$("hint").textContent = CONFIG.setupHinweis;
+if (!CONFIG.clips.length) { $("clips").remove(); document.querySelector('nav a[href="#clips"]').remove(); }
+const time = (s, n) => s.zeit.replace("{n}", de(n));
+const words = [CONFIG.name, ...CONFIG.spiele.map(s => s.name)].map((w, i) => {
+  const h = make(i ? "h2" : "h1", "", $("words")); h.ariaLabel = w; let n = 0;
+  w.split(/ |(?<=-)/).forEach((part, k, all) => { if (k) { const s = make("span", " ", h); s.className = k === all.length - 1 ? "gap last" : "gap"; s.dataset.join = all[k - 1].endsWith("-") ? "" : "\u00a0"; } [...part].forEach(c => make("i", c, h).style.setProperty("--n", n++)); });
+  return h;
+});
+const label = `Discord-Name kopieren: ${CONFIG.discord}`;
+async function copyDiscord() {
+  try { await navigator.clipboard.writeText(CONFIG.discord); $("note").textContent = "Discord-Name kopiert."; $("copy2").textContent = "Kopiert!"; }
+  catch { $("note").textContent = `Discord: ${CONFIG.discord}`; $("copy2").textContent = CONFIG.discord; }
+  setTimeout(() => { $("copy2").textContent = label; $("note").textContent = ""; }, 2600);
+}
+$("copy2").textContent = label; $("copy2").onclick = copyDiscord;
+const dc = make("button", "", $("links")); dc.innerHTML = icon(ICONS.discord); dc.ariaLabel = dc.title = "Discord-Name kopieren"; dc.onclick = copyDiscord;
+for (const l of CONFIG.links) { const a = make("a", "", $("links")); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.ariaLabel = a.title = l.text; a.innerHTML = icon(ICONS[l.art]); }
+const hours = [];
+CONFIG.spiele.forEach(s => {
+  const p = make("div", "", $("panels"), "panel"), l = make("div", "", p); if (s.info) make("p", s.info, l, "info");
+  make("p", "Höchster Rang: ", l).append(make("b", s.rang)); hours.push(make("strong", time(s, s.stunden), p));
+});
+const panels = [...document.querySelectorAll(".panel")];
+const dots = ["Start", ...CONFIG.spiele.map(s => s.name)].map((n, i) => { const b = make("button", n, $("dots")); b.onclick = () => go(i); return b; });
+const shots = CONFIG.clips.map(c => {
+  const a = make("a", "", $("cliplist")); a.href = c.url; a.target = "_blank"; a.rel = "noopener";
+  const s = make("div", "", a, "shot"); s.innerHTML = '<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="29" fill="#6df266"/><path d="M23 17l20 12-20 12z" fill="#08060d"/></svg>';
+  make("b", c.titel, a); make("span", c.spiel, a); return { s, i: CONFIG.spiele.findIndex(g => g.name === c.spiel) };
+});
+const gear = CONFIG.setup.map(([k, v, url]) => { const d = make("div", "", $("gear")); make("dt", k, d); const e = make("dd", url ? "" : v, d); if (url) { const a = make("a", v, e); a.href = url; a.target = "_blank"; a.rel = "noopener"; } return e; });
+const bands = [...$("band").children]; bands.forEach(b => { for (let r = 0; r < 4; r++) CONFIG.spiele.forEach(s => make("span", s.name, b)); });
+
+if (calm) $("bio").textContent = CONFIG.bio[0];
+else { let line = 0, n = CONFIG.bio[0].length, dir = -1, wait = 45; $("bio").textContent = CONFIG.bio[0];
+  setInterval(() => { if (wait-- > 0) return; wait = 0; n += dir; if (n <= 0) { line = (line + 1) % CONFIG.bio.length; dir = 1; n = 0; wait = 5; } $("bio").textContent = CONFIG.bio[line].slice(0, n) || "\u00a0"; if (dir > 0 && n >= CONFIG.bio[line].length) { dir = -1; wait = 55; } }, 45); }
+
+// Riesenwort: so breit wie möglich, die Schrift wird dafür gedehnt
+function fit() {
+  const W = view.clientWidth, H = view.clientHeight, tall = W < H * .9;
+  words.forEach(h => {
+    const two = h.querySelector(".gap") && (tall || h.ariaLabel.length > 13), lines = two ? 2 : 1;
+    h.querySelectorAll(".gap").forEach(g => { g.textContent = g.dataset.join; if (two && g.classList.contains("last")) g.innerHTML = "<br>"; });
+    const cap = H * (tall ? .3 / lines : lines > 1 ? .4 : .6); let size = 100, pick = 50;
+    h.style.fontSize = "100px";
+    for (let w = 150; w >= 50; w -= 10) { h.style.fontStretch = w + "%"; const s = Math.min(cap, 100 * W * .95 / h.offsetWidth); if (w === 150 || s > size) { size = s; pick = w; } if (s >= cap) break; }
+    h.style.fontStretch = pick + "%"; h.style.fontSize = size + "px";
+  });
+}
+
+// ---------- Steuerung ----------
+let raw = 0, cur = 0, active = -1, started = false, boom = 0, A = 0, vA = 0, kick = 0, mouse = { x: 0, y: 0 }, m = { x: 0, y: 0 };
+const unit = () => view.clientHeight * STEP;
+const go = i => scrollTo({ top: stage.offsetTop + clamp(i, 0, N) * unit(), behavior: calm ? "instant" : "smooth" });
+$("toGames").onclick = e => { e.preventDefault(); go(1); };
+document.querySelectorAll('nav a[href="#clips"],nav a[href="#setup"]').forEach(a => { a.onclick = e => { e.preventDefault(); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? "instant" : "smooth" }); }; });
+let down = null;
+view.addEventListener("pointerdown", e => { if (!e.target.closest("a,button")) down = { x: e.clientX, y: e.clientY }; });
+addEventListener("pointerup", e => { if (down) { const x = e.clientX - down.x; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(e.clientY - down.y)) go(Math.round(raw) - Math.sign(x)); else if (started && !gl?.tap(e)) kick = 1; } down = null; });
+addEventListener("pointercancel", () => { down = null; });
+addEventListener("keydown", e => { if (started && !e.repeat && Math.round(cur) === 0 && gl?.press(e.code)) click(); });
+addEventListener("keydown", e => { if (e.target === slider || scrollY > stage.offsetHeight - innerHeight || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); go(Math.round(raw) + (e.key === "ArrowRight" ? 1 : -1)); });
+addEventListener("pointermove", e => {
+  if (e.pointerType === "touch") return;
+  mouse = { x: e.clientX / innerWidth * 2 - 1, y: e.clientY / innerHeight * 2 - 1 };
+  if (calm) return;
+  for (const b of [...$("links").children, $("copy2")]) { const r = b.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, on = Math.abs(x) < r.width / 2 + 26 && Math.abs(y) < r.height / 2 + 26; b.style.transform = on ? `translate(${x * .28}px,${y * .28}px) scale(1.08)` : ""; }
+  for (const a of $("cliplist")?.children ?? []) { const r = a.getBoundingClientRect(), x = (e.clientX - r.x) / r.width, y = (e.clientY - r.y) / r.height; a.style.transform = x > 0 && x < 1 && y > 0 && y < 1 ? `rotateY(${(x - .5) * 18}deg) rotateX(${(.5 - y) * 18}deg) translateZ(20px)` : ""; }
+});
+function begin(sound) { if (started) return; started = true; view.classList.remove("wait"); $("enter").hidden = true; $("enter").style.display = "none"; kick = calm ? 0 : 1; boom = calm ? 1 : 0; box.hidden = false; if (sound) { thump(); music(true); } }
+view.classList.add("wait");
+$("enter").onclick = () => { begin(true); $("sound").focus({ preventScroll: true }); };
+addEventListener("scroll", () => { if (scrollY > 30) begin(false); }, { passive: true });
+
+// ---------- Musik und Ton ----------
+// CONFIG.musik ist eine Liste von Audiodateien. Sie laufen nacheinander und dann wieder von vorn.
+const box = $("music"), slider = $("volume");
+let on = false, volume = 40, track = 0, audio, ac, gain;
+try { const v = localStorage.getItem("lautstaerke"); if (v !== null) volume = clamp(+v || 0, 0, 100); } catch {}
+function setVolume(v) {
+  volume = v; slider.value = v; slider.style.setProperty("--v", v + "%");
+  try { localStorage.setItem("lautstaerke", v); } catch {}
+  if (audio) audio.volume = v / 100; if (gain) gain.gain.value = v / 100;
+}
+function music(want) {
+  on = want; box.classList.toggle("on", on); $("sound").ariaPressed = String(on); $("sound").ariaLabel = $("sound").title = on ? "Musik ausschalten" : "Musik einschalten";
+  if (!audio) {
+    audio = Object.assign(new Audio(CONFIG.musik[0]), { volume: volume / 100 });
+    audio.onended = () => { track = (track + 1) % CONFIG.musik.length; audio.src = CONFIG.musik[track]; audio.play().catch(() => music(false)); };
+  }
+  on ? audio.play().catch(() => { if (on) music(false); }) : audio.pause();
+}
+setVolume(volume); slider.oninput = () => setVolume(+slider.value); $("sound").onclick = () => music(!on);
+// Kurze Effekte: Zusammenbau und Tastenklicks
+function tone(freq, to, len, vol, type) { try { if (!ac) { ac = new AudioContext(); gain = ac.createGain(); gain.gain.value = volume / 100; gain.connect(ac.destination); } const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(gain); o.start(t); o.stop(t + len + .05); } catch {} }
+function click() { if (ac) tone(900 + Math.random() * 500, 180, .05, .3, "square"); }
+function thump() { setTimeout(() => { tone(150, 38, .5, 1, "sine"); tone(1200, 300, .07, .25, "square"); }, 190); tone(60, 50, .05, .01, "sine"); }
+
+// ---------- 3D ----------
+const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
+let gl = null;
+await document.fonts.load("600 40px Rubik").catch(() => {});
+try {
+  const { T, environment, keyboard, computer, WORLDS } = await import("./world.js");
+  const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
+  const key = new T.DirectionalLight("#ffffff", .9); key.position.set(2, 5, 6); scene.add(key);
+  const rimG = new T.PointLight("#6df266", 60, 20), rimV = new T.PointLight("#8a55ff", 55, 20); rimG.position.set(-5, 1, 3); rimV.position.set(5, -2, 2); scene.add(rimG, rimV);
+  const objs = [keyboard(CONFIG.name), ...CONFIG.spiele.map(s => (WORLDS[s.bild] || WORLDS.ring)())];
+  objs.forEach(o => { o.root = new T.Group(); o.root.add(o.g); scene.add(o.root); }); objs.slice(1).forEach(o => PAL.push(o));
+  // Vorschaubilder für die Clips aus denselben 3D-Objekten
+  renderer.setPixelRatio(1); renderer.setSize(640, 480, false); cam.aspect = 4 / 3; cam.position.set(0, 0, 11); cam.updateProjectionMatrix();
+  shots.forEach(({ s, i }, n) => { const o = objs[i + 1]; objs.forEach(q => { q.root.visible = q === o; }); o.update(1.4 + n, 0, 0); o.g.rotation.set(.12, .5 - n * .3, 0); renderer.render(scene, cam); const im = new Image(); im.alt = ""; im.src = $("gl").toDataURL("image/webp", .9); s.prepend(im); s.style.setProperty("--b", o.bg || "#08060d"); s.style.setProperty("--g", o.glow || "#3a1a8a"); });
+  let fitS = 1, lift = 0, w0 = 0; const ray = new T.Raycaster();
+  gl = {
+    resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const vis = 6.31 * cam.aspect; fitS = vis; w0 = w; lift = w < 760 ? .5 : .12; },
+    press: code => objs[0].press(code),
+    tap(e) { const n = Math.round(cur), b = view.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.x) / b.width * 2 - 1, 1 - (e.clientY - b.y) / b.height * 2), cam); if (n) { const o = objs[n]; o.act?.(ray); shake = Math.max(shake, calm ? 0 : o.shake || 0); return !!o.act; } const h = ray.intersectObject(objs[0].g, true)[0]; const hit = !!h && objs[0].hit(h.object); if (hit) click(); return hit; },
+    draw(t) {
+      objs.forEach((o, i) => {
+        const d = i - cur, a = Math.abs(d); o.root.visible = a < .97; if (!o.root.visible) return;
+        const s = Math.min(i ? o.max || 1.02 : .88, fitS * (i ? .94 : w0 < 760 ? 1.12 : .9) / o.size) * (1 - a * .35);
+        o.root.position.set(d * Math.max(7, fitS * .95) + (i || w0 < 760 ? 0 : .55 * A), lift - (i || w0 < 760 ? 0 : .1 * A) - a * a * 1.2, -a * 3); o.root.scale.setScalar(s);
+        o.root.rotation.set(m.y * .22 + (i ? .08 : -.62), m.x * .4 + d * 1.3 + (i ? 0 : Math.sin(t * .6) * .16 - .12), i ? 0 : (w0 < 760 ? .42 : .16) + Math.sin(t * .45) * .04);
+        const e = i ? 0 : (1 - A) * .85 + smooth(-d * 2.2) * 1.25;
+        o.g.rotation.set(0, kickSpin * (a < .5 ? 1 : 0), 0); o.update(t, d, e);
+      });
+      cam.position.set(m.x * .35 + shake * Math.sin(t * 71), -m.y * .25 + shake * Math.cos(t * 83), 11); cam.lookAt(0, 0, 0);
+      renderer.render(scene, cam);
+    },
+  };
+  // Zweite Bühne: der PC im Setup-Bereich, wird erst aufgebaut, wenn er in die Nähe kommt
+  const pcBox = $("pc"); let pc;
+  const buildPc = () => {
+    const r2 = new T.WebGLRenderer({ canvas: pcBox.firstElementChild, antialias: true, alpha: true }), s2 = new T.Scene(), c2 = new T.PerspectiveCamera(32, 1, .1, 60), o = computer(), root = new T.Group();
+    r2.toneMapping = T.NeutralToneMapping; s2.environment = environment(r2); s2.add(root); root.add(o.g); const l = new T.DirectionalLight("#ffffff", 1.4), a = new T.PointLight("#6df266", 40, 14), b = new T.PointLight("#8a55ff", 40, 14); l.position.set(2, 4, 6); a.position.set(-3, 1, 4); b.position.set(4, -1, 3); s2.add(l, a, b); c2.position.z = 11;
+    const size = () => { const w = pcBox.clientWidth, h = pcBox.clientHeight; if (!w || !h) return; r2.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r2.setSize(w, h, false); c2.aspect = w / h; c2.updateProjectionMatrix(); root.scale.setScalar(Math.min(innerWidth < 760 ? 1.22 : 1.34, 6.31 * c2.aspect * .95 / 4)); };
+    size(); new ResizeObserver(size).observe(pcBox);
+    pc = (t, ps, dt) => { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = Math.sin(t * .9) * .05 - (innerWidth < 760 ? .3 : 0); pcBox.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); r2.render(s2, c2); };
+  };
+  gl.pc = (t, ps, dt) => { const b = pcBox.getBoundingClientRect(); if (b.top > innerHeight * 1.6 || b.bottom < 0) return; if (!pc) buildPc(); if (b.top < innerHeight) pc(t, ps, dt); };
+} catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
+for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
+const sheets = document.querySelectorAll(".sheet");
+const paint = (e, i) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", PAL[i].bg); e.style.setProperty("--glow", PAL[i].glow); } };
+words.forEach((h, i) => { h.style.color = PAL[i].word; });
+
+let shake = 0, kickSpin = 0, spinV = 0, prev = 0, lastY = scrollY, vel = 0, slide = 0, counting = 0;
+const layout = () => { fit(); gl?.resize(); };
+await document.fonts.load("900 100px Anybody").catch(() => {}); layout(); new ResizeObserver(layout).observe(view);
+
+function tick(ms) {
+  const t = calm ? 2 : ms / 1000, dt = clamp((ms - prev) / 1000, .001, .05); prev = ms;
+  const y = scrollY; vel += ((y - lastY) / dt / innerHeight - vel) * .12; lastY = y;
+  m.x += (mouse.x - m.x) * .07; m.y += (mouse.y - m.y) * .07;
+  // Zusammenbau als Federbewegung
+  if (started) { if (calm) A = 1; else { boom += dt; const was = A; vA += ((1 - A) * 95 - vA * 11) * dt; A += vA * dt; if (was < .97 && A >= .97) shake = .16; } } else A = -.12 + Math.sin(t * .7) * .06;
+  shake *= Math.exp(-dt * 7);
+  if (kick) { spinV += 9; kick = 0; } spinV += (-kickSpin * 14 - spinV * 3.2) * dt; kickSpin += spinV * dt;
+  const inStage = y < stage.offsetHeight;
+  if (inStage) {
+    raw = clamp((y - stage.offsetTop) / unit(), 0, N); const f = Math.floor(raw), goal = f + smooth((raw - f - .18) / .64);
+    cur = calm ? Math.round(raw) : cur + (goal - cur) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - cur) < .0004) cur = goal;
+    const a = Math.min(N, Math.floor(cur)), b = Math.min(N, a + 1), k = cur - a;
+    // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
+    paint(sheets[0], a); paint(sheets[1], b); const x = 115 - k * 130; sheets[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; sheets[1].style.visibility = k > .001 ? "visible" : "hidden";
+    words.forEach((h, i) => {
+      const d = i - cur, on = Math.abs(d) < .95; h.style.visibility = on ? "visible" : "hidden"; if (!on) return;
+      h.style.setProperty("--d", d.toFixed(4)); h.style.transform = `translate(calc(-50% + ${(-m.x * 22).toFixed(1)}px),calc(-50% + ${(-m.y * 14).toFixed(1)}px))`;
+      if (!i) [...h.querySelectorAll("i")].forEach((l, n) => { const q = started ? clamp((boom - .12 - n * .035) / .55) : 0; l.style.setProperty("--drop", calm && started ? 0 : (1 - (1 + 2.2 * (q - 1) ** 3 + 1.2 * (q - 1) ** 2)).toFixed(4)); });
+    });
+    panels.forEach((p, i) => { const d = i - cur, o = clamp(1 - Math.abs(d) * 3.2); p.style.opacity = o; p.style.visibility = o > .02 && started ? "visible" : "hidden"; p.style.transform = `translateX(${(d * 60).toFixed(2)}vw)`; });
+    const now = Math.round(cur);
+    if (now !== active) { active = now; dots.forEach((q, i) => { q.ariaCurrent = String(i === now); }); counting = 0; const bar = $("dots"), q = dots[now]; bar.scrollTo({ left: q.offsetLeft - bar.clientWidth / 2 + q.offsetWidth / 2, behavior: "smooth" }); }
+    if (active > 0 && counting < 1) { counting = calm ? 1 : Math.min(1, counting + dt / 1.1); hours[active - 1].textContent = time(CONFIG.spiele[active - 1], CONFIG.spiele[active - 1].stunden * (1 - (1 - counting) ** 4)); }
+    gl?.draw(t);
+  }
+  if (!calm) {
+    slide += dt * (90 + Math.abs(vel) * 700);
+    bands.forEach((b, i) => { const w = b.scrollWidth / 4, x = slide * (i ? .7 : 1) % w; b.style.transform = `translate3d(${i ? x - w : -x}px,0,0) skewX(${clamp(-vel * 9, -16, 16)}deg)`; });
+  }
+  const ps = gear.map(d => { const p = clamp((innerHeight * .98 - d.getBoundingClientRect().top) / (innerHeight * .34)); if (d.p !== p) d.style.setProperty("--p", (d.p = p).toFixed(3)); return p; });
+  gl?.pc?.(t, ps, calm ? 1 : dt);
+  if (!calm) requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+if (calm) for (const e of ["scroll", "resize", "click"]) addEventListener(e, () => requestAnimationFrame(tick));
