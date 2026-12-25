@@ -32,7 +32,7 @@ for (const l of CONFIG.links) { const a = make("a", "", $("links")); a.href = l.
 const hours = [];
 CONFIG.spiele.forEach(s => {
   const p = make("div", "", $("panels"), "panel"), l = make("div", "", p); if (s.info) make("p", s.info, l, "info");
-  make("p", "Höchster Rang: ", l).append(make("b", s.rang)); hours.push(make("strong", time(s, s.stunden), p));
+  if (s.rang) make("p", "Höchster Rang: ", l).append(make("b", s.rang)); if (s.titel) make("b", s.titel, make("p", "", l)); hours.push(make("strong", time(s, s.stunden), p));
 });
 const panels = [...document.querySelectorAll(".panel")];
 const dots = ["Start", ...CONFIG.spiele.map(s => s.name)].map((n, i) => { const b = make("button", n, $("dots")); b.onclick = () => go(i); return b; });
@@ -127,7 +127,7 @@ const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null;
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, WORLDS } = await import("./world.js?v=2");
+  const { T, environment, keyboard, computer, laptop, WORLDS } = await import("./world.js?v=3");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -137,7 +137,7 @@ try {
   objs.forEach(o => { o.root = new T.Group(); o.root.add(o.g); scene.add(o.root); }); objs.slice(1).forEach(o => PAL.push(o));
   // Vorschaubilder für die Clips aus denselben 3D-Objekten
   renderer.setPixelRatio(1); renderer.setSize(640, 480, false); cam.aspect = 4 / 3; cam.position.set(0, 0, 11); cam.updateProjectionMatrix();
-  shots.forEach(({ s, i }, n) => { const o = objs[i + 1]; objs.forEach(q => { q.root.visible = q === o; }); o.update(1.4 + n, 0, 0); o.g.rotation.set(.12, .5 - n * .3, 0); renderer.render(scene, cam); const im = new Image(); im.alt = ""; im.src = $("gl").toDataURL("image/webp", .9); s.prepend(im); s.style.setProperty("--b", o.bg || "#08060d"); s.style.setProperty("--g", o.glow || "#3a1a8a"); });
+  shots.forEach(({ s, i }, n) => { const o = objs[i + 1]; objs.forEach(q => { q.root.visible = q === o; }); o.update(1.4 + n, 0, 0, true); o.g.rotation.set(.12, .5 - n * .3, 0); renderer.render(scene, cam); const im = new Image(); im.alt = ""; im.src = $("gl").toDataURL("image/webp", .9); s.prepend(im); s.style.setProperty("--b", o.bg || "#08060d"); s.style.setProperty("--g", o.glow || "#3a1a8a"); });
   let fitS = 1, lift = 0, w0 = 0; const ray = new T.Raycaster();
   gl = {
     resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const vis = 6.31 * cam.aspect; fitS = vis; w0 = w; lift = w < 760 ? .5 : .12; },

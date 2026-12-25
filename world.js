@@ -447,6 +447,71 @@ export function computer() {
   } };
 }
 
+// ---------- Basis: baut sich Teil für Teil auf, der Hubschrauber bringt Nachschub ----------
+function outpost() {
+  const g = new T.Group(), core = new T.Group(); g.add(core);
+  const still0 = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dark = mat("#171022", { roughness: .55, metalness: .35 }), steel = mat("#c9bce6", { metalness: 1, roughness: .25 }), violet = mat("#6a35ea"), deep = mat("#3b1f8c", { roughness: .45 }), green = mat(GREEN), lamp = glow(GREEN, 1.5), sand = mat("#8f7ac2", { roughness: .95, clearcoat: 0 });
+  // Drahtkorb mit Sandfüllung
+  const cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = cv.height = 256; x.fillStyle = "#c9b8ec"; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 900; i++) { x.fillStyle = i % 2 ? "rgba(70,40,140,.10)" : "rgba(255,255,255,.12)"; x.fillRect(rnd(i) * 256, rnd(i + 7) * 256, 10 + rnd(i + 3) * 22, 3); }
+  x.strokeStyle = "#35215f"; x.lineWidth = 5; for (let i = 0; i <= 6; i++) { x.beginPath(); x.moveTo(i * 42.6, 0); x.lineTo(i * 42.6, 256); x.moveTo(0, i * 42.6); x.lineTo(256, i * 42.6); x.stroke(); } x.lineWidth = 16; x.strokeRect(0, 0, 256, 256);
+  const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4; const cloth = new T.MeshStandardMaterial({ map: tex, roughness: .8 }), U1 = .64, crate = new T.BoxGeometry(U1 - .03, U1 * .92, U1 - .03), fill = new T.SphereGeometry(.3, 18, 8, 0, 6.283, 0, 1.571).scale(.95, .35, .95);
+  mesh(box(5, .3, 4, .14), deep, 0, -.16, 0, core); mesh(box(5.04, .05, 4.04, .02), lamp, 0, -.2, 0, core); mesh(box(4.7, .04, 3.7, .02), mat("#4c2ba6", { roughness: .9, clearcoat: 0 }), 0, .0, 0, core);
+  const parts = [], part = (px, py, pz, build) => { const p = new T.Group(); core.add(p); build(p); parts.push({ p, home: new T.Vector3(px, py, pz) }); return p; };
+  const hesco = (cx, cz, h = 0) => part(cx, .32 + h * .6, cz, p => { mesh(crate, cloth, 0, 0, 0, p); mesh(fill, sand, 0, .28, 0, p); });
+  const X = [-1.95, -1.3, -.65, 0, .65, 1.3, 1.95], Z = [-.98, -.33, .32];
+  X.forEach(v => hesco(v, -1.62)); Z.forEach(v => { hesco(-1.95, v); hesco(1.95, v); });
+  [-1.95, -1.3, 1.3, 1.95].forEach(v => hesco(v, .97)); [-1.95, 0, .65, 1.95].forEach(v => hesco(v, -1.62, 1)); [-1.95, 1.95].forEach(v => hesco(v, .97, 1));
+  // Tor aus Stahl
+  const doors = []; part(0, 0, .97, p => { for (const v of [-.88, .88]) { mesh(box(.14, 1.25, .16, .03), dark, v, .62, 0, p); mesh(box(.16, .08, .18, .02), lamp, v, 1.28, 0, p); } for (const v of [-1, 1]) { const d = new T.Group(); d.position.set(v * .8, .52, 0); p.add(d); mesh(box(.76, .86, .07, .02), steel, -v * .39, 0, 0, d); for (const y of [-.25, .25]) mesh(box(.7, .07, .1, .02), violet, -v * .39, y, 0, d); const b = mesh(box(.86, .06, .09, .02), violet, -v * .39, 0, 0, d); b.rotation.z = v * .6; doors.push([d, v]); } });
+  // Wachturm mit Scheinwerfer
+  const spot = new T.Group(); part(-1.25, 0, -.85, p => { for (const a of [-.34, .34]) for (const b of [-.34, .34]) mesh(new T.CylinderGeometry(.045, .055, 1.9, 12), dark, a, .95, b, p); for (const y of [.55, 1.2]) for (const b of [-.34, .34]) { const r = mesh(box(.86, .05, .05, .01), dark, 0, y, b, p); r.rotation.z = y > 1 ? .6 : -.6; } mesh(box(1, .09, 1, .03), violet, 0, 1.9, 0, p); for (const [a, b, w, d] of [[0, .46, 1, .1], [0, -.46, 1, .1], [.46, 0, .1, .9], [-.46, 0, .1, .9]]) mesh(box(w, .3, d, .05), sand, a, 2.1, b, p); for (const a of [-.42, .42]) for (const b of [-.42, .42]) mesh(new T.CylinderGeometry(.03, .03, .8, 10), dark, a, 2.4, b, p); const roof = mesh(new T.ConeGeometry(.86, .34, 4).rotateY(.785), green, 0, 2.95, 0, p); roof.castShadow = false; spot.position.set(0, 2.42, .42); p.add(spot); mesh(new T.CylinderGeometry(.13, .09, .2, 24).rotateX(1.571), dark, 0, 0, 0, spot); mesh(new T.CircleGeometry(.11, 24), glow("#f1ffe6", 3), 0, 0, .105, spot); const beam = mesh(new T.ConeGeometry(.75, 3, 32, 1, true).translate(0, -1.5, 0).rotateX(-1.571), new T.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: .13, side: T.DoubleSide, depthWrite: false, blending: T.AdditiveBlending }), 0, 0, .1, spot); beam.renderOrder = 2; });
+  // Kommandocontainer mit Antenne
+  part(1.05, 0, -.85, p => { mesh(box(1.15, .72, .72, .05), violet, 0, .37, 0, p); for (let i = 0; i < 7; i++) mesh(box(.05, .56, .03, .01), deep, -.46 + i * .155, .37, .365, p); mesh(box(.24, .5, .04, .02), dark, .32, .28, .37, p); mesh(box(.9, .05, .74, .01), lamp, 0, .7, 0, p); mesh(new T.CylinderGeometry(.02, .03, 1.1, 10), steel, -.4, 1.25, 0, p); mesh(new T.SphereGeometry(.05, 14, 10), lamp, -.4, 1.82, 0, p); });
+  const dish = new T.Group(); parts.at(-1).p.add(dish); dish.position.set(.25, .95, 0); mesh(new T.CylinderGeometry(.03, .05, .4, 12), dark, 0, -.08, 0, dish); mesh(new T.SphereGeometry(.3, 28, 12, 0, 6.283, 0, 1.1).rotateX(-1.9), mat(WHITE, { side: T.DoubleSide }), 0, .3, -.2, dish);
+  // Mörser
+  const mortar = part(.55, 0, .25, p => { mesh(new T.CylinderGeometry(.3, .34, .08, 32), dark, 0, .06, 0, p); const m = mesh(new T.CylinderGeometry(.1, .13, .95, 28, 1, true), green, .12, .5, 0, p); m.material = mat(GREEN, { side: T.DoubleSide }); m.rotation.z = -.35; mesh(new T.TorusGeometry(.105, .025, 10, 28).rotateX(1.571), steel, .29, .95, 0, p).rotation.z = -.35; for (const z of [-1, 1]) { const l = mesh(new T.CylinderGeometry(.025, .025, .75, 10), steel, .42, .34, z * .15, p); l.rotation.set(z * -.35, 0, .4); } });
+  part(-.35, 0, -.35, p => { [[0, .16, 0], [.42, .16, .05], [.2, .46, .02]].forEach(([a, b, c], i) => { const q = mesh(box(.38, .28, .32, .03), i === 2 ? green : dark, a, b, c, p); q.rotation.y = i * .3; mesh(box(.1, .29, .33, .01), i === 2 ? dark : green, a, b, c, p).rotation.y = i * .3; }); });
+  // Fahne
+  const flagG = new T.PlaneGeometry(.95, .56, 18, 6), base = flagG.attributes.position.array.slice(); part(1.95, .55, -.33, p => { mesh(new T.CylinderGeometry(.025, .035, 2, 12), steel, 0, 1, 0, p); mesh(new T.SphereGeometry(.06, 16, 12), lamp, 0, 2.03, 0, p); mesh(flagG, mat(GREEN, { side: T.DoubleSide, roughness: .6 }), .5, 1.68, 0, p); });
+  // Stacheldraht vor der Mauer
+  for (const v of [-1, 1]) part(v * 1.55, .2, 1.6, p => { const pts = Array.from({ length: 150 }, (_, i) => { const a = i / 149 * 6.283 * 7; return new T.Vector3(-.75 + i / 149 * 1.5, Math.sin(a) * .2, Math.cos(a) * .2); }); mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts), 420, .013, 6), steel, 0, 0, 0, p); for (const a of [-.75, .75]) mesh(new T.CylinderGeometry(.025, .025, .55, 8), dark, a, .02, 0, p); });
+  // Hubschrauber mit Kiste am Seil
+  const heli = new T.Group(), rotor = new T.Group(), tail = new T.Group(); core.add(heli); heli.scale.setScalar(.82);
+  mesh(new T.SphereGeometry(.5, 40, 28).scale(1.25, .82, .8), violet, 0, 0, 0, heli); mesh(new T.SphereGeometry(.42, 36, 24).scale(1.05, .8, .86), mat("#0d0a14", { roughness: .05 }), .34, .07, 0, heli); const boom = mesh(new T.CylinderGeometry(.05, .17, 1.5, 24).rotateZ(1.571), violet, -1.15, .1, 0, heli); boom.rotation.z = -.06; mesh(box(.3, .55, .06, .03), green, -1.85, .32, 0, heli); mesh(box(.7, .22, .42, .08), dark, -.08, .42, 0, heli); mesh(box(.9, .04, .82, .02), lamp, 0, -.14, 0, heli).scale.z = .98;
+  for (const z of [-.36, .36]) { mesh(new T.CylinderGeometry(.03, .03, 1.35, 12).rotateZ(1.571), dark, .05, -.6, z, heli); for (const a of [-.3, .35]) mesh(new T.CylinderGeometry(.022, .022, .35, 8), dark, a, -.45, z * .9, heli); }
+  rotor.position.set(-.05, .62, 0); heli.add(rotor); mesh(new T.CylinderGeometry(.05, .05, .2, 14), steel, 0, 0, 0, rotor); for (let i = 0; i < 4; i++) { const b = new T.Group(); b.rotation.y = i * 1.571; rotor.add(b); mesh(box(1.45, .02, .13, .008), dark, .78, .06, 0, b); mesh(box(.14, .024, .135, .008), lamp, 1.45, .06, 0, b); }
+  tail.position.set(-1.88, .42, .07); heli.add(tail); for (let i = 0; i < 2; i++) { const b = mesh(box(.5, .05, .015, .005), steel, 0, 0, 0, tail); b.rotation.z = i * 1.571; }
+  const rope = mesh(new T.CylinderGeometry(.012, .012, 1, 6).translate(0, -.5, 0), steel, 0, 0, 0, core), load = new T.Group(); core.add(load); mesh(box(.46, .38, .46, .04), green, 0, 0, 0, load); mesh(box(.12, .4, .48, .01), dark, 0, 0, 0, load); mesh(box(.48, .4, .1, .01), dark, 0, 0, 0, load);
+  const dust = Array.from({ length: 10 }, () => puff("#b99cff", 0, core)), shot = Array.from({ length: 10 }, () => puff("#d9ffcf", 0, core)), shell = mesh(BULLET, steel, 0, 0, 0, core); shell.scale.setScalar(.3);
+  // Vorschau des nächsten Bauteils und der Hammer
+  const ghost = mesh(new T.BoxGeometry(U1, U1, U1), new T.MeshBasicMaterial({ color: GREEN, transparent: true, opacity: .4, depthWrite: false }), 0, 0, 0, core); const hammer = new T.Group(), swing = new T.Group(); core.add(hammer); hammer.add(swing);
+  mesh(new T.CylinderGeometry(.06, .075, 1.25, 18), violet, 0, .62, 0, swing); mesh(new T.CylinderGeometry(.08, .08, .4, 18), dark, 0, .22, 0, swing); mesh(box(.62, .28, .28, .05), steel, 0, 1.3, 0, swing); mesh(box(.06, .31, .31, .02), lamp, -.2, 1.3, 0, swing);
+  const fly = debris(g, 14, i => { const m = i % 2 ? mesh(new T.CylinderGeometry(.2, .2, .06, 6), mat(["#6df266", "#f3effc", "#6a35ea"][i % 3], { metalness: .7, roughness: .25 })) : mesh(box(.34, .34, .34, .05), i % 4 ? cloth : green); m.scale.setScalar(.7 + rnd(i) * .5); return m; }, 31);
+  const STEP = .13, LAST = parts.length * STEP; let t0 = -99, now = -99, fired = -99, at = new T.Vector3(1.4, 1, 1.4);
+  return { g, size: 6.3, max: .8, shake: .1, act() { fired = now; }, bg: "#210c5e", glow: "#6a35ea", word: "#a07cff", update(t, d, _, still) {
+    // Beim Hinwischen beginnt der Aufbau von vorn
+    if (t - now > .5 || (Math.abs(d) > .6 && t > t0 + LAST)) t0 = t; const dt = Math.min(.05, Math.max(0, t - now)); now = t; if (Math.abs(d) > .45 && t - t0 < .4) t0 = t; const el = still || still0 ? 99 : t - t0 - .1, f = t - fired, idx = Math.floor(el / STEP);
+    core.rotation.set(.4, -.5 + Math.sin(t * .32) * .24 + d * 1.8, 0); core.position.y = -.92 + Math.sin(t * .8) * .05;
+    parts.forEach(({ p, home }, i) => { const q = Math.min(1, Math.max(0, (el - i * STEP) / .42)), b = q - 1, e = 1 + 2.4 * b ** 3 + 1.4 * b ** 2, far = home.distanceTo(mortar.position) * .11, h = f > far && f < far + .4 ? Math.sin((f - far) / .4 * Math.PI) * .16 : 0; p.visible = q > 0; p.position.set(home.x, home.y + (1 - e) * 1.5 + h, home.z); p.scale.setScalar(.35 + .65 * e); });
+    const next = parts[Math.min(parts.length - 1, Math.max(0, idx + 1))], busy = el < LAST; ghost.visible = busy; if (busy) ghost.position.set(next.home.x, Math.max(.32, next.home.y), next.home.z);
+    const goal = busy ? next.home : { x: 1.05, y: .35, z: 1.5 }; at.x += (goal.x + .55 - at.x) * (1 - Math.exp(-dt * 11)); at.y += (goal.y + .1 - at.y) * (1 - Math.exp(-dt * 11)); at.z += (goal.z + .25 - at.z) * (1 - Math.exp(-dt * 11));
+    if (still || still0) at.set(1.6, .45, 1.75); hammer.position.copy(at); const w = busy ? Math.abs(Math.sin(el / STEP * Math.PI / 2)) : Math.max(0, Math.sin(t * 2.2)) ** 8; swing.rotation.set(.25, busy ? 0 : .5, -.25 + w * 1.15);
+    const o = Math.min(1, Math.max(0, (el - LAST) / .8)); doors.forEach(([m, v]) => { m.rotation.y = v * (1 - (1 - o) ** 3) * (1 + Math.sin(t * .7) * .1) * 1.05; });
+    spot.rotation.set(.42 + Math.sin(t * .5) * .12, Math.sin(t * .7) * .9 + .5, 0); dish.rotation.y = t * .8;
+    const fp = flagG.attributes.position; for (let i = 0; i < fp.count; i++) { const u = (base[i * 3] + .475) / .95; fp.setZ(i, Math.sin(u * 6 - t * 6) * .11 * u); fp.setY(i, base[i * 3 + 1] + Math.sin(u * 4 - t * 5) * .03 * u); } fp.needsUpdate = true;
+    // Anflug, abseilen, Abflug
+    const p = still || still0 ? .34 : (Math.max(0, el - 1.6) % 13) / 13, on = el > 1.6, ease = v => { v = Math.min(1, Math.max(0, v)); return v * v * (3 - 2 * v); }, a = ease(p / .28), b = ease((p - .62) / .3), hx = 6 * (1 - a) + .05 - 7 * b, hy = 2.55 + (1 - a) * 1.1 + b * 1.6, drop = ease((p - .3) / .22), len = .55 + drop * 1.15;
+    heli.visible = on && b < 1; heli.position.set(hx, hy + Math.sin(t * 1.9) * .06, .15); heli.rotation.set(Math.sin(t * 1.3) * .05, Math.PI, (a < 1 ? (1 - a) * -.28 : 0) - Math.sin(b * Math.PI) * .3 + Math.sin(t * 1.6) * .03); rotor.rotation.y = t * 27; tail.rotation.z = t * 33;
+    const gone = p > .56, sway = Math.sin(t * 2.1) * .07 * (1 - drop); load.visible = on && a > .02; load.position.set(gone ? .05 : hx + sway, gone ? .22 : Math.max(.22, hy - .45 - len), .55 - .4 * (1 - drop)); load.rotation.y = gone ? .6 : t * .5 % 6.283; if (gone) load.scale.setScalar(1 - ease((p - .86) / .1)); else load.scale.setScalar(1);
+    rope.visible = on && !gone; rope.position.set(hx, hy - .4, .15); rope.scale.y = Math.max(.1, hy - .4 - load.position.y - .15); rope.rotation.set(-Math.atan2(load.position.z - .15, rope.scale.y), 0, Math.atan2(load.position.x - hx, rope.scale.y));
+    dust.forEach((s, i) => { const q = (t * .7 + i / 10) % 1, k = i * .628; s.visible = on && a > .9 && b < .15; s.position.set(.05 + Math.cos(k) * (.4 + q * 1.5), .12 + q * .2, .4 + Math.sin(k) * (.4 + q)); s.scale.setScalar(.3 + q * .8); s.material.opacity = .28 * (1 - q); });
+    if (f > 5 && !busy && el < 90) fired = t; shell.visible = f > 0 && f < .9; shell.position.set(.85 + f * 3.2, 1.05 + f * 5 - f * f * 1.4, .25); shell.rotation.z = -.5 - f * .4; shot.forEach((s, i) => { const q = f / 1.3 - i * .03; s.visible = q > 0 && q < 1; s.position.set(.86 + q * .5 + Math.sin(i * 2.4) * q * .5, 1.05 + q * 1.1, .25 + Math.cos(i * 2.4) * q * .5); s.scale.setScalar(.25 + q * 1); s.material.opacity = .5 * (1 - q); });
+    fly(t, d);
+  } };
+}
+
 // ---------- Laptop für den Developing-Bereich ----------
 export function laptop() {
   const g = new T.Group(), body = new T.Group(), signs = new T.Group(), W = 3.8, D = 2.5; g.add(body, signs);
@@ -515,5 +580,5 @@ export function laptop() {
   } };
 }
 
-export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, ring: sword, block: island, ball: rocket };
+export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, basis: outpost, ring: sword, block: island, ball: rocket };
 export { T };
