@@ -46,6 +46,20 @@ const CONFIG = {
     ["Netzteil", "650 W be quiet! System Power 11 B 80+ Bronze", "https://amzn.to/4vhJuhB"],
   ],
   setupHinweis: "Die Links führen zu Amazon.",
+  // Englische Fassung: links der deutsche Text genau wie auf der Seite, rechts die Übersetzung.
+  // Fehlt ein Text hier, bleibt er auch im englischen Modus deutsch.
+  englisch: {
+    "Spiele": "Games", "Mein Setup": "My setup", "Lust auf eine Runde?": "Up for a game?", "Klicken zum Starten": "Click to start",
+    "Am meisten gespielt: ": "Most played: ", "Höchster Rang: ": "Highest rank: ", "Global Elite bzw. 25.000": "Global Elite / 25,000",
+    "{n}+ Std.": "{n}+ hrs", "ca. {n} Std.": "about {n} hrs",
+    "Gehäuse": "Case", "Mainboard": "Motherboard", "Grafikkarte": "Graphics card", "Prozessor": "Processor", "CPU-Kühler": "CPU cooler", "Arbeitsspeicher": "Memory", "Netzteil": "Power supply",
+    "Die Links führen zu Amazon.": "The links go to Amazon.",
+    "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.": "My own programs are coming soon, ready to download and try out.",
+    "Herunterladen": "Download", "Download gestartet": "Download started", "Im Browser testen": "Try in browser", "Code ansehen": "View code", "Neuer Tab": "New tab", "Schließen": "Close", "Programm testen": "Try the program",
+    "Discord-Name kopieren": "Copy Discord name", "Discord-Name kopiert.": "Discord name copied.", "Kopiert!": "Copied!",
+    "Musik": "Music", "Lautstärke": "Volume", "Musik einschalten": "Turn music on", "Musik ausschalten": "Turn music off", "Spiel wählen": "Choose a game",
+    "OFFEN": "OPEN", "ideeHaben": "haveIdea", "programmieren": "writeCode", "testen": "test", "projekt": "project", "sprache": "language", "starten": "run",
+  },
   // Audiodateien, laufen nacheinander und dann wieder von vorn
   musik: ["musik/teil1.mp3", "musik/teil2.mp3"],
 };

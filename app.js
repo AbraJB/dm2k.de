@@ -5,34 +5,46 @@ const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/><
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const smooth = v => (v = clamp(v), v * v * (3 - 2 * v));
 const N = CONFIG.spiele.length, STEP = 1.1, view = $("view"), stage = $("stage");
-const de = n => Math.round(n).toLocaleString("de-DE");
+
+// ---------- Sprache ----------
+// Deutsch, wenn der Browser deutsch ist, sonst Englisch. Der Knopf oben schaltet um und merkt sich die Wahl.
+let lang = (navigator.languages?.[0] ?? navigator.language ?? "de").toLowerCase().startsWith("de") ? "de" : "en"; try { lang = localStorage.getItem("sprache") || lang; } catch {}
+const tr = globalThis.tr = s => lang === "en" ? CONFIG.englisch[s] ?? s : s;
+const spoken = [], say = (el, text, prop = "textContent") => { const set = () => { el[prop] = typeof text === "function" ? text() : tr(text); }; spoken.push(set); set(); return el; };
+document.querySelectorAll("[data-t]").forEach(e => say(e, e.textContent)); document.querySelectorAll("[data-l]").forEach(e => say(e, e.dataset.l, "ariaLabel"));
+say($("lang").lastChild, () => lang === "de" ? "English" : "Deutsch"); say($("lang"), () => lang === "de" ? "Switch to English" : "Auf Deutsch umschalten", "ariaLabel"); say(document.documentElement, () => lang, "lang"); say($("lang"), () => lang === "de" ? "en" : "de", "lang");
+$("lang").onclick = () => {
+  const swap = () => { lang = lang === "de" ? "en" : "de"; spoken.forEach(f => f()); try { localStorage.setItem("sprache", lang); } catch {} gl?.lab?.renew(); if (calm) requestAnimationFrame(tick); };
+  !calm && document.startViewTransition ? document.startViewTransition(swap) : swap();
+};
+const num = n => Math.round(n).toLocaleString(lang === "de" ? "de-DE" : "en-US");
 stage.style.height = (N * STEP + 1.08) * 100 + "svh";
 
 // ---------- Inhalte ----------
 document.title = CONFIG.name;
 $("who").textContent = CONFIG.name; $("last").textContent = [...CONFIG.spiele].sort((a, b) => b.stunden - a.stunden)[0].name;
-$("hint").textContent = CONFIG.setupHinweis;
+say($("hint"), CONFIG.setupHinweis);
 if (!CONFIG.clips.length) { $("clips").remove(); document.querySelector('nav a[href="#clips"]').remove(); }
 const letters = (w, h, n = 0) => [...w].forEach(c => make("i", c, h).style.setProperty("--n", n++));
-const time = (s, n) => s.zeit.replace("{n}", de(n));
+const time = (s, n) => tr(s.zeit).replace("{n}", num(n));
 const words = [CONFIG.name, ...CONFIG.spiele.map(s => s.name)].map((w, i) => {
   const h = make(i ? "h2" : "h1", "", $("words")); h.ariaLabel = w; let n = 0;
   w.split(/ |(?<=-)/).forEach((part, k, all) => { if (k) { const s = make("span", " ", h); s.className = k === all.length - 1 ? "gap last" : "gap"; s.dataset.join = all[k - 1].endsWith("-") ? "" : "\u00a0"; } [...part].forEach(c => make("i", c, h).style.setProperty("--n", n++)); });
   return h;
 });
-const label = `Discord-Name kopieren: ${CONFIG.discord}`;
+const label = () => `${tr("Discord-Name kopieren")}: ${CONFIG.discord}`;
 async function copyDiscord() {
-  try { await navigator.clipboard.writeText(CONFIG.discord); $("note").textContent = "Discord-Name kopiert."; $("copy2").textContent = "Kopiert!"; }
+  try { await navigator.clipboard.writeText(CONFIG.discord); $("note").textContent = tr("Discord-Name kopiert."); $("copy2").textContent = tr("Kopiert!"); }
   catch { $("note").textContent = `Discord: ${CONFIG.discord}`; $("copy2").textContent = CONFIG.discord; }
-  setTimeout(() => { $("copy2").textContent = label; $("note").textContent = ""; }, 2600);
+  setTimeout(() => { $("copy2").textContent = label(); $("note").textContent = ""; }, 2600);
 }
-$("copy2").textContent = label; $("copy2").onclick = copyDiscord;
-const dc = make("button", "", $("links")); dc.innerHTML = icon(ICONS.discord); dc.ariaLabel = dc.title = "Discord-Name kopieren"; dc.onclick = copyDiscord;
+say($("copy2"), label); $("copy2").onclick = copyDiscord;
+const dc = make("button", "", $("links")); dc.innerHTML = icon(ICONS.discord); say(dc, "Discord-Name kopieren", "ariaLabel"); say(dc, "Discord-Name kopieren", "title"); dc.onclick = copyDiscord;
 for (const l of CONFIG.links) { const a = make("a", "", $("links")); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.ariaLabel = a.title = l.text; a.innerHTML = icon(ICONS[l.art]); }
 const hours = [];
 CONFIG.spiele.forEach(s => {
-  const p = make("div", "", $("panels"), "panel"), l = make("div", "", p); if (s.info) make("p", s.info, l, "info");
-  if (s.rang) make("p", "Höchster Rang: ", l).append(make("b", s.rang)); if (s.titel) make("b", s.titel, make("p", "", l)); hours.push(make("strong", time(s, s.stunden), p));
+  const p = make("div", "", $("panels"), "panel"), l = make("div", "", p); if (s.info) say(make("p", "", l, "info"), s.info);
+  if (s.rang) make("p", "", l).append(say(new Text(), "Höchster Rang: ", "data"), say(make("b"), s.rang)); if (s.titel) say(make("b", "", make("p", "", l)), s.titel); hours.push(say(make("strong", "", p), () => time(s, s.stunden)));
 });
 const panels = [...document.querySelectorAll(".panel")];
 const dots = ["Start", ...CONFIG.spiele.map(s => s.name)].map((n, i) => { const b = make("button", n, $("dots")); b.onclick = () => go(i); return b; });
@@ -44,17 +56,17 @@ const shots = CONFIG.clips.map(c => {
 // Developing: ein Bildschirm pro Projekt
 const lab = $("lab"), P = CONFIG.projekte.length, devPal = [{ bg: "#1d0d4d", glow: "#6a35ea" }, { bg: "#052410", glow: "#12803a" }, { bg: "#08060d", glow: "#3a1a8a" }], devColor = i => devPal[i % 3];
 const drawer = $("play"), frame = drawer.querySelector("iframe"), local = u => !/^[a-z]+:/i.test(u);
-letters("Developing", $("devword")); $("devnote").textContent = P ? "" : CONFIG.projekteLeer; if (!P) $("developing").style.height = "140svh";
+letters("Developing", $("devword")); if (!P) say($("devnote"), CONFIG.projekteLeer); if (!P) $("developing").style.height = "140svh";
 const items = CONFIG.projekte.map(p => {
-  const e = make("article", "", $("projects"), "project"); make("h3", p.name, e); const facts = [p.sprache, p.version && "Version " + p.version, p.groesse].filter(Boolean); if (facts.length) make("div", facts.join(", "), e, "soft"); make("p", p.text, e);
-  const acts = make("div", "", e, "acts"), link = (text, url, cls) => { const a = make("a", text, acts, cls); a.href = url; if (!local(url)) { a.target = "_blank"; a.rel = "noopener"; } return a; };
-  if (p.download) { const a = link("", p.download, "get"); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5"/><path d="M4 21h16"/></svg>'; const s = make("span", "Herunterladen", a); a.ariaLabel = p.name + " herunterladen"; if (local(p.download)) a.download = ""; a.addEventListener("click", () => { gl?.lab?.drop(); tone(620, 140, .28, .35, "triangle"); s.textContent = "Download gestartet"; setTimeout(() => { s.textContent = "Herunterladen"; }, 2600); }); }
+  const e = make("article", "", $("projects"), "project"); make("h3", p.name, e); const facts = [p.sprache, p.version && "Version " + p.version, p.groesse].filter(Boolean); if (facts.length) make("div", facts.join(", "), e, "soft"); say(make("p", "", e), p.text);
+  const acts = make("div", "", e, "acts"), link = (text, url, cls) => { const a = make("a", "", acts, cls); if (text) say(a, text); a.href = url; if (!local(url)) { a.target = "_blank"; a.rel = "noopener"; } return a; };
+  if (p.download) { const a = link("", p.download, "get"); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5"/><path d="M4 21h16"/></svg>'; const s = say(make("span", "", a), "Herunterladen"); say(a, () => `${tr("Herunterladen")}: ${p.name}`, "ariaLabel"); if (local(p.download)) a.download = ""; a.addEventListener("click", () => { gl?.lab?.drop(); tone(620, 140, .28, .35, "triangle"); s.textContent = tr("Download gestartet"); setTimeout(() => { s.textContent = tr("Herunterladen"); }, 2600); }); }
   if (p.testen) { const a = link("Im Browser testen", p.testen); if (local(p.testen)) a.onclick = v => { v.preventDefault(); $("playname").textContent = p.name; $("playtab").href = frame.src = p.testen; drawer.showModal(); frame.focus(); }; }
   if (p.code) link("Code ansehen", p.code);
   return e;
 });
-$("playend").onclick = () => drawer.close(); drawer.onclose = () => { frame.src = "about:blank"; };
-const gear = CONFIG.setup.map(([k, v, url]) => { const d = make("div", "", $("gear")); make("dt", k, d); const e = make("dd", url ? "" : v, d); if (url) { const a = make("a", v, e); a.href = url; a.target = "_blank"; a.rel = "noopener"; } return e; });
+say(frame, "Programm testen", "title"); $("playend").onclick = () => drawer.close(); drawer.onclose = () => { frame.src = "about:blank"; };
+const gear = CONFIG.setup.map(([k, v, url]) => { const d = make("div", "", $("gear")); say(make("dt", "", d), k); const e = make("dd", url ? "" : v, d); if (url) { const a = make("a", v, e); a.href = url; a.target = "_blank"; a.rel = "noopener"; } return e; });
 const bands = [...$("band").children]; bands.forEach(b => { for (let r = 0; r < 4; r++) CONFIG.spiele.forEach(s => make("span", s.name, b)); });
 
 if (calm) $("bio").textContent = CONFIG.bio[0];
@@ -108,8 +120,9 @@ function setVolume(v) {
   try { localStorage.setItem("lautstaerke", v); } catch {}
   if (audio) audio.volume = v / 100; if (gain) gain.gain.value = v / 100;
 }
+const name = () => { $("sound").ariaLabel = $("sound").title = tr(on ? "Musik ausschalten" : "Musik einschalten"); }; spoken.push(name); name();
 function music(want) {
-  on = want; box.classList.toggle("on", on); $("sound").ariaPressed = String(on); $("sound").ariaLabel = $("sound").title = on ? "Musik ausschalten" : "Musik einschalten";
+  on = want; box.classList.toggle("on", on); $("sound").ariaPressed = String(on); name();
   if (!audio) {
     audio = Object.assign(new Audio(CONFIG.musik[0]), { volume: volume / 100 });
     audio.onended = () => { track = (track + 1) % CONFIG.musik.length; audio.src = CONFIG.musik[track]; audio.play().catch(() => music(false)); };
@@ -127,7 +140,7 @@ const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null;
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, WORLDS } = await import("./world.js?v=5");
+  const { T, environment, keyboard, computer, laptop, WORLDS } = await import("./world.js?v=6");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);

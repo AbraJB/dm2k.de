@@ -72,6 +72,11 @@ dd a{text-decoration:none}dd a:hover{text-decoration:underline;text-decoration-t
 #sound{flex:none;width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-items:center;background:var(--ink);color:var(--black)}
 #sound:hover,.on #sound{background:var(--green)}
 #sound svg{width:24px;fill:currentColor}#sound .wave,#sound .mute{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.on .mute,#music:not(.on) .wave{display:none}
+#lang{position:fixed;z-index:20;top:14px;right:calc(max(4vw,16px) + 210px);height:50px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;border-radius:25px;background:var(--black);color:var(--ink);font-weight:600;transition:background .2s,color .2s,transform .35s cubic-bezier(.2,1.8,.4,1)}
+#lang:hover{background:var(--green);color:var(--black)}#lang:active{transform:scale(.96)}#lang svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8;transition:transform .6s cubic-bezier(.2,1.4,.4,1)}#lang:hover svg{transform:rotate(180deg)}
+/* Sprachwechsel als schräger Schnitt, wie beim Wechsel der Spiele */
+::view-transition-old(root){animation:none}::view-transition-new(root){animation:slice .65s cubic-bezier(.6,0,.2,1) both;mix-blend-mode:normal}
+@keyframes slice{from{clip-path:polygon(130% 0,130% 0,130% 100%,102% 100%)}to{clip-path:polygon(-2% 0,130% 0,130% 100%,-30% 100%)}}
 #volume{appearance:none;-webkit-appearance:none;flex:1;height:44px;margin:0;background:none;cursor:pointer}
 #volume::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--green) var(--v,40%),#4b3a70 var(--v,40%))}
 #volume::-moz-range-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--green) var(--v,40%),#4b3a70 var(--v,40%))}
@@ -103,7 +108,7 @@ dd a{text-decoration:none}dd a:hover{text-decoration:underline;text-decoration-t
 #devword{top:20%}
 .project{justify-content:flex-end;padding:47svh 16px 28px;gap:10px}.project h3{font-size:clamp(34px,11vw,54px)}.project p{font-size:17px}.acts{gap:10px}.acts a{min-height:48px;padding:0 18px;font-size:16px}
 #play{width:100vw;height:100vh;height:100dvh;border-radius:0}#playtab{font-size:14px}
-nav{top:56px;gap:20px;padding:0 16px;font-size:15px}#music{top:12px;right:12px;width:160px}#music>div:first-child{padding-right:12px}.sheet{position:absolute;inset:0;background:radial-gradient(60vmax 52vmax at 50% 48%,var(--glow,#3a1a8a),transparent 72%),var(--bg,#08060d)}
+nav{top:56px;gap:20px;padding:0 16px;font-size:15px}#music{top:12px;right:12px;width:160px}#lang{top:12px;right:180px;font-size:15px;padding:0 14px 0 11px}#music>div:first-child{padding-right:12px}.sheet{position:absolute;inset:0;background:radial-gradient(60vmax 52vmax at 50% 48%,var(--glow,#3a1a8a),transparent 72%),var(--bg,#08060d)}
 #words>h1{top:36%}
 #words>*,#words>h1{top:29%}
 .panel{flex-direction:column;align-items:stretch;gap:12px;bottom:76px}.panel>div{max-width:none}

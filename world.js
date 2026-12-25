@@ -540,7 +540,7 @@ function vault() {
   const cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = 256; cv.height = 192; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; const dec = new T.Group(); dec.position.set(2.02, -.25, .95); dec.rotation.set(0, .1, -.06); core.add(dec);
   mesh(box(.98, 1.42, .24, .08), violet, 0, 0, 0, dec); mesh(box(.86, .68, .04, .02), dark, 0, .28, .12, dec); mesh(new T.PlaneGeometry(.8, .6), new T.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, .28, .145, dec); const pads = Array.from({ length: 9 }, (_, i) => mesh(box(.2, .11, .06, .02), i % 4 ? dark : mat(GREEN), -.26 + (i % 3) * .26, -.25 - (i / 3 | 0) * .16, .13, dec)); mesh(new T.CylinderGeometry(.03, .03, .5, 12), dark, .34, .9, 0, dec); mesh(new T.SphereGeometry(.06, 16, 12), ring, .34, 1.16, 0, dec);
   mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[2, -.95, .95], [1.95, -1.6, 1.25], [1.45, -1.8, 1.2], [1.2, -1.45, .8]].map(v => new T.Vector3(...v))), 40, .04, 10), mat(GREEN), 0, 0, 0, core);
-  let shown = ""; const screen = (n, open) => { const k = n + "|" + open; if (k === shown) return; shown = k; x.fillStyle = open ? "#6df266" : "#0b0714"; x.fillRect(0, 0, 256, 192); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = open ? "#08060d" : "#6df266"; x.font = `800 ${open ? 74 : 84}px Rubik`; x.fillText(open ? "OFFEN" : n + "%", 128, open ? 100 : 76); if (!open) { x.fillStyle = "#33254f"; x.fillRect(24, 136, 208, 26); x.fillStyle = "#6df266"; x.fillRect(24, 136, 2.08 * n, 26); } tex.needsUpdate = true; };
+  let shown = ""; const screen = (n, open) => { const word = globalThis.tr?.("OFFEN") ?? "OFFEN", k = n + "|" + open + word; if (k === shown) return; shown = k; x.fillStyle = open ? "#6df266" : "#0b0714"; x.fillRect(0, 0, 256, 192); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = open ? "#08060d" : "#6df266"; x.font = `800 ${open ? 74 : 84}px Rubik`; x.fillText(open ? word : n + "%", 128, open ? 100 : 76); if (!open) { x.fillStyle = "#33254f"; x.fillRect(24, 136, 208, 26); x.fillStyle = "#6df266"; x.fillRect(24, 136, 2.08 * n, 26); } tex.needsUpdate = true; };
   // Alarmleuchten
   const sirens = [[-1.2, "#8a55ff"], [1.2, GREEN]].map(([px, c]) => { const o = new T.Group(); o.position.set(px, 2.12, .1); core.add(o); mesh(new T.CylinderGeometry(.3, .34, .14, 32), dark, 0, 0, 0, o); const m = glow(c, .3); mesh(new T.CapsuleGeometry(.2, .16, 8, 26), m, 0, .2, 0, o); const l = puff(c, 0, o); l.position.y = .25; l.scale.setScalar(3); return { m, l }; });
   // Geldscheine
@@ -591,8 +591,8 @@ export function laptop() {
   const cv = document.createElement("canvas"), x = cv.getContext("2d"); cv.width = 1152; cv.height = 720; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
   mesh(new T.PlaneGeometry(3.52, 2.2), new T.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 1.2, .062, lid);
   const K = "#b99cff", S = "#6df266", C = "#f3effc", R = "#8f7fb5", q = v => ['"' + (v.length > 24 ? v.slice(0, 23) + "…" : v) + '"', S];
-  const idle = [[["while", K], [" (true) {", C]], [["  ideeHaben", S], ["();", C]], [["  programmieren", S], ["();", C]], [["  testen", S], ["();", C]], [["}", C]]];
-  let now, code = idle, count = 0, clock = 0, drawn = "", image = null, fly = 9, out = 0, lastN = 0;
+  const tr = s => globalThis.tr?.(s) ?? s, idle = () => [[["while", K], [" (true) {", C]], [["  " + tr("ideeHaben"), S], ["();", C]], [["  " + tr("programmieren"), S], ["();", C]], [["  " + tr("testen"), S], ["();", C]], [["}", C]]];
+  let now, code = idle(), count = 0, clock = 0, drawn = "", image = null, fly = 9, out = 0, lastN = 0;
   const draw = (n, k, blink) => {
     x.globalAlpha = 1; x.fillStyle = "#0b0714"; x.fillRect(0, 0, 1152, 720); x.fillStyle = "#1c1430"; x.fillRect(0, 0, 1152, 62);
     ["#6df266", "#7a45f5", "#f3effc"].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(38 + i * 36, 31, 10, 0, 7); x.fill(); });
@@ -612,9 +612,9 @@ export function laptop() {
     }
     tex.needsUpdate = true;
   };
-  return { g, body, act() { out = 0; for (let i = 0; i < 24; i++) press[Math.random() * total | 0] = 1; }, drop() { fly = 0; }, show(p) {
+  return { g, body, act() { out = 0; for (let i = 0; i < 24; i++) press[Math.random() * total | 0] = 1; }, drop() { fly = 0; }, renew() { const p = now; drawn = ""; this.show(p); }, show(p) {
     if (p === now && drawn) return; now = p; clock = 0; image = null; drawn = "x"; lastN = 0;
-    code = p ? [[["const", K], [" projekt = {", C]], [["  name: ", C], q(p.name), [",", C]], ...(p.sprache ? [[["  sprache: ", C], q(p.sprache), [",", C]]] : []), ...(p.version ? [[["  version: ", C], q(p.version), [",", C]]] : []), [["};", C]], [["starten", S], ["(projekt);", C]]] : idle;
+    code = p ? [[["const", K], [` ${tr("projekt")} = {`, C]], [["  name: ", C], q(p.name), [",", C]], ...(p.sprache ? [[[`  ${tr("sprache")}: `, C], q(p.sprache), [",", C]]] : []), ...(p.version ? [[["  version: ", C], q(p.version), [",", C]]] : []), [["};", C]], [[tr("starten"), S], [`(${tr("projekt")});`, C]]] : idle();
     count = code.flat().reduce((a, b) => a + b[0].length, 0); if (p?.bild) { image = new Image(); image.onload = () => { drawn = "x"; }; image.src = p.bild; }
   }, update(t, dt, open, near) {
     lid.rotation.x = Math.PI / 2 - .02 - open * 1.83; clock += open > .8 ? dt : 0;
