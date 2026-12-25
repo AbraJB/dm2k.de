@@ -238,7 +238,7 @@ function rifle() {
   const shell = mesh(BULLET, mat(GREEN, { metalness: .9, roughness: .18 }), 0, 0, 0, gun); shell.scale.setScalar(.5);
   const fly = debris(g, 18, i => { const m = mesh(BULLET, mat(["#6df266", BLACK, VIOLET][i % 3], { metalness: .8, roughness: .2 })); m.scale.setScalar(.45 + rnd(i) * .6); return m; }, 4);
   const barrel = Array.from({ length: 7 }, () => puff("#d9ffcf", 0, body)); let t0 = 0, now = 0;
-  return { g, size: 6.9, bg: "#0a2114", glow: "#1d8a42", word: "#2aa552", shake: .12, act() { t0 = now; }, update(t, d) {
+  return { g, kit: { gun, body, flash, shell }, size: 6.9, bg: "#0a2114", glow: "#1d8a42", word: "#2aa552", shake: .12, act() { t0 = now; }, update(t, d) {
     now = t; const c = (t - t0) % 2.8, k = Math.exp(-c * 6), b = c > .5 && c < 1.3 ? Math.sin((c - .5) / .8 * Math.PI) : 0;
     gun.rotation.set(.12, -.42 + Math.sin(t * .6) * .14 + d, .2 + k * .1 + Math.sin(t * .9) * .03); gun.position.set(-k * .3, .05 + Math.sin(t * 1.1) * .08, 0);
     bolt.position.x = -b * .4; flash.visible = c < .09; flash.scale.setScalar(.8 + c * 6); flash.rotation.x = Math.floor(t) * 1.1; barrel.forEach((s, i) => { const p = c / 1.5 - i * .05; s.visible = p > 0 && p < 1; s.position.set(3.45 + i * .1 * p, .2 + p * 1.1 + Math.sin(p * 6 + i) * .1, 0); s.scale.setScalar(.2 + p * .8); s.material.opacity = .45 * (1 - p); }); lens.material.emissiveIntensity = 1.2 + k * 3;
@@ -626,6 +626,42 @@ export function laptop() {
     list.forEach(({ m, home, size, i }) => { const b = Math.min(1, Math.max(0, out * 1.5 - i * .055)), p = 1 - (1 - b) ** 3; m.position.set(home.x * near * p, .2 + (home.y - .2) * p + Math.sin(t * .9 + i * 2) * .1 * p + Math.sin(p * Math.PI) * .7, home.z * p - .6 * (1 - p)); m.scale.setScalar(size * p + .001); m.rotation.set(Math.sin(t * .6 + i) * .25, Math.sin(t * .5 + i * 1.7) * .6 + (1 - p) * 7, Math.sin(t * .4 + i * 3) * .16); });
     if (fly < 9) { fly += dt; const a = Math.min(1, fly / .5), up = 1 - (1 - a) ** 3, f = Math.max(0, fly - .75); disk.visible = fly < 2; disk.position.set(0, .3 + up * .35 - f * f * 9, -.6 + up * 3); disk.scale.setScalar(.15 + up * .95); disk.rotation.set(f * 1.5, (1 - up) * 9 + Math.sin(fly * 2) * .2, (1 - up) * -2 + f * .8); }
   } };
+}
+
+// ---------- Aim-Spiel: Ziele, Splitter und die Waffe aus der eigenen Sicht ----------
+export function arena() {
+  const g = new T.Group(), { kit } = rifle(), hold = new T.Group(), aim = new T.Group(), { gun, body, flash, shell } = kit; g.add(aim); aim.add(hold); hold.add(gun); gun.rotation.set(0, -Math.PI / 2, 0); body.position.set(-1.2, 0, 0); shell.visible = flash.visible = false;
+  const face = (() => { const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 256; ["#6df266", "#08060d", "#6df266", "#f3effc", "#08060d"].forEach((f, i) => { x.fillStyle = f; x.beginPath(); x.arc(128, 128, 128 - i * 27, 0, 7); x.fill(); }); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
+  const big = () => { const o = new T.Group(); mesh(new T.CylinderGeometry(.6, .6, .12, 48).rotateX(1.571), mat(BLACK), 0, 0, 0, o); mesh(new T.TorusGeometry(.6, .07, 14, 60), glow(GREEN, 1.3), 0, 0, .03, o); mesh(new T.CircleGeometry(.56, 48), new T.MeshStandardMaterial({ map: face, roughness: .4 }), 0, 0, .075, o); return o; };
+  const small = () => { const o = new T.Group(); mesh(new T.OctahedronGeometry(.3), mat("#d9c8ff", { flatShading: true, roughness: .12, emissive: "#7a45f5", emissiveIntensity: .7 }), 0, 0, 0, o); mesh(new T.TorusGeometry(.42, .035, 12, 48), glow("#a071ff", 2.4), 0, 0, 0, o); return o; };
+  const pool = Array.from({ length: 14 }, (_, i) => { const m = i % 7 < 4 ? big() : small(), o = { m, small: i % 7 >= 4, on: false, age: 0 }; m.visible = false; g.add(m); return o; });
+  const bit = new T.InstancedMesh(new T.TetrahedronGeometry(.13), mat("#ffffff", { flatShading: true, roughness: .2 }), 150), bits = Array.from({ length: 150 }, () => ({ life: 0, p: new T.Vector3(), v: new T.Vector3(), r: 0 })), D = new T.Object3D(), col = new T.Color(); bit.frustumCulled = false; g.add(bit); for (let i = 0; i < 150; i++) bit.setColorAt(i, col.set(GREEN)); let nb = 0;
+  const ray = mesh(new T.CylinderGeometry(.018, .018, 1, 8).rotateX(1.571).translate(0, 0, .5), new T.MeshBasicMaterial({ color: "#d9ffcf", transparent: true }), 0, 0, 0, g); ray.visible = false; const halo = puff(GREEN, 0, g), look = new T.Vector3(), tip = new T.Vector3();
+  let wait = 0, since = 9, count = 0; const half = z => (11 - z) / 11;
+  const o = { g, vis: 10,
+    begin() { pool.forEach(p => { p.on = false; }); wait = .15; count = 0; },
+    // x und y von -1 bis 1, wide macht das Treffen mit dem Finger etwas leichter
+    shoot(x, y, wide) {
+      since = 0; let best = null, near = 9;
+      for (const p of pool) if (p.on && p.age > .06) { const k = half(p.m.position.z), dx = x * o.vis / 2 * k - p.m.position.x, dy = y * 3.155 * k - p.m.position.y, q = Math.hypot(dx, dy) / ((p.small ? .5 : .68) * wide); if (q < 1 && q < near) { best = p; near = q; } }
+      const z = best ? best.m.position.z : -4, k = half(z); look.set(x * o.vis / 2 * k, y * 3.155 * k, z); if (!best) return null; best.on = false; best.m.visible = false; halo.position.copy(best.m.position);
+      for (let i = 0; i < 16; i++) { const b = bits[nb], a = rnd(count * 17 + i) * 6.283, s = 1.5 + rnd(count * 5 + i * 3) * 4; b.life = 1; b.p.copy(best.m.position); b.v.set(Math.cos(a) * s, Math.sin(a) * s + 1.2, rnd(i + count) * 4); b.r = i; bit.setColorAt(nb, col.set(best.small ? (i % 2 ? "#8a55ff" : "#e9e2fb") : i % 3 ? GREEN : "#171022")); nb = (nb + 1) % 150; } bit.instanceColor.needsUpdate = true; count++;
+      return best.small ? 250 : 100;
+    },
+    update(t, dt, run, ax, ay, left = 20) {
+      const w = o.vis, phone = w < 6; since += dt; wait -= dt;
+      // Während des Spiels schnell, davor nur zur Zierde
+      if (wait < 0) { const f = pool.filter(p => !p.on), p = f[Math.random() * f.length | 0]; if (p) {
+        const side = Math.random() < .5 ? -1 : 1, z = -3 + Math.random() * 3, e = w / 2 * half(z), pop = run && Math.random() < .45; Object.assign(p, { on: true, age: 0, pop, stay: 1.25 });
+        if (pop) { p.m.position.set((Math.random() * 2 - 1) * e * .78, -.7 + Math.random() * 2.2, z); p.vx = p.vy = p.g = 0; } else { p.m.position.set(side * (e + .7), -1 + Math.random() * 1.6, z); const T0 = (run ? 2 : 4.6) + Math.random() * .8 - (phone ? .1 : 0); p.vx = -side * (2 * e + 1.4) / T0; p.g = run ? 1.5 : .35; p.vy = p.g * T0 / 2 * (.8 + Math.random() * .35); }
+      } wait = run ? .3 + left / 20 * .22 : 1.3; }
+      pool.forEach((p, i) => { if (!p.on) { p.m.visible = false; return; } p.age += dt; const m = p.m, s = Math.min(1, p.age * 7), out = p.pop ? Math.min(1, Math.max(0, (p.stay - p.age) * 7)) : 1; p.vy -= p.g * dt; m.position.x += p.vx * dt; m.position.y += p.vy * dt; m.visible = true; m.scale.setScalar(Math.max(.001, (1 - (1 - s) ** 3 * 1) * out)); if (p.small) m.rotation.set(t * 2 + i, t * 3, 0); else m.rotation.set(Math.sin(t * 2 + i) * .3, Math.sin(t * 1.6 + i) * .5, t * .5); if ((p.pop && p.age > p.stay) || Math.abs(m.position.x) > w / 2 * half(m.position.z) + 1.5 || m.position.y < -4.5) p.on = false; });
+      bits.forEach((b, i) => { b.life = Math.max(0, b.life - dt * 1.3); b.v.y -= dt * 9; b.p.addScaledVector(b.v, dt); D.position.copy(b.p); D.rotation.set(t * 7 + i, t * 5 + i, b.r); D.scale.setScalar(b.life > 0 ? b.life * 1.2 : .0001); D.updateMatrix(); bit.setMatrixAt(i, D.matrix); }); bit.instanceMatrix.needsUpdate = true;
+      const k = Math.exp(-since * 11), show = run ? 1 : 0; aim.userData.in = (aim.userData.in ?? 0) + (show - (aim.userData.in ?? 0)) * (1 - Math.exp(-dt * 7)); const inn = aim.userData.in; aim.visible = inn > .02;
+      aim.position.set(phone ? .34 : .95, (phone ? -.98 : -.9) - (1 - inn) * 1.4 - k * .02, 6.4 + k * .28); D.position.copy(aim.position); D.lookAt(ax * w / 2 * 1.3, ay * 3.155 * 1.3 + .3, -3.3); aim.quaternion.slerp(D.quaternion, 1 - Math.exp(-dt * 20)); hold.rotation.x = -k * .22; hold.scale.setScalar(phone ? .23 : .34); D.rotation.set(0, 0, 0);
+      flash.visible = since < .06; flash.scale.setScalar(1.3); flash.rotation.x = count * 1.3; if (since < .09) { flash.getWorldPosition(tip); g.worldToLocal(tip); ray.position.copy(tip); ray.lookAt(g.localToWorld(look.clone())); ray.scale.set(1, 1, tip.distanceTo(look)); ray.material.opacity = 1 - since / .09; } ray.visible = since < .09; halo.material.opacity = Math.max(0, .9 - since * 4); halo.scale.setScalar(1 + since * 7);
+    } };
+  return o;
 }
 
 export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, basis: outpost, tresor: vault, ring: sword, block: island, ball: rocket };

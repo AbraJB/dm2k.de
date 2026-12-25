@@ -3,6 +3,11 @@ const CONFIG = {
   name: "AbraJB",
   bio: ["Brimstone Main in Valorant", "Huntress Main in Dead by Daylight", "No Move Player in GeoGuessr", "Support Main in League of Legends"],
   discord: "AbraJB", // wird beim Klick kopiert
+  // Lange Zahl, nicht der Name: Discord > Einstellungen > Erweitert > Entwicklermodus an, dann Rechtsklick auf dich > "Benutzer-ID kopieren".
+  // Dazu einmal https://discord.gg/UrXF2cfJ7F beitreten. Leer = kein Live-Status auf der Seite.
+  discordId: "",
+  twitch: "abrajb", // zeigt "Jetzt live", solange der Kanal streamt. Leer = aus
+  aimRekord: 0, // dein Rekord im Aim-Spiel, ab 1 müssen ihn die Besucher schlagen
   // art: "steam", "twitch", "instagram", "youtube" oder "tiktok"
   links: [
     { art: "steam", text: "Steam", url: "https://steamcommunity.com/id/abrajb/" },
@@ -34,6 +39,7 @@ const CONFIG = {
   projekteLeer: "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.",
   // Clips erscheinen, sobald hier welche stehen. "spiel" muss so heißen wie oben:
   // { titel: "Mein Ace", spiel: "Valorant", url: "https://…" },
+  // Links von Twitch und YouTube oder eigene Dateien ("clips/ace.mp4") laufen direkt auf der Seite.
   clips: [],
   setup: [
     ["Gehäuse", "NZXT H6 Flow RGB", "https://amzn.to/4vkUdIk"],
@@ -58,6 +64,12 @@ const CONFIG = {
     "Herunterladen": "Download", "Download gestartet": "Download started", "Im Browser testen": "Try in browser", "Code ansehen": "View code", "Neuer Tab": "New tab", "Schließen": "Close", "Programm testen": "Try the program",
     "Discord-Name kopieren": "Copy Discord name", "Discord-Name kopiert.": "Discord name copied.", "Kopiert!": "Copied!",
     "Musik": "Music", "Lautstärke": "Volume", "Musik einschalten": "Turn music on", "Musik ausschalten": "Turn music off", "Spiel wählen": "Choose a game",
+    "Spielt gerade {x}": "Playing {x} right now", "Hört gerade {x}": "Listening to {x} right now", "Gerade online": "Online right now", "Jetzt live": "Live now",
+    "Aim-Spiel": "Aim game", "Aim": "Aim", "20 Sekunden. Triff so viele Ziele, wie du kannst.": "20 seconds. Hit as many targets as you can.", "Spiel starten": "Start game", "Nochmal": "Play again",
+    "Violette Ziele sind kleiner und geben mehr Punkte.": "Violet targets are smaller and worth more points.", "Punkte": "points", "Treffer": "hits", "Genauigkeit": "accuracy", "Dein Rekord": "Your best", "Rekord von AbraJB": "AbraJB's record",
+    "Neuer eigener Rekord!": "New personal best!", "Du hast AbraJB geschlagen!": "You beat AbraJB!", "Geheimcode {x} gefunden": "Secret code {x} found", "{n} von {m}": "{n} of {m}",
+    "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp doch mal was.": "There are {m} secret codes hidden on this page. Try typing something.",
+    "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp mal öfter auf den Namen unter der Tastatur.": "There are {m} secret codes hidden on this page. Try tapping the name below the keyboard a few times.", "Clip ansehen": "Watch clip",
     "OFFEN": "OPEN", "ideeHaben": "haveIdea", "programmieren": "writeCode", "testen": "test", "projekt": "project", "sprache": "language", "starten": "run",
   },
   // Audiodateien, laufen nacheinander und dann wieder von vorn

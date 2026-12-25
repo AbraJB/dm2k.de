@@ -14,7 +14,7 @@ const spoken = [], say = (el, text, prop = "textContent") => { const set = () =>
 document.querySelectorAll("[data-t]").forEach(e => say(e, e.textContent)); document.querySelectorAll("[data-l]").forEach(e => say(e, e.dataset.l, "ariaLabel"));
 say($("lang").lastChild, () => lang === "de" ? "English" : "Deutsch"); say($("lang"), () => lang === "de" ? "Switch to English" : "Auf Deutsch umschalten", "ariaLabel"); say(document.documentElement, () => lang, "lang"); say($("lang"), () => lang === "de" ? "en" : "de", "lang");
 $("lang").onclick = () => {
-  const swap = () => { lang = lang === "de" ? "en" : "de"; spoken.forEach(f => f()); try { localStorage.setItem("sprache", lang); } catch {} gl?.lab?.renew(); if (calm) requestAnimationFrame(tick); };
+  const swap = () => { lang = lang === "de" ? "en" : "de"; spoken.forEach(f => f()); try { localStorage.setItem("sprache", lang); } catch {} gl?.lab?.renew(); if (calm) queue(); };
   !calm && document.startViewTransition ? document.startViewTransition(swap) : swap();
 };
 const num = n => Math.round(n).toLocaleString(lang === "de" ? "de-DE" : "en-US");
@@ -49,7 +49,7 @@ CONFIG.spiele.forEach(s => {
 const panels = [...document.querySelectorAll(".panel")];
 const dots = ["Start", ...CONFIG.spiele.map(s => s.name)].map((n, i) => { const b = make("button", n, $("dots")); b.onclick = () => go(i); return b; });
 const shots = CONFIG.clips.map(c => {
-  const a = make("a", "", $("cliplist")); a.href = c.url; a.target = "_blank"; a.rel = "noopener";
+  const a = make("a", "", $("cliplist")); a.href = c.url; a.onclick = e => extras?.clip(e, c); a.target = "_blank"; a.rel = "noopener";
   const s = make("div", "", a, "shot"); s.innerHTML = '<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="29" fill="#6df266"/><path d="M23 17l20 12-20 12z" fill="#08060d"/></svg>';
   make("b", c.titel, a); make("span", c.spiel, a); return { s, i: CONFIG.spiele.findIndex(g => g.name === c.spiel) };
 });
@@ -91,7 +91,7 @@ let raw = 0, cur = 0, active = -1, started = false, boom = 0, A = 0, vA = 0, kic
 const unit = () => view.clientHeight * STEP;
 const go = i => scrollTo({ top: stage.offsetTop + clamp(i, 0, N) * unit(), behavior: calm ? "instant" : "smooth" });
 $("toGames").onclick = e => { e.preventDefault(); go(1); };
-document.querySelectorAll('nav a:not(#toGames)').forEach(a => { a.onclick = e => { e.preventDefault(); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? "instant" : "smooth" }); }; });
+document.querySelectorAll('nav a[href^="#"]:not(#toGames)').forEach(a => { a.onclick = e => { e.preventDefault(); document.querySelector(a.hash).scrollIntoView({ behavior: calm ? "instant" : "smooth" }); }; });
 let down = null;
 view.addEventListener("pointerdown", e => { if (!e.target.closest("a,button")) down = { x: e.clientX, y: e.clientY }; });
 addEventListener("pointerup", e => { if (down) { const x = e.clientX - down.x; if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(e.clientY - down.y)) go(Math.round(raw) - Math.sign(x)); else if (started && !gl?.tap(e)) kick = 1; } down = null; });
@@ -140,7 +140,7 @@ const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null;
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, WORLDS } = await import("./world.js?v=6");
+  const { T, environment, keyboard, computer, laptop, arena, WORLDS } = await import("./world.js?v=7");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -183,6 +183,7 @@ try {
     size: vis => root.scale.setScalar(Math.min(innerWidth < 760 ? 1.22 : 1.34, vis * .95 / 4)),
     draw(t, ps, dt) { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = Math.sin(t * .9) * .05 - (innerWidth < 760 ? .3 : 0); el.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); },
   }; });
+  gl.aim = extra($("range"), root => { const o = arena(); root.add(o.g); gl.arena = o; return { size: v => { o.vis = v; }, draw: (...v) => o.update(...v) }; });
   gl.dev = extra(lab, root => { const o = laptop(); root.add(o.g); let vis = 10; gl.lab = o; lab.addEventListener("click", () => o.act()); return {
     size: v => { vis = v; },
     // c: 0 = Einstieg, 1 bis P = Projekte. Beim Wechsel dreht sich der Laptop einmal um sich selbst.
@@ -197,6 +198,7 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
+const extras = await import("./extras.js?v=7").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -208,8 +210,10 @@ let shake = 0, kickSpin = 0, spinV = 0, prev = 0, lastY = scrollY, vel = 0, slid
 const layout = () => { fit(); gl?.resize(); };
 await document.fonts.load("900 100px Anybody").catch(() => {}); layout(); new ResizeObserver(layout).observe(view);
 
+// Immer nur ein Bild gleichzeitig anfordern
+let waiting = 0; function queue() { waiting ||= requestAnimationFrame(ms => { waiting = 0; tick(ms); }); }
 function tick(ms) {
-  const t = calm ? 2 : ms / 1000, dt = clamp((ms - prev) / 1000, .001, .05); prev = ms;
+  const t = calm ? 2 : ms / 1000, real = clamp((ms - prev) / 1000, .001, .3), dt = Math.min(real, .05); prev = ms;
   const y = scrollY; vel += ((y - lastY) / dt / innerHeight - vel) * .12; lastY = y;
   m.x += (mouse.x - m.x) * .07; m.y += (mouse.y - m.y) * .07;
   // Zusammenbau als Federbewegung
@@ -247,7 +251,8 @@ function tick(ms) {
   const phone = innerWidth < 760, from = phone ? .78 : .68, span = phone ? .24 : .28;
   const ps = gear.map(d => { const y = d.getBoundingClientRect().top / innerHeight, p = clamp((.96 - y) / .18); if (d.p !== p) d.style.setProperty("--p", (d.p = p).toFixed(3)); return clamp((from - y) / span); });
   gl?.pc?.(t, ps, calm ? 1 : dt);
-  if (!calm) requestAnimationFrame(tick);
+  gl?.aim?.(ms / 1000, dt, ...(extras?.play(real) ?? [false, 0, 0]));
+  if (!calm || extras?.busy()) queue();
 }
-requestAnimationFrame(tick);
-if (calm) for (const e of ["scroll", "resize", "click"]) addEventListener(e, () => requestAnimationFrame(tick));
+queue();
+if (calm) for (const e of ["scroll", "resize", "click"]) addEventListener(e, () => queue());

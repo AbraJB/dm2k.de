@@ -8,7 +8,7 @@
 <meta property="og:type" content="website"><meta property="og:url" content="https://dm2k.de/"><meta property="og:title" content="AbraJB">
 <meta property="og:description" content="Meine Spiele, meine Ränge und mein PC-Setup."><meta property="og:image" content="https://dm2k.de/vorschau.jpg">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#6a35ea">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head><body>
 <button id="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg><span></span></button>
 <aside id="music" data-l="Musik" hidden>
@@ -19,10 +19,10 @@
   <div class="sheet"></div><div class="sheet"></div>
   <div id="words"></div>
   <canvas id="gl" aria-hidden="true"></canvas>
-  <nav><a href="#spiele" id="toGames" data-t>Spiele</a><a href="#developing">Developing</a><a href="#clips">Clips</a><a href="#setup">Setup</a></nav>
+  <nav><a href="#spiele" id="toGames" data-t>Spiele</a><a href="#developing">Developing</a><a href="#clips">Clips</a><a href="#setup">Setup</a><a href="#aim">Aim</a><a id="onair" target="_blank" rel="noopener" hidden><i></i><span data-t>Jetzt live</span></a></nav>
   <div id="panels">
     <div class="panel hero" data-i="0">
-      <div><p id="who" aria-hidden="true"></p><p id="bio"></p><p class="soft"><span data-t>Am meisten gespielt: </span><b id="last"></b></p></div>
+      <div><p id="who" aria-hidden="true"></p><p id="bio"></p><button id="now" hidden><i></i><span></span></button><p class="soft"><span data-t>Am meisten gespielt: </span><b id="last"></b></p></div>
       <div><div id="links"></div><p id="note" role="status"></p></div>
     </div>
   </div>
@@ -36,7 +36,12 @@
 </div>
 <section id="clips"><h2>Clips</h2><div id="cliplist"></div></section>
 <section id="setup"><h2 data-t>Mein Setup</h2><div class="build"><div><dl id="gear"></dl><p id="hint" class="soft"></p></div><div id="pc" aria-hidden="true"><canvas></canvas></div></div></section>
-<footer><h2 data-t>Lust auf eine Runde?</h2><button id="copy2"></button></footer>
+<section id="aim"><div id="range"><canvas aria-hidden="true"></canvas></div>
+  <div id="aimtop" aria-hidden="true" hidden><b id="aimtime"></b><b id="aimscore"></b><div id="aimbar"></div></div>
+  <div id="aimbox"><h2 data-t>Aim-Spiel</h2><p id="aimsay" role="status"></p><p id="aimsub" class="soft"></p><button id="aimgo"></button></div>
+</section>
+<footer><h2 data-t>Lust auf eine Runde?</h2><button id="copy2"></button><p id="hunt"></p></footer>
+<div id="toast" role="status"></div>
 <dialog id="play" aria-labelledby="playname"><div><b id="playname"></b><a id="playtab" target="_blank" rel="noopener" data-t>Neuer Tab</a><button id="playend" data-t>Schließen</button></div><iframe title="Programm testen" allow="fullscreen; gamepad; autoplay"></iframe></dialog>
-<script src="config.js?v=6"></script><script src="icons.js?v=6"></script><script type="module" src="app.js?v=6"></script>
+<script src="config.js?v=7"></script><script src="icons.js?v=7"></script><script type="module" src="app.js?v=7"></script>
 </body></html>
