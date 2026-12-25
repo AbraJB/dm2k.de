@@ -628,6 +628,49 @@ export function laptop() {
   } };
 }
 
+// ---------- Handy für Apps, blättert durch die Bildschirmfotos ----------
+export function phone() {
+  const g = new T.Group(), body = new T.Group(), things = new T.Group(), W = 1.62, H = 3.4; g.add(body, things);
+  const round = (w, h, r) => { const s = new T.Shape(), x = w / 2, y = h / 2; s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2); s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5); return s; };
+  const steel = mat("#8a5cff", { metalness: .85, roughness: .24 }), dark = mat("#0d0a14", { roughness: .3 }), back = mat("#1f1338", { roughness: .35 }), green = glow(GREEN, 1.3), G = mat(GREEN), V = mat("#7a45f5"), L = mat(WHITE), D = mat("#2b8a35");
+  mesh(extrude(round(W, H, .24), .12, .03), steel, 0, 0, 0, body); mesh(extrude(round(W - .05, H - .05, .22), .17, .012), dark, 0, 0, 0, body); mesh(extrude(round(W - .12, H - .12, .19), .02, .008), back, 0, 0, -.095, body);
+  mesh(box(.05, .42, .07, .02), steel, W / 2 + .035, .62, 0, body); mesh(box(.05, .24, .07, .02), steel, W / 2 + .035, .18, 0, body);
+  mesh(extrude(round(.62, .9, .16), .05, .02), steel, -.38, 1.08, -.14, body); for (const y of [1.28, .88]) { mesh(new T.CylinderGeometry(.17, .17, .06, 36).rotateX(Math.PI / 2), dark, -.38, y, -.19, body); mesh(new T.SphereGeometry(.08, 20, 14), V, -.38, y, -.19, body); }
+  mesh(new T.CylinderGeometry(.045, .045, .03, 20).rotateX(Math.PI / 2), green, -.18, 1.08, -.18, body);
+  const cv = document.createElement("canvas"), x = cv.getContext("2d"), CW = 720, CH = 1560; cv.width = CW; cv.height = CH; const tex = new T.CanvasTexture(cv); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8;
+  const face = new T.ShapeGeometry(round(W - .13, H - .13, .18), 24), uv = face.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / (W - .13) + .5, uv.getY(i) / (H - .13) + .5); mesh(face, new T.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 0, .102, body);
+  // Was um das Handy schwebt: Einkäufe oder schlichte Kugeln
+  const tube = (pts, r, m, p) => mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(q => new T.Vector3(...q))), 28, r, 12), m, 0, 0, 0, p), ball = (r, m, X, Y, Z, p) => mesh(new T.SphereGeometry(r, 30, 22), m, X, Y, Z, p);
+  const goods = [
+    m => { const a = ball(.36, G, 0, 0, 0, m); a.scale.y = .9; tube([[0, .28, 0], [.02, .42, 0], [.1, .55, 0]], .03, D, m); const l = ball(.13, D, .22, .46, 0, m); l.scale.set(1.2, .45, .6); l.rotation.z = .5; },
+    m => { mesh(box(.52, .78, .52, .04), L, 0, -.08, 0, m); const r = new T.Shape(); r.moveTo(-.25, 0); r.lineTo(.25, 0); r.lineTo(.03, .26); r.lineTo(-.03, .26); r.closePath(); mesh(extrude(r, .47, .015), V, 0, .31, 0, m); mesh(box(.06, .14, .5, .01), L, 0, .6, 0, m); mesh(box(.54, .3, .54, .03), V, 0, -.12, 0, m); },
+    m => { const c = mesh(new T.CylinderGeometry(.42, .42, .1, 48).rotateX(Math.PI / 2), G, 0, 0, 0, m); mesh(new T.TorusGeometry(.34, .025, 10, 48), D, 0, 0, .05, m); const e = mesh(new T.TorusGeometry(.15, .035, 12, 30, 4.3), D, .03, 0, .06, m); e.rotation.z = 1; mesh(box(.22, .045, .03, .01), D, -.08, .05, .07, m); mesh(box(.22, .045, .03, .01), D, -.08, -.05, .07, m); return c; },
+    m => { const s = new T.Shape(); s.moveTo(-.42, -.24); s.lineTo(.2, -.24); s.lineTo(.46, 0); s.lineTo(.2, .24); s.lineTo(-.42, .24); s.closePath(); const h = new T.Path(); h.absarc(.24, 0, .06, 0, 7); s.holes.push(h); mesh(extrude(s, .05, .025), V, 0, 0, 0, m); mesh(new T.TorusGeometry(.07, .025, 8, 20), L, -.22, .07, .06, m); mesh(new T.TorusGeometry(.07, .025, 8, 20), L, -.02, -.07, .06, m); const b = mesh(box(.36, .04, .03, .01), L, -.12, 0, .06, m); b.rotation.z = .9; },
+    m => { const c = mesh(new T.ConeGeometry(.17, .8, 28), V, 0, 0, 0, m); c.rotation.z = Math.PI; for (const a of [-.35, 0, .35]) { const l = ball(.09, G, Math.sin(a) * .3, .52, 0, m); l.scale.set(.6, 2, .6); l.rotation.z = -a; } },
+    m => { const w = new T.Group(), wire = (a, b, r = .025) => { const p = new T.Vector3(...a), q = new T.Vector3(...b), c = mesh(new T.CylinderGeometry(r, r, p.distanceTo(q), 10), L, 0, 0, 0, w); c.position.copy(p).lerp(q, .5); c.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), q.clone().sub(p).normalize()); }; m.add(w);
+      for (const z of [-.22, .22]) { wire([-.45, .25, z], [.45, .32, z]); wire([-.32, -.15, z], [.38, -.12, z]); for (let i = 0; i < 5; i++) wire([-.45 + i * .225, .25 + i * .0175, z], [-.32 + i * .175, -.15 + i * .0075, z], .016); wire([.45, .32, z], [.62, .42, z]); wire([-.3, -.15, z], [-.28, -.34, z]); wire([.36, -.12, z], [.3, -.34, z]); for (const X of [-.28, .3]) mesh(new T.TorusGeometry(.07, .035, 10, 22), G, X, -.42, z, w); }
+      wire([.62, .42, -.22], [.62, .42, .22], .035); wire([-.45, .25, -.22], [-.45, .25, .22]); wire([.45, .32, -.22], [.45, .32, .22]); for (let i = 0; i < 4; i++) wire([-.32 + i * .23, -.15, -.22], [-.32 + i * .23, -.15, .22], .016); },
+  ];
+  const homes = [[-1.75, 1.35, .3], [1.75, 1.2, -.3], [1.85, -.35, .7], [-1.8, -.2, .5], [1.45, -1.55, .2], [-1.6, -1.5, .4]];
+  const sets = {}; const kit = key => sets[key] ??= homes.map((h, i) => { const m = new T.Group(); if (key === "einkauf") goods[i](m); else ball(.12 + rnd(i) * .16, [G, V, L][i % 3], 0, 0, 0, m); things.add(m); return { m, h, i }; });
+  let now, shots = [], at = 0, slide = 1, wait = 0, out = 0, drawn = "", list = [], hop = 0;
+  const paint = (i, X) => {
+    x.save(); x.translate(X, 0); x.beginPath(); x.rect(0, 0, CW, CH); x.clip(); const im = shots[i]; x.fillStyle = "#0b0714"; x.fillRect(0, 0, CW, CH);
+    if (im?.naturalWidth) { const s = Math.max(CW / im.naturalWidth, CH / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; x.drawImage(im, (CW - w) / 2, (CH - h) / 2, w, h); }
+    else { const f = x.createLinearGradient(0, 0, CW, CH); f.addColorStop(0, now.pal.glow); f.addColorStop(1, now.pal.bg); x.fillStyle = f; x.fillRect(0, 0, CW, CH); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f3effc"; const n = now.name.toUpperCase(); x.font = "900 100px Anybody"; const w = x.measureText(n).width; x.font = `900 ${Math.min(150, 100 * 600 / w)}px Anybody`; x.fillText(n, CW / 2, CH / 2); }
+    x.restore();
+  };
+  const next = () => { if (shots.length > 1) { at = (at + 1) % shots.length; slide = 0; } wait = 0; };
+  return { g, body, act() { hop = 1; next(); }, drop() { hop = 1; }, show(p) {
+    if (p === now) return; now = p; at = 0; slide = 1; wait = 0; drawn = ""; shots = (p.bilder ?? []).map(src => { const im = new Image(); im.onload = () => { drawn = ""; }; im.src = src; return im; }); list.forEach(o => { o.m.visible = false; }); list = kit(p.deko ?? "kugeln"); list.forEach(o => { o.m.visible = true; });
+  }, update(t, dt, open, near) {
+    if (!now) return; wait += dt; if (wait > 3.4 && slide >= 1) next(); slide = Math.min(1, slide + dt / .55); hop *= Math.exp(-dt * 5); body.scale.setScalar(1 + hop * .06);
+    const e = 1 - (1 - slide) ** 3, key = at + "|" + e.toFixed(3); if (key !== drawn) { drawn = key; if (slide < 1) paint((at + shots.length - 1) % shots.length, -e * CW); paint(at, slide < 1 ? (1 - e) * CW : 0); tex.needsUpdate = true; }
+    out += (open - out) * (1 - Math.exp(-dt * 4)); green.emissiveIntensity = 1 + Math.sin(t * 3) * .5;
+    list.forEach(({ m, h, i }) => { const k = Math.min(1, Math.max(0, out * 1.5 - i * .08)), p = 1 - (1 - k) ** 3; m.position.set(h[0] * near * p, h[1] * p + Math.sin(t * .9 + i * 2) * .1, h[2] * p - .5 * (1 - p)); m.scale.setScalar(p * near * (1 + hop * .25) + .001); m.rotation.set(Math.sin(t * .6 + i) * .22 + .15, Math.sin(t * .5 + i * 1.7) * .7 + (1 - p) * 6, Math.sin(t * .4 + i * 3) * .2); });
+  } };
+}
+
 // ---------- Aim-Spiel: Ziele, Splitter und die Waffe aus der eigenen Sicht ----------
 export function arena() {
   const g = new T.Group(), { kit } = rifle(), hold = new T.Group(), aim = new T.Group(), { gun, body, flash, shell } = kit; g.add(aim); aim.add(hold); hold.add(gun); gun.rotation.set(0, -Math.PI / 2, 0); body.position.set(-1.2, 0, 0); shell.visible = flash.visible = false;

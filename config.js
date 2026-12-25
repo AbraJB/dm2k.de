@@ -39,6 +39,8 @@ const CONFIG = {
   //   download: "downloads/mein-programm.zip",  // Datei im Ordner downloads oder ein Link
   //   testen: "projekte/mein-spiel/index.html", // läuft direkt auf der Seite, Links öffnen einen neuen Tab
   //   code: "https://github.com/…", bild: "projekte/mein-spiel/bild.jpg",
+  //   handy: true, bilder: ["projekte/app/1.webp", "projekte/app/2.webp"], // Handy-App: zeigt ein Handy statt des Laptops
+  //   deko: "einkauf", // was um das Handy schwebt, ohne Angabe Kugeln
   // },
   projekte: [],
   projekteLeer: "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.",

@@ -142,10 +142,10 @@ function thump() { setTimeout(() => { tone(150, 38, .5, 1, "sine"); tone(1200, 3
 // ---------- 3D ----------
 const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null, ready = false; const pictures = [];
-const musik = await import("./musik.js?v=14").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
+const musik = await import("./musik.js?v=15").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, arena, yard, turntable, WORLDS } = await import("./world.js?v=14");
+  const { T, environment, keyboard, computer, laptop, phone, arena, yard, turntable, WORLDS } = await import("./world.js?v=15");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -197,22 +197,25 @@ try {
     draw(t, dt) { root.position.y = -.5 * root.scale.x; root.rotation.set(.62 + m.y * .1, -.38 + m.x * .22 + Math.sin(t * .4) * .05, 0); o.update(t, calm ? 5 : dt, !!musik?.on(), musik?.part() ?? 0); },
   }; });
   if (building) gl.yard = extra($("yard"), root => { const o = yard(); root.add(o.g); $("clips").addEventListener("click", () => o.act()); return { size: v => { root.scale.setScalar(Math.min(1.08, v / 5.6)); }, draw: (t, dt) => { root.position.y = .3; root.rotation.set(.1 + m.y * .1, m.x * .25, 0); o.update(t, dt, calm); } }; });
-  gl.dev = extra(lab, root => { const o = laptop(); root.add(o.g); let vis = 10; gl.lab = o; lab.addEventListener("click", () => o.act()); return {
+  gl.dev = extra(lab, root => { const o = laptop(), h = CONFIG.projekte.some(p => p.handy) ? phone() : null, hand = i => !!h && !!CONFIG.projekte[i - 1]?.handy; root.add(o.g); if (h) root.add(h.g); let vis = 10, held = false; gl.lab = { act: () => (held ? h : o).act(), drop: () => (held ? h : o).drop(), renew: () => o.renew() }; lab.addEventListener("click", () => gl.lab.act()); return {
     size: v => { vis = v; },
     // c: 0 = Einstieg, 1 bis P = Projekte. Beim Wechsel dreht sich der Laptop einmal um sich selbst.
     draw(t, dt, c, open) {
       const small = innerWidth < 760, k = Math.min(1, c), turn = Math.sin((c - Math.floor(c)) * Math.PI) ** 2, now = Math.round(c);
-      o.show(now ? CONFIG.projekte[now - 1] : null);
+      // Zwischen Laptop und Handy schrumpft das eine weg, während das andere kommt
+      held = hand(now); const swap = hand(Math.floor(c)) !== hand(Math.ceil(c)) ? smooth(Math.abs(c % 1 - .5) * 3) : 1; o.g.visible = !held; if (h) h.g.visible = held;
+      if (held) { h.show(CONFIG.projekte[now - 1]); h.g.scale.setScalar(swap * (small ? .92 : 1.22) + .001); h.g.position.y = small ? .02 : 0; h.body.rotation.set(.04 + m.y * .15, c * Math.PI * 2 + (small ? .22 : .34) + m.x * .35 + Math.sin(t * .6) * .12, small ? 0 : -.05); h.body.position.y = Math.sin(t * .9) * .05; h.update(t, dt, 1 - turn, small ? .8 : .86); }
+      else { o.show(now ? CONFIG.projekte[now - 1] : null); o.g.scale.setScalar(swap + .001); }
       root.scale.setScalar(small ? Math.min(.95, vis / 4.3) * (1 - k * .16) : Math.min(1.12, vis / 7.4) * (1 - k * .12)); root.position.set(small ? 0 : -vis * .235 * k, small ? (P ? k * 1.25 - .1 : .1) : (P ? -.25 : 0) + k * .25, 0);
       o.body.rotation.set(.2 + (1 - open) * .35 + m.y * .12, c * Math.PI * 2 + k * .42 + m.x * .28 + Math.sin(t * .5) * .07, 0); o.body.position.y = Math.sin(t * .9) * .05;
-      o.update(t, dt, open * (1 - turn * .62), small ? .62 : 1 - k * .2);
+      if (!held) o.update(t, dt, open * (1 - turn * .62), small ? .62 : 1 - k * .2);
     },
   }; });
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-const extras = await import("./extras.js?v=14").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
-const gaps = await import("./gaps.js?v=14").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
+const extras = await import("./extras.js?v=15").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+const gaps = await import("./gaps.js?v=15").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
