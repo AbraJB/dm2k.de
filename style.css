@@ -2,7 +2,8 @@
 @font-face{font-family:Rubik;src:url(fonts/rubik-latin-wght-normal.woff2);font-weight:300 900;font-display:swap}
 :root{color-scheme:dark;--black:#08060d;--ink:#f3effc;--soft:#c9bce6;--green:#6df266;--violet:#6a35ea}
 *{box-sizing:border-box;min-width:0}
-html{overflow-x:clip}
+html{overflow-x:clip;scrollbar-width:none}
+html::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--black);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,dl,dd{margin:0}
 h1,h2,h3{font-family:Anybody,Impact,sans-serif;font-weight:900;line-height:.9;text-transform:uppercase}
