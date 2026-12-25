@@ -141,10 +141,10 @@ function thump() { setTimeout(() => { tone(150, 38, .5, 1, "sine"); tone(1200, 3
 
 // ---------- 3D ----------
 const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
-let gl = null;
+let gl = null; const pictures = [];
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, arena, yard, WORLDS } = await import("./world.js?v=12");
+  const { T, environment, keyboard, computer, laptop, arena, yard, WORLDS } = await import("./world.js?v=13");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -155,6 +155,9 @@ try {
   // Vorschaubilder für die Clips aus denselben 3D-Objekten
   renderer.setPixelRatio(1); renderer.setSize(640, 480, false); cam.aspect = 4 / 3; cam.position.set(0, 0, 11); cam.updateProjectionMatrix();
   shots.forEach(({ s, i }, n) => { const o = objs[i + 1]; objs.forEach(q => { q.root.visible = q === o; }); o.update(1.4 + n, 0, 0, true); o.g.rotation.set(.12, .5 - n * .3, 0); renderer.render(scene, cam); const im = new Image(); im.alt = ""; im.src = $("gl").toDataURL("image/webp", .9); s.prepend(im); s.style.setProperty("--b", o.bg || "#08060d"); s.style.setProperty("--g", o.glow || "#3a1a8a"); });
+  // Ein Standbild pro Spiel für den Filmstreifen
+  renderer.setSize(400, 300, false);
+  CONFIG.spiele.forEach((s, i) => { const o = objs[i + 1]; objs.forEach(q => { q.root.visible = q === o; }); o.update(1.4 + i, 0, 0, true); o.g.rotation.set(.12, .45 - (i % 3) * .4, 0); renderer.render(scene, cam); pictures[i] = { bg: o.bg, glow: o.glow, src: $("gl").toDataURL("image/webp", .85) }; });
   let fitS = 1, lift = 0, w0 = 0; const ray = new T.Raycaster();
   gl = {
     resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const vis = 6.31 * cam.aspect; fitS = vis; w0 = w; lift = w < 760 ? .5 : .12; },
@@ -203,7 +206,8 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-const extras = await import("./extras.js?v=12").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+const extras = await import("./extras.js?v=13").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+const gaps = await import("./gaps.js?v=13").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -257,6 +261,7 @@ function tick(ms) {
   const ps = gear.map(d => { const y = d.getBoundingClientRect().top / innerHeight, p = clamp((.96 - y) / .18); if (d.p !== p) d.style.setProperty("--p", (d.p = p).toFixed(3)); return clamp((from - y) / span); });
   gl?.pc?.(t, ps, calm ? 1 : dt);
   gl?.yard?.(t, dt);
+  gaps?.(t, dt, vel);
   gl?.aim?.(ms / 1000, dt, ...(extras?.play(real) ?? [false, 0, 0]));
   if (!calm || extras?.busy()) queue();
 }
