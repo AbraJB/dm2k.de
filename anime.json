@@ -1,7 +1,17 @@
 [
   {"id":21,"name":"One Piece","status":"schaue","folge":1180,"wertung":10},
   {"id":11061,"name":"Hunter x Hunter","status":"fertig","folge":148,"wertung":9},
+  {"id":11757,"name":"Sword Art Online","status":"fertig","folge":25,"wertung":9},
+  {"id":21881,"name":"Sword Art Online II","status":"fertig","folge":24,"wertung":9},
+  {"id":36407,"name":"Wise Man's Grandchild","status":"fertig","folge":12,"wertung":7},
+  {"id":36474,"name":"Sword Art Online: Alicization","status":"fertig","folge":24,"wertung":8},
+  {"id":37744,"name":"Isekai Cheat Magician","status":"fertig","folge":12,"wertung":7},
+  {"id":51064,"name":"Black Summoner","status":"schaue","folge":4,"wertung":7},
   {"id":52299,"name":"Solo Leveling","status":"fertig","folge":12,"wertung":8},
+  {"id":53439,"name":"Berserk of Gluttony","status":"fertig","folge":12,"wertung":8},
+  {"id":58172,"name":"Let This Grieving Soul Retire","status":"schaue","folge":7,"wertung":6},
   {"id":58567,"name":"Solo Leveling Season 2: Arise from the Shadow","status":"fertig","folge":13,"wertung":9},
-  {"id":59654,"name":"Jujutsu Kaisen: Hidden Inventory/Premature Death","status":"pause","folge":0,"wertung":0}
+  {"id":59062,"name":"Gachiakuta","status":"fertig","folge":24,"wertung":9},
+  {"id":59654,"name":"Jujutsu Kaisen: Hidden Inventory/Premature Death","status":"pause","folge":0,"wertung":0},
+  {"id":60732,"name":"The Water Magician","status":"schaue","folge":2,"wertung":7}
 ]
