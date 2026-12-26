@@ -753,20 +753,34 @@ export function phone() {
   const homes = [[-1.75, 1.35, .3], [1.75, 1.2, -.3], [1.85, -.35, .7], [-1.8, -.2, .5], [1.45, -1.55, .2], [-1.6, -1.5, .4]];
   const sets = {}; const kit = key => sets[key] ??= homes.map((h, i) => { const m = new T.Group(); if (key === "einkauf") goods[i](m); else ball(.12 + rnd(i) * .16, [G, V, L][i % 3], 0, 0, 0, m); things.add(m); return { m, h, i }; });
   let now, shots = [], at = 0, slide = 1, wait = 0, out = 0, drawn = "", list = [], hop = 0;
-  const paint = (i, X) => {
-    x.save(); x.translate(X, 0); x.beginPath(); x.rect(0, 0, CW, CH); x.clip(); const im = shots[i]; x.fillStyle = "#0b0714"; x.fillRect(0, 0, CW, CH);
+  const paint = (i, cut) => {
+    x.save(); x.beginPath(); x.rect(0, 0, CW, CH * cut); x.clip(); const im = shots[i]; x.fillStyle = "#0b0714"; x.fillRect(0, 0, CW, CH);
     if (im?.naturalWidth) { const s = Math.max(CW / im.naturalWidth, CH / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; x.drawImage(im, (CW - w) / 2, (CH - h) / 2, w, h); }
     else { const f = x.createLinearGradient(0, 0, CW, CH); f.addColorStop(0, now.pal.glow); f.addColorStop(1, now.pal.bg); x.fillStyle = f; x.fillRect(0, 0, CW, CH); x.textAlign = "center"; x.textBaseline = "middle"; x.fillStyle = "#f3effc"; const n = now.name.toUpperCase(); x.font = "900 100px Anybody"; const w = x.measureText(n).width; x.font = `900 ${Math.min(150, 100 * 600 / w)}px Anybody`; x.fillText(n, CW / 2, CH / 2); }
     x.restore();
   };
-  const next = () => { if (shots.length > 1) { at = (at + 1) % shots.length; slide = 0; } wait = 0; };
+  // Beim Bildwechsel fährt ein Scanner über den Bildschirm, dahinter steht schon das nächste Bild
+  const beam = mesh(box(W + .16, .035, .05, .012), glow(GREEN, 2.6), 0, 0, .17, body), haze = puff(GREEN, 0, body); beam.visible = false;
+  const scan = e => { const y = e * CH, f = x.createLinearGradient(0, y - 260, 0, y); f.addColorStop(0, "rgba(109,242,102,0)"); f.addColorStop(1, "rgba(109,242,102,.55)"); x.fillStyle = f; x.fillRect(0, y - 260, CW, 260); x.fillStyle = "#e4ffe0"; x.fillRect(0, y - 5, CW, 10); };
+  const next = () => { if (shots.length > 1 && slide >= 1) { at = (at + 1) % shots.length; slide = 0; } wait = 0; };
+  // Einkauf: Apfel, Milch und Karotte springen nacheinander in den Wagen, danach hüpft die Münze
+  const TURN = 2.7, FLY = 1.05, shop = [0, 1, 4], from = new T.Vector3(), into = new T.Vector3(); let clock = 0;
   return { g, body, act() { hop = 1; next(); }, drop() { hop = 1; }, show(p) {
-    if (p === now) return; now = p; at = 0; slide = 1; wait = 0; drawn = ""; shots = (p.bilder ?? []).map(src => { const im = new Image(); im.onload = () => { drawn = ""; }; im.src = src; return im; }); list.forEach(o => { o.m.visible = false; }); list = kit(p.deko ?? "kugeln"); list.forEach(o => { o.m.visible = true; });
-  }, update(t, dt, open, near) {
-    if (!now) return; wait += dt; if (wait > 3.4 && slide >= 1) next(); slide = Math.min(1, slide + dt / .55); hop *= Math.exp(-dt * 5); body.scale.setScalar(1 + hop * .06);
-    const e = 1 - (1 - slide) ** 3, key = at + "|" + e.toFixed(3); if (key !== drawn) { drawn = key; if (slide < 1) paint((at + shots.length - 1) % shots.length, -e * CW); paint(at, slide < 1 ? (1 - e) * CW : 0); tex.needsUpdate = true; }
+    if (p === now) return; now = p; at = 0; slide = 1; wait = 0; drawn = ""; shots = (p.bilder ?? []).map(src => { const im = new Image(); im.onload = () => { drawn = ""; dispatchEvent(new Event("scroll")); }; im.src = src; return im; }); list.forEach(o => { o.m.visible = false; }); list = kit(p.deko ?? "kugeln"); list.forEach(o => { o.m.visible = true; });
+  }, update(t, dt, open, near, still) {
+    if (!now) return; if (!still) wait += dt; if (wait > 4.6 && slide >= 1) next(); slide = still ? 1 : Math.min(1, slide + dt / 1.15); hop *= Math.exp(-dt * 5); body.scale.setScalar(1 + hop * .06);
+    const e = slide * slide * (3 - 2 * slide), key = at + "|" + e.toFixed(3); if (key !== drawn) { drawn = key; if (slide < 1) paint((at + shots.length - 1) % shots.length, 1); paint(at, e); if (slide < 1) scan(e); tex.needsUpdate = true; }
+    beam.visible = slide < 1; beam.position.y = haze.position.y = (.5 - e) * (H - .13); haze.position.z = .2; haze.material.opacity = Math.sin(slide * Math.PI) * .55; haze.scale.set(3.4, .9, 1);
     out += (open - out) * (1 - Math.exp(-dt * 4)); green.emissiveIntensity = 1 + Math.sin(t * 3) * .5;
-    list.forEach(({ m, h, i }) => { const k = Math.min(1, Math.max(0, out * 1.5 - i * .08)), p = 1 - (1 - k) ** 3; m.position.set(h[0] * near * p, h[1] * p + Math.sin(t * .9 + i * 2) * .1, h[2] * p - .5 * (1 - p)); m.scale.setScalar(p * near * (1 + hop * .25) + .001); m.rotation.set(Math.sin(t * .6 + i) * .22 + .15, Math.sin(t * .5 + i * 1.7) * .7 + (1 - p) * 6, Math.sin(t * .4 + i * 3) * .2); });
+    const buy = now.deko === "einkauf" && !still && out > .9; clock = buy ? clock + dt : 0; const round = clock / TURN | 0, c = clock % TURN, who = buy ? shop[round % 3] : -1, f = Math.min(1, c / FLY), land = c - FLY, bump = buy && land > 0 ? Math.exp(-land * 5) * Math.sin(land * 17) : 0;
+    list.forEach(({ m, h, i }) => { const k = Math.min(1, Math.max(0, out * 1.5 - i * .08)), p = 1 - (1 - k) ** 3; m.position.set(h[0] * near * p, h[1] * p + Math.sin(t * .9 + i * 2) * .1, h[2] * p - .5 * (1 - p)); m.scale.setScalar(p * near * (1 + hop * .25) + .001); m.rotation.set(Math.sin(t * .6 + i) * .22 + .15, Math.sin(t * .5 + i * 1.7) * .7 + (1 - p) * 6, Math.sin(t * .4 + i * 3) * .2);
+      if (i === who) {
+        const q = f * f * (3 - 2 * f), back = Math.min(1, Math.max(0, (c - FLY - .75) / .6)), size = m.scale.x;
+        if (f < 1) { from.copy(m.position); into.set(homes[5][0] * near, homes[5][1] + .1 + Math.sin(t * .9 + 10) * .1, homes[5][2]); m.position.lerpVectors(from, into, q); m.position.y += Math.sin(q * Math.PI) * .75; m.position.z += Math.sin(q * Math.PI) * 1.15; m.rotation.x += q * 5; m.rotation.z += q * 3; m.scale.setScalar(size * (1 - .62 * q)); }
+        else m.scale.setScalar(size * (back ? 1 - (1 - back) ** 3 * (1 + 2.2 * back) : 0) + .001);
+      } else if (i === 5) { m.position.y -= bump * .16; m.scale.y *= 1 - bump * .12; m.rotation.z += bump * .12; }
+      else if (i === 2 && buy && land > .1) { const j = Math.min(1, (land - .1) / .9); m.position.y += Math.sin(j * Math.PI) * .38; m.rotation.y += (1 - (1 - j) ** 3) * Math.PI * 4; }
+    });
   } };
 }
 

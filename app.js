@@ -61,12 +61,25 @@ const shots = CONFIG.clips.map(c => {
 const lab = $("lab"), P = CONFIG.projekte.length, devPal = [{ bg: "#1d0d4d", glow: "#6a35ea" }, { bg: "#052410", glow: "#12803a" }, { bg: "#08060d", glow: "#3a1a8a" }], devColor = i => devPal[i % 3];
 const drawer = $("play"), frame = drawer.querySelector("iframe"), local = u => !/^[a-z]+:/i.test(u);
 letters("Developing", $("devword")); if (!P) say($("devnote"), CONFIG.projekteLeer); if (!P) $("developing").style.height = "140svh";
+// Preisvergleich: Artikel für Artikel wird zusammengezählt, die Läden tauschen dabei die Plätze
+const race = (v, parent) => {
+  const box = make("div", "", parent, "race"), list = make("ul", "", box), rows = make("ol", "", box), euro = n => n.toLocaleString(lang === "de" ? "de-DE" : "en-US", { style: "currency", currency: "EUR" }); box.setAttribute("aria-hidden", "true");
+  const goods = v.liste.map(([n]) => say(make("li", "", list), n)), sum = (i, n) => v.liste.slice(0, n).reduce((a, [, p]) => a + p[i], 0), max = Math.max(...v.laeden.map((_, i) => sum(i, v.liste.length)));
+  const shops = v.laeden.map((n, i) => { const r = make("li", "", rows); say(make("span", "", r), n); const bar = make("i", "", make("em", "", r)), b = make("b", "", r); say(make("small", "", r), "Günstigster"); return { r, bar, b, i, shown: 0 }; }); rows.style.setProperty("--n", shops.length);
+  const N = v.liste.length; let step = calm ? N : 0, raf = 0, timer = 0;
+  const write = () => shops.forEach(o => { o.b.textContent = euro(o.shown); });
+  const count = () => { let busy = false; shops.forEach(o => { const to = sum(o.i, step), d = to - o.shown; if (Math.abs(d) < .005 || calm) o.shown = to; else { o.shown += d * .16; busy = true; } }); write(); raf = busy ? requestAnimationFrame(count) : 0; };
+  const set = () => { goods.forEach((g, i) => g.classList.toggle("on", i < step)); const order = [...shops].sort((a, b) => sum(a.i, step) - sum(b.i, step) || a.i - b.i); order.forEach((o, k) => { o.r.style.setProperty("--y", k); o.r.classList.toggle("best", !k && step === N); o.bar.style.transform = `scaleX(${sum(o.i, step) / max})`; }); if (!raf) raf = requestAnimationFrame(count); };
+  const beat = () => { step = step === N ? 0 : step + 1; set(); timer = setTimeout(beat, step === N ? 4200 : step ? 1150 : 900); };
+  spoken.push(write); set(); if (!calm) new IntersectionObserver(([o]) => { clearTimeout(timer); if (o.isIntersecting) timer = setTimeout(beat, 700); }, { threshold: .4 }).observe(box);
+};
 const items = CONFIG.projekte.map(p => {
   const e = make("article", "", $("projects"), "project"); make("h3", p.name, e); const facts = [p.sprache, p.version && "Version " + p.version, p.groesse].filter(Boolean); if (facts.length) make("div", facts.join(", "), e, "soft"); say(make("p", "", e), p.text);
   const acts = make("div", "", e, "acts"), link = (text, url, cls) => { const a = make("a", "", acts, cls); if (text) say(a, text); a.href = url; if (!local(url)) { a.target = "_blank"; a.rel = "noopener"; } return a; };
   if (p.download) { const a = link("", p.download, "get"); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5"/><path d="M4 21h16"/></svg>'; const s = say(make("span", "", a), "Herunterladen"); say(a, () => `${tr("Herunterladen")}: ${p.name}`, "ariaLabel"); if (local(p.download)) a.download = ""; a.addEventListener("click", () => { gl?.lab?.drop(); tone(620, 140, .28, .35, "triangle"); s.textContent = tr("Download gestartet"); setTimeout(() => { s.textContent = tr("Herunterladen"); }, 2600); }); }
   if (p.testen) { const a = link("Im Browser testen", p.testen); if (local(p.testen)) a.onclick = v => { v.preventDefault(); $("playname").textContent = p.name; $("playtab").href = frame.src = p.testen; drawer.showModal(); frame.focus(); }; }
   if (p.code) link("Code ansehen", p.code);
+  if (!acts.children.length) acts.remove(); if (p.hinweis) say(make("p", "", e, "small"), p.hinweis); if (p.vergleich) race(p.vergleich, e);
   return e;
 });
 say(frame, "Programm testen", "title"); $("playend").onclick = () => drawer.close(); drawer.onclose = () => { frame.src = "about:blank"; };
@@ -142,10 +155,10 @@ function thump() { setTimeout(() => { tone(150, 38, .5, 1, "sine"); tone(1200, 3
 // ---------- 3D ----------
 const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null, ready = false; const pictures = [];
-const musik = await import("./musik.js?v=18").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
+const musik = await import("./musik.js?v=19").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, phone, arena, yard, turntable, WORLDS } = await import("./world.js?v=18");
+  const { T, environment, keyboard, computer, laptop, phone, arena, yard, turntable, WORLDS } = await import("./world.js?v=19");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -205,7 +218,7 @@ try {
       const small = innerWidth < 760, k = Math.min(1, c), turn = Math.sin((c - Math.floor(c)) * Math.PI) ** 2, now = Math.round(c);
       // Zwischen Laptop und Handy schrumpft das eine weg, während das andere kommt
       held = hand(now); const swap = hand(Math.floor(c)) !== hand(Math.ceil(c)) ? smooth(Math.abs(c % 1 - .5) * 3) : 1; o.g.visible = !held; if (h) h.g.visible = held;
-      if (held) { h.show(CONFIG.projekte[now - 1]); h.g.scale.setScalar(swap * (small ? .92 : 1.22) + .001); h.g.position.y = small ? .02 : 0; h.body.rotation.set(.04 + m.y * .15, c * Math.PI * 2 + (small ? .22 : .34) + m.x * .35 + Math.sin(t * .6) * .12, small ? 0 : -.05); h.body.position.y = Math.sin(t * .9) * .05; h.update(t, dt, 1 - turn, small ? .8 : .86); }
+      if (held) { h.show(CONFIG.projekte[now - 1]); h.g.scale.setScalar(swap * (small ? .92 : 1.22) + .001); h.g.position.y = small ? .02 : 0; h.body.rotation.set(.04 + m.y * .15, c * Math.PI * 2 + (small ? .22 : .34) + m.x * .35 + Math.sin(t * .6) * .12, small ? 0 : -.05); h.body.position.y = Math.sin(t * .9) * .05; h.update(t, dt, 1 - turn, small ? .8 : .86, calm); }
       else { o.show(now ? CONFIG.projekte[now - 1] : null); o.g.scale.setScalar(swap + .001); }
       root.scale.setScalar(small ? Math.min(.95, vis / 4.3) * (1 - k * .16) : Math.min(1.12, vis / 7.4) * (1 - k * .12)); root.position.set(small ? 0 : -vis * .235 * k, small ? (P ? k * 1.25 - .1 : .1) : (P ? -.25 : 0) + k * .25, 0);
       o.body.rotation.set(.2 + (1 - open) * .35 + m.y * .12, c * Math.PI * 2 + k * .42 + m.x * .28 + Math.sin(t * .5) * .07, 0); o.body.position.y = Math.sin(t * .9) * .05;
@@ -215,8 +228,8 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-const extras = await import("./extras.js?v=18").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
-const gaps = await import("./gaps.js?v=18").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
+const extras = await import("./extras.js?v=19").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+const gaps = await import("./gaps.js?v=19").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -260,7 +273,10 @@ function tick(ms) {
   }
   const H = lab.clientHeight, top = lab.parentElement.getBoundingClientRect().top;
   if (top < H * 1.7 && lab.parentElement.getBoundingClientRect().bottom > 0) {
-    const r = -top / H, q = clamp(r, 0, P), f = Math.floor(q), goal = f + smooth((q - f - .18) / .64); dev = calm ? Math.round(q) : dev + (goal - dev) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - dev) < .0004) dev = goal;
+    // Ist ein Text höher als der Bildschirm, bleibt sein Projekt stehen und das 3D-Bild wandert so weit mit nach oben
+    let r = -top / H, lift = 0; items.forEach((e, i) => { const rest = -top - e.offsetTop - e.offsetParent.offsetTop; if (rest < 0) return; const hold = Math.min(rest, Math.max(0, e.offsetHeight - H)), on = (rest - hold) / H; r = i + 1 + on; lift = hold * (i < P - 1 ? clamp(1 - on * 1.5) : 1); });
+    if (lift !== lab.lift) lab.querySelector("canvas").style.transform = (lab.lift = lift) ? `translateY(${-lift}px)` : "";
+    const q = clamp(r, 0, P), f = Math.floor(q), goal = f + smooth((q - f - .18) / .64); dev = calm ? Math.round(q) : dev + (goal - dev) * (1 - Math.exp(-dt * 9)); if (Math.abs(goal - dev) < .0004) dev = goal;
     wipe(devSheets, dev, P, devColor); const w = $("devword"), d = r < 0 ? -r * .6 : -dev; w.style.visibility = d > -.95 ? "visible" : "hidden"; w.style.setProperty("--d", calm ? 0 : d.toFixed(4)); if (calm && dev) w.style.visibility = "hidden";
     items.forEach((e, i) => { const d = i + 1 - r; e.style.setProperty("--o", clamp(1.75 - Math.abs(d) * 2.7).toFixed(3)); e.style.setProperty("--d", calm ? 0 : d.toFixed(4)); });
     gl?.dev?.(t, calm ? 5 : dt, dev, calm ? 1 : smooth((r + .72) / .66));

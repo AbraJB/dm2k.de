@@ -41,8 +41,19 @@ const CONFIG = {
   //   code: "https://github.com/…", bild: "projekte/mein-spiel/bild.jpg",
   //   handy: true, bilder: ["projekte/app/1.webp", "projekte/app/2.webp"], // Handy-App: zeigt ein Handy statt des Laptops
   //   deko: "einkauf", // was um das Handy schwebt, ohne Angabe Kugeln
+  //   hinweis: "Kleine Zeile unter den Knöpfen",
+  //   vergleich: { laeden: ["Laden A", "Laden B"], liste: [["Milch", [1.09, 1.25]]] }, // animierter Preisvergleich mit Beispielpreisen
   // },
-  projekte: [],
+  projekte: [
+    {
+      name: "ShopSmart",
+      text: "Schreib deine Einkaufsliste und ShopSmart rechnet für dich: Die App vergleicht die aktuellen Angebote und zeigt dir, wo dein ganzer Einkauf am wenigsten kostet. Mit Preisalarm, Barcode-Scanner und Sparübersicht.",
+      sprache: "Android", version: "2.1 Beta", groesse: "188 MB",
+      download: "", hinweis: "Der Download ist gleich da.",
+      handy: true, bilder: ["projekte/shopsmart/1.webp", "projekte/shopsmart/2.webp"], deko: "einkauf",
+      vergleich: { laeden: ["Laden A", "Laden B", "Laden C"], liste: [["Milch", [1.09, 1.25, 1.19]], ["Butter", [2.39, 1.79, 1.99]], ["Brot", [1.49, 1.79, 1.35]], ["Tomaten", [1.99, 1.69, 2.29]]] },
+    },
+  ],
   projekteLeer: "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.",
   // Solange hier keine Clips stehen, zeigt der Bereich die Baustelle. "spiel" muss so heißen wie oben:
   // { titel: "Mein Ace", spiel: "Valorant", url: "https://…" },
@@ -68,6 +79,9 @@ const CONFIG = {
     "Gehäuse": "Case", "Mainboard": "Motherboard", "Grafikkarte": "Graphics card", "Prozessor": "Processor", "CPU-Kühler": "CPU cooler", "Arbeitsspeicher": "Memory", "Netzteil": "Power supply",
     "Die Links führen zu Amazon.": "The links go to Amazon.",
     "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.": "My own programs are coming soon, ready to download and try out.",
+    "Schreib deine Einkaufsliste und ShopSmart rechnet für dich: Die App vergleicht die aktuellen Angebote und zeigt dir, wo dein ganzer Einkauf am wenigsten kostet. Mit Preisalarm, Barcode-Scanner und Sparübersicht.": "Write your shopping list and ShopSmart does the maths: the app compares current offers and shows where your whole basket costs the least. With price alerts, a barcode scanner and a savings overview.",
+    "Der Download ist gleich da.": "The download will be here shortly.", "Android fragt beim ersten Mal, ob du Apps aus dieser Quelle installieren möchtest.": "Android will ask once whether you want to install apps from this source.",
+    "Laden A": "Shop A", "Laden B": "Shop B", "Laden C": "Shop C", "Milch": "Milk", "Butter": "Butter", "Brot": "Bread", "Tomaten": "Tomatoes", "Günstigster": "Cheapest",
     "Herunterladen": "Download", "Download gestartet": "Download started", "Im Browser testen": "Try in browser", "Code ansehen": "View code", "Neuer Tab": "New tab", "Schließen": "Close", "Programm testen": "Try the program",
     "Discord-Name kopieren": "Copy Discord name", "Discord-Name kopiert.": "Discord name copied.", "Kopiert!": "Copied!",
     "Läuft gerade auf Spotify": "Playing on Spotify right now", "Gerade läuft nichts.": "Nothing playing right now.", "Sobald ich Spotify anmache, siehst du hier live, was ich höre.": "As soon as I start Spotify, you can see live what I'm listening to.", "von {x}": "by {x}", "In Spotify anhören": "Listen on Spotify", "Mein Spotify-Profil": "My Spotify profile",
