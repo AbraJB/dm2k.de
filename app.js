@@ -155,10 +155,11 @@ function thump() { setTimeout(() => { tone(150, 38, .5, 1, "sine"); tone(1200, 3
 // ---------- 3D ----------
 const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null, ready = false; const pictures = [];
-const musik = await import("./musik.js?v=20").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
+const anime = await import("./anime.js?v=22").then(x => x.default({ $, make, say, tr, num, calm, click, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
+const musik = await import("./musik.js?v=22").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, phone, arena, yard, turntable, WORLDS } = await import("./world.js?v=20");
+  const { T, environment, keyboard, computer, laptop, phone, arena, yard, turntable, manga, WORLDS } = await import("./world.js?v=22");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -210,6 +211,10 @@ try {
     size: v => { root.scale.setScalar(Math.min(1.02, v / 6.4)); },
     draw(t, dt) { root.position.y = -.5 * root.scale.x; root.rotation.set(.62 + m.y * .1, -.38 + m.x * .22 + Math.sin(t * .4) * .05, 0); o.update(t, calm ? 5 : dt, !!musik?.on(), musik?.part() ?? 0); },
   }; });
+  if (anime) gl.book = extra($("book"), root => { const o = manga((c, i) => { anime.cover(c, i); return anime.list[i].wertung ? String(anime.list[i].wertung) : ""; }); root.add(o.g); anime.book = { show: i => o.show(i, calm) }; o.show(anime.now); $("book").addEventListener("click", () => { anime.pick(anime.now + 1, true); tone(500, 180, .1, .3, "triangle"); }); return {
+    size: v => { root.scale.setScalar(Math.min(1.12, v / 5.4)); },
+    draw(t, dt) { root.rotation.set(.06 + m.y * .16, -.42 + m.x * .4 + Math.sin(t * .5) * .1, .03); if (!calm) anime.tick(dt); o.update(t, dt, calm); },
+  }; });
   if (building) gl.yard = extra($("yard"), root => { const o = yard(); root.add(o.g); $("clips").addEventListener("click", () => o.act()); return { size: v => { root.scale.setScalar(Math.min(1.08, v / 5.6)); }, draw: (t, dt) => { root.position.y = .3; root.rotation.set(.1 + m.y * .1, m.x * .25, 0); o.update(t, dt, calm); } }; });
   gl.dev = extra(lab, root => { const o = laptop(), h = CONFIG.projekte.some(p => p.handy) ? phone() : null, hand = i => !!h && !!CONFIG.projekte[i - 1]?.handy; root.add(o.g); if (h) root.add(h.g); let vis = 10, held = false; gl.lab = { act: () => (held ? h : o).act(), drop: () => (held ? h : o).drop(), renew: () => o.renew() }; lab.addEventListener("click", () => gl.lab.act()); return {
     size: v => { vis = v; },
@@ -228,8 +233,8 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-const extras = await import("./extras.js?v=20").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
-const gaps = await import("./gaps.js?v=20").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
+const extras = await import("./extras.js?v=22").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+const gaps = await import("./gaps.js?v=22").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -288,6 +293,7 @@ function tick(ms) {
   gl?.yard?.(t, dt);
   gaps?.(t, dt, vel);
   gl?.deck?.(t, dt);
+  gl?.book?.(t, dt);
   gl?.aim?.(ms / 1000, dt, ...(extras?.play(real) ?? [false, 0, 0]));
   if (!calm || extras?.busy()) queue();
 }

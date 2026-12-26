@@ -95,12 +95,37 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     }
   });
 
-  // ---------- Musik zum Schluss: Tastenreihen, die sich selbst tippen ----------
+  // ---------- Musik zu Anime: Mangafelder rasten ein, dann teilt ein Schwerthieb die Seite ----------
+  const cells = [
+    { p: [[0, 0], [.62, 0], [.52, .46], [0, .53]], from: [-1.1, -.1], at: .04, f: [.27, .24] }, { p: [[.64, 0], [1, 0], [1, .42], [.54, .457]], from: [.7, -.9], at: .14, f: [.79, .22] },
+    { p: [[0, .555], [.385, .5], [.46, 1], [0, 1]], from: [-.5, 1], at: .24, f: [.2, .77] }, { p: [[.405, .497], [1, .447], [1, 1], [.48, 1]], from: [1.1, .3], at: .34, f: [.73, .74] },
+  ];
+  const back3 = q => 1 + 2.4 * (q - 1) ** 3 + 1.4 * (q - 1) ** 2;
+  const pages = $("pages") && surface($("pages"), 1.5, (W, H) => { const m = Math.max(10, W * .02); return { m, w: Math.min(W - m * 2, H * 2.1), h: H * .74 }; }, (c, { m, w, h }, W, H, top, t) => {
+    const p = calm ? .6 : clamp((vh() * .95 - top) / (H * .55 + vh() * .5)), beat = calm ? 0 : Math.floor(t * 9), x0 = (W - w) / 2, y0 = (H - h) * .42, cut = calm ? 0 : clamp((p - .74) / .2), S = Math.min(w, h);
+    const burst = (x, y, r, n, color, seed) => { c.fillStyle = color; c.beginPath(); const R = w + h; for (let i = 0; i < n; i++) { const a = (i + rnd(i + seed)) / n * 6.2832, d = .004 + rnd(i * 3 + seed) * .02, s = r * (.8 + rnd(i * 7 + seed) * .7); c.moveTo(x + Math.cos(a) * s, y + Math.sin(a) * s); c.lineTo(x + Math.cos(a - d) * R, y + Math.sin(a - d) * R); c.lineTo(x + Math.cos(a + d) * R, y + Math.sin(a + d) * R); } c.fill(); };
+    // Das "ド" aus vier Strichen, wie es in Kampfszenen am Rand steht
+    const DO = (x, y, s, r, color) => { c.save(); c.translate(x, y); c.rotate(r); c.lineCap = "square"; c.lineJoin = "miter"; for (const [q, l] of [["#08060d", s * .34], [color, s * .2]]) { c.strokeStyle = q; c.lineWidth = l; c.beginPath(); c.moveTo(-s * .2, -s * .5); c.lineTo(-s * .2, s * .5); c.moveTo(-s * .16, -s * .12); c.lineTo(s * .3, s * .16); c.moveTo(s * .14, -s * .56); c.lineTo(s * .22, -s * .4); c.moveTo(s * .42, -s * .66); c.lineTo(s * .5, -s * .5); c.stroke(); } c.restore(); };
+    const paint = [
+      (x, y) => { c.fillStyle = "#f3effc"; c.fill(); burst(x, y, S * .2, 110, "#08060d", beat % 4); for (let i = 0; i < 3; i++) DO(x + (i - 1) * S * .27, y + (1 - i) * S * .07, S * (.2 + i * .035), -.12 + (rnd(i + beat) - .5) * .09, ["#6a35ea", "#6df266", "#8a55ff"][i]); },
+      (x, y) => { c.fillStyle = "#6df266"; c.fill(); burst(x, y, S * .34, 40, "#2fae3c", beat % 3); const e = S * .2, wide = calm ? 1 : clamp((p - .3) / .1); c.save(); c.translate(x, y); c.scale(1, .25 + wide * .75); c.fillStyle = "#f3effc"; c.beginPath(); c.moveTo(-e * 1.25, e * .1); c.quadraticCurveTo(-e * .2, -e * 1.15, e * 1.2, -e * .25); c.quadraticCurveTo(e * .8, e * .75, -e * .3, e * .7); c.closePath(); c.fill(); c.save(); c.clip(); c.fillStyle = "#6a35ea"; c.beginPath(); c.arc(0, 0, e * .62, 0, 7); c.fill(); c.fillStyle = "#08060d"; c.beginPath(); c.arc(0, 0, e * .3, 0, 7); c.fill(); c.fillStyle = "#fff"; c.beginPath(); c.arc(-e * .24, -e * .24, e * .15, 0, 7); c.arc(e * .22, e * .26, e * .08, 0, 7); c.fill(); c.restore(); c.strokeStyle = "#08060d"; c.lineCap = "round"; c.lineWidth = e * .2; c.beginPath(); c.moveTo(-e * 1.35, e * .16); c.quadraticCurveTo(-e * .2, -e * 1.2, e * 1.3, -e * .3); c.stroke(); c.lineWidth = e * .08; c.beginPath(); c.moveTo(-e * .3, e * .72); c.quadraticCurveTo(e * .6, e * .72, e * 1, e * .2); c.stroke(); c.lineWidth = e * .24; c.beginPath(); c.moveTo(-e * 1.3, -e * .75); c.lineTo(e * 1.1, -e * 1.15); c.stroke(); c.restore(); },
+      (x, y) => { c.fillStyle = "#6a35ea"; c.fill(); const s = S * .045; c.fillStyle = "#3b17a8"; c.beginPath(); for (let j = 0, Y = y0 + h * .5; Y < y0 + h; Y += s * .87, j++) for (let X = x0 + (j % 2) * s / 2; X < x0 + w * .48; X += s) { const r = s * .6 * clamp((Y - y0 - h * .5) / (h * .5)); c.moveTo(X + r, Y); c.arc(X, Y, r, 0, 7); } c.fill(); c.save(); c.translate(x + (rnd(beat) - .5) * S * .014, y + (rnd(beat + 5) - .5) * S * .014); c.rotate(-.12); c.font = `900 ${S * .34}px Anybody, sans-serif`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round"; c.lineWidth = S * .05; c.strokeStyle = "#08060d"; c.strokeText("?!", 0, 0); c.fillStyle = "#6df266"; c.fillText("?!", 0, 0); c.restore(); },
+      (x, y) => { c.fillStyle = "#08060d"; c.fill(); const k = calm ? 1 : clamp((p - .4) / .3), r = S * (.1 + k * .13) * (1 + rnd(beat) * .05); burst(x, y, r * 1.9, 60, "#3a1a8a", beat % 5); const f = c.createRadialGradient(x, y, 0, x, y, r * 2.1); f.addColorStop(0, "#fff"); f.addColorStop(.36, "#d9ffd4"); f.addColorStop(.5, "#6df266"); f.addColorStop(1, "rgb(109 242 102/0)"); c.fillStyle = f; c.beginPath(); c.arc(x, y, r * 2.1, 0, 7); c.fill(); c.strokeStyle = "#f3effc"; c.lineWidth = Math.max(2, S * .008); c.lineJoin = "round"; c.beginPath(); for (let i = 0; i < 6; i++) { const a = rnd(i + beat * 7) * 6.283; let X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; c.moveTo(X, Y); for (let j = 1; j < 5; j++) { X = x + Math.cos(a + (rnd(i * 9 + j + beat) - .5) * .5) * r * (1 + j * .42); Y = y + Math.sin(a + (rnd(i * 5 + j + beat) - .5) * .5) * r * (1 + j * .42); c.lineTo(X, Y); } } c.stroke(); },
+    ];
+    const page = () => cells.forEach((o, i) => { const q = calm ? 1 : clamp((p - o.at) / .2); if (!q) return; const e = back3(q); c.save(); c.translate(x0 + o.from[0] * w * (1 - e), y0 + o.from[1] * h * (1 - e)); c.beginPath(); o.p.forEach(([x, y], j) => j ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h)); c.closePath(); c.save(); c.clip(); c.translate(-x0, -y0); c.beginPath(); c.rect(x0, y0, w, h); paint[i](x0 + o.f[0] * w, y0 + o.f[1] * h); c.restore(); c.beginPath(); o.p.forEach(([x, y], j) => j ? c.lineTo(x * w, y * h) : c.moveTo(x * w, y * h)); c.closePath(); c.strokeStyle = "#08060d"; c.lineWidth = Math.max(5, m * .3); c.lineJoin = "miter"; c.stroke(); c.restore(); });
+    if (!cut) return page();
+    // Schnitt von links unten nach rechts oben
+    const A = [-20, H * .8], B = [W + 20, H * .2], slip = (1 - (1 - cut) ** 3) * S * .2, len = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+    for (const s of [-1, 1]) { c.save(); c.translate(ux * slip * -s * .9 - uy * slip * -s * .35, uy * slip * -s * .9 + ux * slip * s * .35); c.beginPath(); c.moveTo(...A); c.lineTo(...B); c.lineTo(W + 20, s < 0 ? -H : H * 2); c.lineTo(-20, s < 0 ? -H : H * 2); c.closePath(); c.clip(); page(); c.restore(); }
+    const f = Math.max(0, 1 - cut * 1.6); if (f) { c.fillStyle = "#fff"; c.beginPath(); c.moveTo(...A); c.lineTo(W / 2 + uy * 26 * f, H / 2 - ux * 26 * f); c.lineTo(...B); c.lineTo(W / 2 - uy * 26 * f, H / 2 + ux * 26 * f); c.fill(); }
+  });
+
+  // ---------- Anime zum Schluss: Tastenreihen, die sich selbst tippen ----------
   const keys = $("keys"), caps = []; let typed = -1;
   ["GOOD GAME", "WELL PLAYED"].forEach((line, r) => { const row = make("div", "", keys); [...line].forEach((l, i) => { const k = make("span", "", row), b = make("b", l === " " ? "" : l, k); if (l === " ") b.className = "v"; else if ((i + r * 2) % 4 === 1) b.className = "g"; k.onpointerdown = () => { b.classList.add("down"); click(); setTimeout(() => b.classList.remove("down"), 160); }; caps.push({ k, b, row: r, x: i / line.length }); }); });
 
   return (t, dt, vel) => {
-    circuit(t, dt); shooting(t, dt); levels(t, dt);
+    circuit(t, dt); shooting(t, dt); levels(t, dt); pages?.(t, dt);
     if (!calm) {
       let b = film.getBoundingClientRect(); reel += dt * (55 + Math.min(6, Math.abs(vel)) * 620);
       if (b.top < vh() * 1.2 && b.bottom > -80) strip.style.transform = `translate3d(${(reel % (strip.scrollWidth / 4) - strip.scrollWidth / 4).toFixed(1)}px,0,0)`;

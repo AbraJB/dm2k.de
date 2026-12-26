@@ -887,5 +887,37 @@ export function turntable(name) {
   } };
 }
 
+// ---------- Mangaband: dreht sich beim Wechsel einmal, die Seiten flattern, danach steht das neue Cover vorn ----------
+export function manga(paint) {
+  const g = new T.Group(), book = new T.Group(), W = 2.5, H = 3.75, D = .46; g.add(book);
+  const canvas = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; const q = new T.CanvasTexture(c); q.colorSpace = T.SRGBColorSpace; q.anisotropy = 8; return [c, c.getContext("2d"), q]; };
+  const [, fx, front] = canvas(1024, 1536), [, px, page] = canvas(512, 768), [, ex, edge] = canvas(64, 256), [, sx, seal] = canvas(256, 256); fx.scale(2, 2);
+  // Schnittkante aus vielen Seiten und eine gezeichnete Innenseite
+  ex.fillStyle = "#e6dff5"; ex.fillRect(0, 0, 64, 256); for (let i = 0; i < 64; i += 2) { ex.fillStyle = `rgb(120 100 160/${.15 + rnd(i) * .4})`; ex.fillRect(i, 0, 1, 256); }
+  px.fillStyle = WHITE; px.fillRect(0, 0, 512, 768); px.lineWidth = 9; px.strokeStyle = BLACK; [[[30, 30], [482, 30], [482, 220], [30, 290]], [[30, 312], [270, 276], [230, 520], [30, 520]], [[292, 273], [482, 243], [482, 520], [252, 520]], [[30, 542], [482, 542], [482, 738], [30, 738]]].forEach((q, n) => { px.save(); px.beginPath(); q.forEach((p, i) => i ? px.lineTo(...p) : px.moveTo(...p)); px.closePath(); px.fillStyle = ["#fff", BLACK, VIOLET, "#fff"][n]; px.fill(); px.stroke(); px.clip(); px.fillStyle = n === 1 ? GREEN : BLACK; const cx = (q[0][0] + q[2][0]) / 2, cy = (q[0][1] + q[2][1]) / 2; for (let i = 0; i < 40; i++) { const a = rnd(i + n * 50) * 6.283, d = .01 + rnd(i + n) * .03; px.beginPath(); px.moveTo(cx + Math.cos(a) * 60, cy + Math.sin(a) * 50); px.lineTo(cx + Math.cos(a - d) * 500, cy + Math.sin(a - d) * 500); px.lineTo(cx + Math.cos(a + d) * 500, cy + Math.sin(a + d) * 500); px.fill(); } px.restore(); });
+  const paper = new T.MeshStandardMaterial({ map: edge, roughness: .8 }), shell = mat("#6a35ea"), dark = mat("#171022"), leaf = new T.MeshStandardMaterial({ map: page, roughness: .75, side: T.DoubleSide });
+  mesh(new T.BoxGeometry(W - .1, H - .14, D - .08), paper, .02, 0, 0, book); mesh(box(W, H, .04, .015), shell, 0, 0, -D / 2, book); mesh(box(.05, H, D + .03, .02), dark, -W / 2, 0, 0, book);
+  mesh(box(.02, H * .72, .16, .008), glow(GREEN, 1.1), -W / 2 - .025, 0, 0, book);
+  const first = mesh(new T.PlaneGeometry(W - .12, H - .16), leaf, .02, 0, D / 2 - .035, book);
+  const hinge = z => { const q = new T.Group(); q.position.set(-W / 2 + .02, 0, z); book.add(q); return q; };
+  const lid = hinge(D / 2); mesh(box(W, H, .04, .015), dark, W / 2, 0, 0, lid); mesh(new T.PlaneGeometry(W - .015, H - .015), new T.MeshBasicMaterial({ map: front, toneMapped: false }), W / 2, 0, .0225, lid);
+  const leaves = Array.from({ length: 7 }, (_, i) => { const q = hinge(D / 2 - .03 + i * .001); mesh(new T.PlaneGeometry(W - .12, H - .16), leaf, W / 2, 0, 0, q); return q; });
+  // Siegel mit der Wertung
+  const stamp = new T.Group(); stamp.position.set(W / 2 - .06, H / 2 - .12, D / 2 + .16); book.add(stamp); const star = new T.Shape(); for (let i = 0; i < 28; i++) { const a = i / 28 * 6.2832, r = i % 2 ? .5 : .6; star[i ? "lineTo" : "moveTo"](Math.cos(a) * r, Math.sin(a) * r); } star.closePath(); mesh(extrude(star, .08, .02, 3), glow(GREEN, .5), 0, 0, 0, stamp); const face = mesh(new T.CircleGeometry(.48, 48), new T.MeshBasicMaterial({ map: seal, transparent: true, toneMapped: false }), 0, 0, .065, stamp);
+  // Geschwindigkeitslinien und Splitter
+  const n = 54, lines = new T.InstancedMesh(new T.PlaneGeometry(1, 1).translate(.5, 0, 0), new T.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: .9 }), n), M = new T.Object3D(), col = new T.Color(); lines.frustumCulled = false; lines.position.z = -1.6; g.add(lines); for (let i = 0; i < n; i++) lines.setColorAt(i, col.set([WHITE, GREEN, "#8a55ff"][i % 3]));
+  const bits = Array.from({ length: 12 }, (_, i) => mesh(i % 3 ? new T.TetrahedronGeometry(.12 + rnd(i) * .1) : new T.OctahedronGeometry(.15), mat([GREEN, "#7a45f5", WHITE][i % 3], { flatShading: true }), 0, 0, 0, g));
+  let age = 9, waiting = -1, last = -1;
+  const draw = i => { const s = paint(fx, i); front.needsUpdate = true; stamp.visible = !!s; if (s) { sx.clearRect(0, 0, 256, 256); sx.fillStyle = BLACK; sx.textAlign = "center"; sx.textBaseline = "middle"; sx.font = "900 150px Anybody, sans-serif"; sx.fillText(s, 128, 138, 200); seal.needsUpdate = true; } last = i; };
+  return { g, show(i, still) { if (last < 0 || still) { draw(i); age = 9; return; } waiting = i; if (age > .55) age = 0; }, update(t, dt, still) {
+    age += dt; const T1 = 1.25, q = Math.min(1, age / T1), e = q < .5 ? 4 * q ** 3 : 1 - (2 - 2 * q) ** 3 / 2; if (waiting >= 0 && (e > .4 || still)) { draw(waiting); waiting = -1; }
+    const wind = Math.sin(q * Math.PI), idle = still ? 0 : Math.max(0, Math.sin(t * .7)) ** 6 * .12; book.rotation.set(wind * .12, e * Math.PI * 2, -wind * .1); book.position.y = Math.sin(t * 1.1) * .07 + wind * .25; book.scale.setScalar(1 - wind * .08);
+    lid.rotation.y = -(wind * .95 + idle); leaves.forEach((l, i) => { l.rotation.y = -Math.max(0, wind * (.88 - i * .11) + Math.sin(age * 22 - i) * .06 * wind + idle * (.8 - i * .1)); }); first.visible = true;
+    const pop = Math.min(1, Math.max(0, (age - T1 * .8) / .45)), hit = pop === 1 ? 1 : 1 + 2.7 * (pop - 1) ** 3 + 1.7 * (pop - 1) ** 2; stamp.scale.setScalar(Math.max(.001, hit)); stamp.rotation.z = -.2 + Math.sin(t * 1.3) * .06;
+    const burst = Math.max(0, 1 - age / 1.1), step = still ? 0 : Math.floor(t * 12); for (let i = 0; i < n; i++) { const a = (i + rnd(i)) / n * 6.2832, r = 2.35 + rnd(i * 3 + step) * .5 + (1 - burst) * .5, l = (.35 + rnd(i * 7 + step) * 1.5) * (.28 + burst * 1.5); M.position.set(Math.cos(a) * r, Math.sin(a) * r * 1.12, 0); M.rotation.set(0, 0, a); M.scale.set(l, (.018 + rnd(i) * .03) * (.7 + burst * 1.6), 1); M.updateMatrix(); lines.setMatrixAt(i, M.matrix); } lines.instanceMatrix.needsUpdate = true;
+    bits.forEach((b, i) => { const a = i * 2.4 + t * .22, r = 2.1 + rnd(i + 9) * .7 + wind * .9; b.position.set(Math.cos(a) * r, Math.sin(a * 1.0) * r * .95, -.75 + Math.sin(a * 2 + i) * .45); b.rotation.set(t * .7 + i, t * .9 + i * 2 + wind * 4, 0); });
+  } };
+}
+
 export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, basis: outpost, tresor: vault, ring: sword, block: island, ball: rocket };
 export { T };
