@@ -72,15 +72,17 @@ const CONFIG = {
   setupHinweis: "Die Links führen zu Amazon.",
   // Bereich "Anime". Die Tierlist sortiert sich nach "wertung": 10 = S, 9 = A, 8 = B, 7 = C, darunter D.
   // status: "schaue", "fertig", "pause", "geplant" oder "abgebrochen". "folge" ist die Folge, bei der ich bin.
+  // Mit automatisch: true kommt die Liste aus anime.json, das alle drei Stunden von MyAnimeList geholt wird (.github/workflows/anime.yml).
+  // Einträge hier unten ergänzen sie dann über die "id" von MyAnimeList: eigener Name, eigenes Motiv oder eine höhere Folge. Einträge ohne id kommen zusätzlich dazu.
   // motiv: "strohhut", "karten", "dolche", "schatten" oder "kugeln", ohne Angabe entsteht ein Cover aus den Anfangsbuchstaben.
   anime: {
-    profil: "https://myanimelist.net/animelist/AbraJB",
+    profil: "https://myanimelist.net/animelist/AbraJB", automatisch: true,
     liste: [
-      { name: "One Piece", status: "schaue", folge: 1180, wertung: 10, motiv: "strohhut" },
-      { name: "Hunter x Hunter", status: "fertig", wertung: 9, motiv: "karten" },
-      { name: "Solo Leveling 2", status: "fertig", wertung: 9, motiv: "schatten" },
-      { name: "Solo Leveling", status: "fertig", wertung: 8, motiv: "dolche" },
-      { name: "Jujutsu Kaisen: Hidden Inventory", status: "pause", motiv: "kugeln" },
+      { id: 21, name: "One Piece", status: "schaue", folge: 1180, wertung: 10, motiv: "strohhut" },
+      { id: 11061, name: "Hunter x Hunter", status: "fertig", wertung: 9, motiv: "karten" },
+      { id: 58567, name: "Solo Leveling 2", status: "fertig", wertung: 9, motiv: "schatten" },
+      { id: 52299, name: "Solo Leveling", status: "fertig", wertung: 8, motiv: "dolche" },
+      { id: 59654, name: "Jujutsu Kaisen: Hidden Inventory", status: "pause", motiv: "kugeln" },
     ],
   },
   // Englische Fassung: links der deutsche Text genau wie auf der Seite, rechts die Übersetzung.
@@ -99,7 +101,7 @@ const CONFIG = {
     "Discord-Name kopieren": "Copy Discord name", "Discord-Name kopiert.": "Discord name copied.", "Kopiert!": "Copied!",
     "Läuft gerade auf Spotify": "Playing on Spotify right now", "Gerade läuft nichts.": "Nothing playing right now.", "Sobald ich Spotify anmache, siehst du hier live, was ich höre.": "As soon as I start Spotify, you can see live what I'm listening to.", "von {x}": "by {x}", "In Spotify anhören": "Listen on Spotify", "Mein Spotify-Profil": "My Spotify profile",
     "Schaue ich gerade": "Watching right now", "Fertig geschaut": "Finished", "Pausiert": "On hold", "Will ich noch schauen": "Plan to watch", "Abgebrochen": "Dropped", "Folge": "Episode", "von 10": "out of 10", "Noch keine Wertung": "Not rated yet",
-    "Pause": "Paused", "Geplant": "Planned", "Abbruch": "Dropped", "Meine Liste auf MyAnimeList": "My list on MyAnimeList",
+    "Pause": "Paused", "Gesehen": "Seen", "weitere": "more", "Geplant": "Planned", "Abbruch": "Dropped", "Meine Liste auf MyAnimeList": "My list on MyAnimeList",
     "Besuche auf dieser Seite": "Visits to this page",
     "Musik": "Music", "Lautstärke": "Volume", "Musik einschalten": "Turn music on", "Musik ausschalten": "Turn music off", "Spiel wählen": "Choose a game",
     "Spielt gerade {x}": "Playing {x} right now", "Hört gerade {x}": "Listening to {x} right now", "Gerade online": "Online right now", "Jetzt live": "Live now",

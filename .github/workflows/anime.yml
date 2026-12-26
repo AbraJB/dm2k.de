@@ -1,0 +1,35 @@
+name: Anime-Liste abgleichen
+on:
+  schedule:
+    - cron: "23 */3 * * *" # alle drei Stunden
+  workflow_dispatch: # Knopf "Run workflow" für sofort
+permissions:
+  contents: write
+  pages: write
+concurrency: anime
+jobs:
+  abgleich:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Repo holen
+        run: gh auth setup-git && git clone --depth 1 "https://github.com/$GITHUB_REPOSITORY.git" seite
+      - name: Liste von MyAnimeList holen
+        working-directory: seite
+        env:
+          MAL_CLIENT_ID: ${{ secrets.MAL_CLIENT_ID }}
+          MAL_USER: AbraJB
+        run: node .github/anime.mjs
+      - name: Änderungen veröffentlichen
+        working-directory: seite
+        run: |
+          git add anime.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Anime-Liste abgeglichen"
+          git pull --rebase && git push
+          # Ein Push aus einer Action baut die Seite nicht von selbst neu
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

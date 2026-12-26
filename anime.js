@@ -51,8 +51,12 @@ const title = (c, name) => {
 };
 
 const TIERS = ["S", "A", "B", "C", "D"], tier = w => w >= 10 ? "S" : w >= 9 ? "A" : w >= 8 ? "B" : w >= 7 ? "C" : "D";
-export default ({ $, make, say, tr, num, calm, click, wake }) => {
-  const list = CONFIG.anime?.liste ?? [], section = $("anime"); if (!list.length) { section.remove(); $("pages").remove(); document.querySelector('nav a[href="#anime"]')?.remove(); return null; }
+// Verbindet die abgeglichene Liste mit den eigenen Angaben aus config.js
+const merge = (auto, own) => auto?.length ? [...auto.map(a => { const o = own.find(q => q.id === a.id) ?? {}; return { ...a, ...(o.name && { name: o.name }), motiv: o.motiv, folge: Math.max(a.folge || 0, a.status === "schaue" && o.folge || 0) }; }), ...own.filter(q => !q.id)] : own;
+const MOST = 12, ORDER = { schaue: 0, fertig: 1, pause: 2, geplant: 3, abgebrochen: 4 };
+export default ({ $, make, say, tr, num, calm, click, wake, auto }) => {
+  // Lange Listen: Jede Reihe ohne Wertung zeigt höchstens zwölf, der Rest steht als Zahl dahinter
+  const all = merge(auto, CONFIG.anime?.liste ?? []).sort((a, b) => ORDER[a.status] - ORDER[b.status] || (b.wertung || 0) - (a.wertung || 0)), more = {}, list = all.filter(a => { if (a.wertung || a.status === "schaue") return true; more[a.status] = (more[a.status] ?? 0) + 1; return more[a.status] <= MOST; }), section = $("anime"); if (!list.length) { section.remove(); $("pages").remove(); document.querySelector('nav a[href="#anime"]')?.remove(); return null; }
   const state = a => tr({ schaue: "Schaue ich gerade", fertig: "Fertig geschaut", pause: "Pausiert", geplant: "Will ich noch schauen", abgebrochen: "Abgebrochen" }[a.status] ?? "");
   const score = a => a.wertung ? `${a.wertung} ${tr("von 10")}` : tr("Noch keine Wertung"), buttons = [];
   const pictures = list.map((a, i) => { const e = document.createElement("canvas"); e.width = 256; e.height = 384; const c = e.getContext("2d"); c.scale(.5, .5); art(c, a, i); return e; });
@@ -63,10 +67,10 @@ export default ({ $, make, say, tr, num, calm, click, wake }) => {
   // Was gerade läuft, mit der Folge als großer Zahl
   const now = $("animenow"); list.forEach((a, i) => { if (a.status !== "schaue") return; const b = make("button", "", now), t = make("span", "", b); say(make("small", "", t), "Schaue ich gerade"); make("strong", a.name, t); if (a.folge) { const f = make("span", "", b, "ep"); say(make("small", "", f), "Folge"); const n = make("b", num(a.folge), f); a.count = n; say(n, () => num(a.folge)); } buttons.push([b, i]); b.onclick = () => player.pick(i, true); });
   // Tierlist nach Wertung, ohne Wertung nach Status
-  const tiers = $("tiers"), row = (name, cls, of) => { if (!of.length) return; const r = make("li", "", tiers, cls), h = make("div", "", r, "rank"); say(make("b", "", h), name); const cards = make("div", "", r, "cards"); of.forEach((a, k) => { const i = list.indexOf(a), b = make("button", "", cards); b.style.setProperty("--n", k); b.append(pictures[i]); make("span", a.name, b); say(b, () => `${a.name}, ${state(a)}, ${score(a)}`, "ariaLabel"); buttons.push([b, i]); b.onclick = () => player.pick(i, true); }); };
+  const tiers = $("tiers"), row = (name, cls, of) => { if (!of.length) return; const r = make("li", "", tiers, cls), h = make("div", "", r, "rank"); say(make("b", "", h), name); const cards = make("div", "", r, "cards"); of.forEach((a, k) => { const i = list.indexOf(a), b = make("button", "", cards); b.style.setProperty("--n", Math.min(k, 9)); b.append(pictures[i]); make("span", a.name, b); say(b, () => `${a.name}, ${state(a)}, ${score(a)}`, "ariaLabel"); buttons.push([b, i]); b.onclick = () => player.pick(i, true); }); return cards; };
   const rated = list.filter(a => a.wertung), low = Math.max(-1, ...rated.map(a => TIERS.indexOf(tier(a.wertung)))); TIERS.slice(0, low + 1).forEach(n => row(n, "t" + n, rated.filter(a => tier(a.wertung) === n)));
-  for (const [s, n] of [["pause", "Pause"], ["geplant", "Geplant"], ["abgebrochen", "Abbruch"]]) row(n, "rest", list.filter(a => !a.wertung && a.status === s));
+  for (const [s, n] of [["fertig", "Gesehen"], ["pause", "Pause"], ["geplant", "Geplant"], ["abgebrochen", "Abbruch"]]) { const cards = row(n, "rest", list.filter(a => !a.wertung && a.status === s)), rest = (more[s] ?? 0) - MOST; if (rest > 0) say(make("p", "", cards), () => `+ ${num(rest)} ${tr("weitere")}`); }
   if (CONFIG.anime.profil) { $("mal").href = CONFIG.anime.profil; $("mal").hidden = false; }
-  if (calm) for (const r of tiers.children) r.classList.add("in"); else { const o = new IntersectionObserver(e => e.forEach(q => { if (q.isIntersecting) { q.target.classList.add("in"); o.unobserve(q.target); } }), { threshold: .35 }); [...tiers.children].forEach(r => o.observe(r)); }
+  if (calm) for (const r of tiers.children) r.classList.add("in"); else { const o = new IntersectionObserver(e => e.forEach(q => { if (q.isIntersecting) { q.target.classList.add("in"); o.unobserve(q.target); } }), { rootMargin: "0px 0px -22% 0px" }); [...tiers.children].forEach(r => o.observe(r)); }
   say($("bookinfo"), () => { const a = list[player.now]; return `${state(a)}, ${score(a)}`; }); player.pick(0); return player;
 };
