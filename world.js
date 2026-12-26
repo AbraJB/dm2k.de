@@ -285,7 +285,15 @@ function nexus() {
 }
 
 // ---------- Generator im Nebel ----------
-function generator() {
+// Beil der Huntress, Klinge zeigt nach rechts
+export function hatchet() {
+  const axe = new T.Group(), steel = mat("#c9bce6", { metalness: 1, roughness: .22 });
+  mesh(new T.CylinderGeometry(.055, .075, 1.5, 16), mat("#5a32b0", { roughness: .6 }), 0, -.2, 0, axe); for (let i = 0; i < 5; i++) mesh(new T.TorusGeometry(.075, .02, 8, 24).rotateX(1.4), mat(LILAC), 0, -.85 + i * .07, 0, axe);
+  { const s = new T.Shape(); s.moveTo(-.14, .16); s.lineTo(.16, .14); s.quadraticCurveTo(.4, .2, .62, .42); s.quadraticCurveTo(.78, 0, .6, -.46); s.quadraticCurveTo(.4, -.2, .16, -.14); s.lineTo(-.14, -.14); s.closePath(); mesh(extrude(s, .05, .04, 3), steel, 0, .42, 0, axe); mesh(box(.05, .72, .06, .02), glow(GREEN, 1.2), .6, .4, 0, axe); }
+  return axe;
+}
+// plain = nur die Maschine, ohne Blätter und fliegendes Beil
+export function generator(plain) {
   const g = new T.Group(), core = new T.Group(); g.add(core);
   const iron = mat("#2b2140", { roughness: .5, metalness: .55, clearcoat: .4 }), dark = mat("#120c1c", { roughness: .6, metalness: .3 }), rust = mat("#5a32b0", { roughness: .5, metalness: .4 }), steel = mat("#c9bce6", { metalness: 1, roughness: .22 });
   for (const z of [-.75, .75]) mesh(box(4.1, .16, .2, .04), dark, 0, -1.72, z, core); for (const x of [-1.8, -.6, .6, 1.8]) mesh(box(.18, .1, 1.7, .03), dark, x, -1.6, 0, core);
@@ -304,14 +312,12 @@ function generator() {
   mesh(new T.CylinderGeometry(.1, .1, .9, 20), dark, 1.45, -.1, -.35, core); mesh(new T.CylinderGeometry(.14, .12, .16, 20), steel, 1.45, .36, -.35, core);
   const sparks = Array.from({ length: 16 }, () => mesh(new T.IcosahedronGeometry(.035, 0), new T.MeshBasicMaterial({ color: "#d9ffcf" }), 0, 0, 0, core));
   const leaf = (() => { const s = new T.Shape(); s.moveTo(0, -.3); s.quadraticCurveTo(.2, 0, 0, .34); s.quadraticCurveTo(-.2, 0, 0, -.3); const q = new T.ShapeGeometry(s, 8), p = q.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.abs(p.getX(i)) * .7); q.computeVertexNormals(); return q; })();
-  const fly = debris(g, 20, i => mesh(leaf, mat(["#2b2140", "#6a35ea", "#3fae45"][i % 3], { side: T.DoubleSide, roughness: .6 })), 23);
+  const fly = debris(g, plain ? 0 : 20, i => mesh(leaf, mat(["#2b2140", "#6a35ea", "#3fae45"][i % 3], { side: T.DoubleSide, roughness: .6 })), 23);
   // Beil der Huntress: fliegt von selbst und bei jedem Klick vorbei
-  const axe = new T.Group(); g.add(axe); axe.scale.x = -1; // Klinge zeigt in Flugrichtung, also nach links
-  mesh(new T.CylinderGeometry(.055, .075, 1.5, 16), mat("#5a32b0", { roughness: .6 }), 0, -.2, 0, axe); for (let i = 0; i < 5; i++) mesh(new T.TorusGeometry(.075, .02, 8, 24).rotateX(1.4), mat(LILAC), 0, -.85 + i * .07, 0, axe);
-  { const s = new T.Shape(); s.moveTo(-.14, .16); s.lineTo(.16, .14); s.quadraticCurveTo(.4, .2, .62, .42); s.quadraticCurveTo(.78, 0, .6, -.46); s.quadraticCurveTo(.4, -.2, .16, -.14); s.lineTo(-.14, -.14); s.closePath(); mesh(extrude(s, .05, .04, 3), steel, 0, .42, 0, axe); mesh(box(.05, .72, .06, .02), glow(GREEN, 1.2), .6, .4, 0, axe); }
+  const axe = hatchet(); g.add(axe); axe.scale.x = -1; // Klinge zeigt in Flugrichtung, also nach links
   const trail = Array.from({ length: 14 }, () => puff(GREEN, 0, g)); let t0 = -4, now = 0; const path = p => [4.6 - p * 9.4, -.5 + Math.sin(p * Math.PI) * 1.5, 2.2 - p * 1.2];
-  return { g, size: 5.6, shake: .06, act() { t0 = now; }, bg: "#0b0716", glow: "#3d1a94", word: "#5e30d8", update(t, d) {
-    now = t; if (t - t0 > 6) t0 = t; const a = (t - t0) / 1.15; axe.visible = a < 1; axe.position.set(...path(a)); { const u = a * 12.566; axe.rotation.set(.25, .35, u - .7 * Math.sin(u)); } trail.forEach((s, i) => { const p = a - i * .022; s.visible = p > 0 && p < 1; s.position.set(...path(p)); s.scale.setScalar(.75 - i * .04); s.material.opacity = .34 * (1 - i / 14); });
+  return { g, core, bulb, halos, pistons, wheel, size: 5.6, shake: .06, act() { t0 = now; }, bg: "#0b0716", glow: "#3d1a94", word: "#5e30d8", update(t, d) {
+    now = t; if (t - t0 > 6) t0 = t; const a = (t - t0) / 1.15; axe.visible = !plain && a < 1; axe.position.set(...path(a)); { const u = a * 12.566; axe.rotation.set(.25, .35, u - .7 * Math.sin(u)); } trail.forEach((s, i) => { const p = a - i * .022; s.visible = !plain && p > 0 && p < 1; s.position.set(...path(p)); s.scale.setScalar(.75 - i * .04); s.material.opacity = .34 * (1 - i / 14); });
     core.rotation.set(.2, -.5 + Math.sin(t * .35) * .28 + d * 2, 0); core.position.set(Math.sin(t * 38) * .008, -.05 + Math.sin(t * 45) * .008, 0);
     pistons.forEach((p, i) => { p.position.y = .12 + Math.sin(t * 8 + i * 1.57) * .19; }); wheel.rotation.x = t * 5;
     const f = Math.sin(t * 1.7) > .93 || Math.sin(t * 2.9 + 1) > .97 ? .25 : 1; bulb.emissiveIntensity = 3 * f; halos.forEach(s => { s.material.opacity = .75 * f; s.scale.setScalar(1.7 + Math.sin(t * 9) * .06); });
@@ -382,7 +388,7 @@ const LAND = `000000000000000000000000000000
 007fffffff3fffffffffffffffffe0
 ffdfffffffffffffffffffffffffff
 ffffffffffffffffffffffffffffff`.split("\n");
-function globe() {
+export function globe(plain) {
   const g = new T.Group(), tilt = new T.Group(), ball = new T.Group(), R = 2; g.add(tilt); tilt.rotation.z = -.38; tilt.add(ball);
   const at = (lat, lon, r = R) => { const a = lat * Math.PI / 180, b = lon * Math.PI / 180; return new T.Vector3(Math.cos(a) * Math.sin(b) * r, Math.sin(a) * r, Math.cos(a) * Math.cos(b) * r); };
   mesh(new T.SphereGeometry(R, 72, 48), mat("#24107a", { roughness: .42, clearcoat: .35, clearcoatRoughness: .4 }), 0, 0, 0, ball);
@@ -399,7 +405,7 @@ function globe() {
   const sea = ball.children[0], drops = [], pinMat = mat(GREEN, { roughness: .12, emissive: GREEN, emissiveIntensity: .35 }); let now = 0, whirl = 0;
   const drop = p => { const q = new T.Group(); q.position.copy(p); q.quaternion.setFromUnitVectors(up, p.clone().normalize()); ball.add(q); const m = mesh(pin, pinMat, 0, 0, 0, q), ring = mesh(new T.TorusGeometry(.2, .02, 8, 40).rotateX(1.571), new T.MeshBasicMaterial({ color: GREEN, transparent: true }), 0, .08, 0, q); m.scale.setScalar(1.5); drops.push({ q, m, ring, t: now }); if (drops.length > 12) ball.remove(drops.shift().q); };
   const orbit = mesh(new T.TorusGeometry(2.75, .035, 12, 160).rotateX(1.571), mat(WHITE, { metalness: .8, roughness: .2 }), 0, 0, 0, tilt); for (let i = 0; i < 4; i++) { const a = i * 1.571; mesh(new T.ConeGeometry(.11, i ? .3 : .55, 4).rotateX(1.571), i ? mat(BLACK) : glow(GREEN, 1.4), Math.sin(a) * 2.75, 0, Math.cos(a) * 2.75, orbit).rotation.y = a; }
-  const fly = debris(g, 14, i => { const m = mesh(pin, mat([GREEN, WHITE, BLACK][i % 3], { roughness: .2 })); m.scale.setScalar(.6 + rnd(i) * .8); return m; }, 31);
+  const fly = debris(g, plain ? 0 : 14, i => { const m = mesh(pin, mat([GREEN, WHITE, BLACK][i % 3], { roughness: .2 })); m.scale.setScalar(.6 + rnd(i) * .8); return m; }, 31);
   return { g, size: 5.5, act(ray) { const h = ray.intersectObject(sea)[0]; if (h) drop(ball.worldToLocal(h.point.clone())); else whirl += 6.283; }, bg: "#3b169f", glow: "#7d48ff", word: "#9a70ff", update(t, d) {
     now = t; whirl *= .97; ball.rotation.y = -.35 + Math.sin(t * .22 + .2) * 1.7 + d * 3 + whirl; drops.forEach(({ m, ring, t: s }) => { const p = Math.min(1, (t - s) / .55), x = p - 1; m.position.y = .04 + (1 - (1 + 2.7 * x ** 3 + 1.7 * x ** 2)) * 2.4; const f = Math.max(0, (t - s - .3) / .9); ring.visible = f > 0 && f < 1; ring.scale.setScalar(.5 + f * 4); ring.material.opacity = 1 - f; }); orbit.rotation.set(.35, -t * .5, 0); tilt.position.y = Math.sin(t * .9) * .08;
     pins.forEach(({ q, ring }, i) => { const p = (t * .5 + i * .37) % 1; q.scale.setScalar(1 + Math.max(0, Math.sin(p * 6.283 * 2)) * Math.exp(-p * 5) * .6); ring.scale.setScalar(.6 + p * 2); ring.material.opacity = 1 - p; });
@@ -785,12 +791,13 @@ export function phone() {
 }
 
 // ---------- Aim-Spiel: Ziele, Splitter und die Waffe aus der eigenen Sicht ----------
+// Zielscheibe
+let face; const drawFace = () => { const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 256; ["#6df266", "#08060d", "#6df266", "#f3effc", "#08060d"].forEach((f, i) => { x.fillStyle = f; x.beginPath(); x.arc(128, 128, 128 - i * 27, 0, 7); x.fill(); }); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; };
+export function disc() { const o = new T.Group(); mesh(new T.CylinderGeometry(.6, .6, .12, 48).rotateX(1.571), mat(BLACK), 0, 0, 0, o); mesh(new T.TorusGeometry(.6, .07, 14, 60), glow(GREEN, 1.3), 0, 0, .03, o); mesh(new T.CircleGeometry(.56, 48), new T.MeshStandardMaterial({ map: face ??= drawFace(), roughness: .4 }), 0, 0, .075, o); return o; }
 export function arena() {
   const g = new T.Group(), { kit } = rifle(), hold = new T.Group(), aim = new T.Group(), { gun, body, flash, shell } = kit; g.add(aim); aim.add(hold); hold.add(gun); gun.rotation.set(0, -Math.PI / 2, 0); body.position.set(-1.2, 0, 0); shell.visible = flash.visible = false;
-  const face = (() => { const c = document.createElement("canvas"), x = c.getContext("2d"); c.width = c.height = 256; ["#6df266", "#08060d", "#6df266", "#f3effc", "#08060d"].forEach((f, i) => { x.fillStyle = f; x.beginPath(); x.arc(128, 128, 128 - i * 27, 0, 7); x.fill(); }); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t; })();
-  const big = () => { const o = new T.Group(); mesh(new T.CylinderGeometry(.6, .6, .12, 48).rotateX(1.571), mat(BLACK), 0, 0, 0, o); mesh(new T.TorusGeometry(.6, .07, 14, 60), glow(GREEN, 1.3), 0, 0, .03, o); mesh(new T.CircleGeometry(.56, 48), new T.MeshStandardMaterial({ map: face, roughness: .4 }), 0, 0, .075, o); return o; };
   const small = () => { const o = new T.Group(); mesh(new T.OctahedronGeometry(.3), mat("#d9c8ff", { flatShading: true, roughness: .12, emissive: "#7a45f5", emissiveIntensity: .7 }), 0, 0, 0, o); mesh(new T.TorusGeometry(.42, .035, 12, 48), glow("#a071ff", 2.4), 0, 0, 0, o); return o; };
-  const pool = Array.from({ length: 14 }, (_, i) => { const m = i % 7 < 4 ? big() : small(), o = { m, small: i % 7 >= 4, on: false, age: 0 }; m.visible = false; g.add(m); return o; });
+  const pool = Array.from({ length: 14 }, (_, i) => { const m = i % 7 < 4 ? disc() : small(), o = { m, small: i % 7 >= 4, on: false, age: 0 }; m.visible = false; g.add(m); return o; });
   const bit = new T.InstancedMesh(new T.TetrahedronGeometry(.13), mat("#ffffff", { flatShading: true, roughness: .2 }), 150), bits = Array.from({ length: 150 }, () => ({ life: 0, p: new T.Vector3(), v: new T.Vector3(), r: 0 })), D = new T.Object3D(), col = new T.Color(); bit.frustumCulled = false; g.add(bit); for (let i = 0; i < 150; i++) bit.setColorAt(i, col.set(GREEN)); let nb = 0;
   const ray = mesh(new T.CylinderGeometry(.018, .018, 1, 8).rotateX(1.571).translate(0, 0, .5), new T.MeshBasicMaterial({ color: "#d9ffcf", transparent: true }), 0, 0, 0, g); ray.visible = false; const halo = puff(GREEN, 0, g), look = new T.Vector3(), tip = new T.Vector3();
   let wait = 0, since = 9, count = 0; const half = z => (11 - z) / 11;
@@ -919,5 +926,5 @@ export function manga(paint) {
   } };
 }
 
-export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator, globus: globe, basis: outpost, tresor: vault, ring: sword, block: island, ball: rocket };
-export { T };
+export const WORLDS = { gewehr: rifle, ziel: target, kristall: nexus, generator: () => generator(), globus: () => globe(), basis: outpost, tresor: vault, ring: sword, block: island, ball: rocket };
+export { T, mat, glow, mesh, box, rnd, extrude, fuse, puff, GREEN, VIOLET, LILAC, BLACK, WHITE };

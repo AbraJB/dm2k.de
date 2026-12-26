@@ -1,23 +1,10 @@
-const $ = id => document.getElementById(id);
-const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-const make = (tag, text, parent, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent?.append(e); return e; };
+import { $, calm, make, clamp, smooth, lang, tr, say, spoken, num, musicBox as box, slider, music, tone, click, thump } from "./basis.js?v=27";
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
-const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = v => (v = clamp(v), v * v * (3 - 2 * v));
 const N = CONFIG.spiele.length, STEP = 1.1, view = $("view"), stage = $("stage");
 
-// ---------- Sprache ----------
-// Deutsch, wenn der Browser deutsch ist, sonst Englisch. Der Knopf oben schaltet um und merkt sich die Wahl.
-let lang = (navigator.languages?.[0] ?? navigator.language ?? "de").toLowerCase().startsWith("de") ? "de" : "en"; try { lang = localStorage.getItem("sprache") || lang; } catch {}
-const tr = globalThis.tr = s => lang === "en" ? CONFIG.englisch[s] ?? s : s;
-const spoken = [], say = (el, text, prop = "textContent") => { const set = () => { el[prop] = typeof text === "function" ? text() : tr(text); }; spoken.push(set); set(); return el; };
-document.querySelectorAll("[data-t]").forEach(e => say(e, e.textContent)); document.querySelectorAll("[data-l]").forEach(e => say(e, e.dataset.l, "ariaLabel"));
-say($("lang").lastChild, () => lang === "de" ? "English" : "Deutsch"); say($("lang"), () => lang === "de" ? "Switch to English" : "Auf Deutsch umschalten", "ariaLabel"); say(document.documentElement, () => lang, "lang"); say($("lang"), () => lang === "de" ? "en" : "de", "lang");
-$("lang").onclick = () => {
-  const swap = () => { lang = lang === "de" ? "en" : "de"; spoken.forEach(f => f()); try { localStorage.setItem("sprache", lang); } catch {} gl?.lab?.renew(); if (calm) queue(); };
-  !calm && document.startViewTransition ? document.startViewTransition(swap) : swap();
-};
-const num = n => Math.round(n).toLocaleString(lang === "de" ? "de-DE" : "en-US");
+// Das Aim-Spiel ist auf die Games-Seite umgezogen, alte Links führen dorthin
+if (location.hash === "#aim") location.replace("games.html#aim");
+spoken.push(() => { gl?.lab?.renew(); if (calm) queue(); });
 stage.style.height = (N * STEP + 1.08) * 100 + "svh";
 
 // ---------- Inhalte ----------
@@ -127,41 +114,16 @@ view.classList.add("wait");
 $("enter").onclick = () => { begin(true); $("sound").focus({ preventScroll: true }); };
 addEventListener("scroll", () => { if (scrollY > 30) begin(false); }, { passive: true });
 
-// ---------- Musik und Ton ----------
-// CONFIG.musik ist eine Liste von Audiodateien. Sie laufen nacheinander und dann wieder von vorn.
-const box = $("music"), slider = $("volume");
-let on = false, volume = 40, track = 0, audio, ac, gain;
-try { const v = localStorage.getItem("lautstaerke"); if (v !== null) volume = clamp(+v || 0, 0, 100); } catch {}
-function setVolume(v) {
-  volume = v; slider.value = v; slider.style.setProperty("--v", v + "%");
-  try { localStorage.setItem("lautstaerke", v); } catch {}
-  if (audio) audio.volume = v / 100; if (gain) gain.gain.value = v / 100;
-}
-const name = () => { $("sound").ariaLabel = $("sound").title = tr(on ? "Musik ausschalten" : "Musik einschalten"); }; spoken.push(name); name();
-function music(want) {
-  on = want; box.classList.toggle("on", on); $("sound").ariaPressed = String(on); name();
-  if (!audio) {
-    audio = Object.assign(new Audio(CONFIG.musik[0]), { volume: volume / 100 });
-    audio.onended = () => { track = (track + 1) % CONFIG.musik.length; audio.src = CONFIG.musik[track]; audio.play().catch(() => music(false)); };
-  }
-  on ? audio.play().catch(() => { if (on) music(false); }) : audio.pause();
-}
-setVolume(volume); slider.oninput = () => setVolume(+slider.value); $("sound").onclick = () => music(!on);
-// Kurze Effekte: Zusammenbau und Tastenklicks
-function tone(freq, to, len, vol, type) { try { if (!ac) { ac = new AudioContext(); gain = ac.createGain(); gain.gain.value = volume / 100; gain.connect(ac.destination); } const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime; o.type = type; o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(to, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(gain); o.start(t); o.stop(t + len + .05); } catch {} }
-function click() { if (ac) tone(900 + Math.random() * 500, 180, .05, .3, "square"); }
-function thump() { setTimeout(() => { tone(150, 38, .5, 1, "sine"); tone(1200, 300, .07, .25, "square"); }, 190); tone(60, 50, .05, .01, "sine"); }
-
 // ---------- 3D ----------
 const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null, ready = false; const pictures = [];
 // Die abgeglichene Liste darf den Start nicht aufhalten, nach anderthalb Sekunden gilt die aus config.js
 const animeList = CONFIG.anime?.automatisch ? await Promise.race([fetch("anime.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(l => Array.isArray(l) ? l.filter(a => a?.name && a.status) : null).catch(() => null), new Promise(r => setTimeout(r, 1500))]) : null;
-const anime = await import("./anime.js?v=26").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
-const musik = await import("./musik.js?v=26").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
+const anime = await import("./anime.js?v=27").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
+const musik = await import("./musik.js?v=27").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, phone, arena, yard, turntable, manga, WORLDS } = await import("./world.js?v=26");
+  const { T, environment, keyboard, computer, laptop, phone, yard, turntable, manga, WORLDS } = await import("./world.js?v=27");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -219,7 +181,6 @@ try {
     size: vis => { const [k, y] = freeSize(vis, el.clientHeight); root.scale.setScalar(k); mid = y; },
     draw(t, ps, dt) { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = mid + Math.sin(t * .9) * .04; el.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); },
   }; });
-  gl.aim = extra($("range"), root => { const o = arena(); root.add(o.g); gl.arena = o; return { size: v => { o.vis = v; }, draw: (...v) => o.update(...v) }; });
   gl.deck = extra($("deck"), root => { const o = turntable(CONFIG.name); root.add(o.g); if (musik) { musik.deck = o; musik.cover(); } $("deck").addEventListener("click", () => { o.scratch(); tone(300, 900, .09, .35, "sawtooth"); setTimeout(() => tone(800, 200, .12, .35, "sawtooth"), 100); }); return {
     size: v => { root.scale.setScalar(Math.min(1.02, v / 6.4)); },
     draw(t, dt) { root.position.y = -.5 * root.scale.x; root.rotation.set(.62 + m.y * .1, -.38 + m.x * .22 + Math.sin(t * .4) * .05, 0); o.update(t, calm ? 5 : dt, !!musik?.on(), musik?.part() ?? 0); },
@@ -246,8 +207,8 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-const extras = await import("./extras.js?v=26").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
-const gaps = await import("./gaps.js?v=26").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
+const extras = await import("./extras.js?v=27").then(x => x.default({ $, make, say, tr, go, tone, calm, drawer, frame })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+const gaps = await import("./gaps.js?v=27").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -307,8 +268,7 @@ function tick(ms) {
   gaps?.(t, dt, vel);
   gl?.deck?.(t, dt);
   gl?.book?.(t, dt);
-  gl?.aim?.(ms / 1000, dt, ...(extras?.play(real) ?? [false, 0, 0]));
-  if (!calm || extras?.busy()) queue();
+  if (!calm) queue();
 }
 ready = true; queue();
 if (calm) for (const e of ["scroll", "resize", "click"]) addEventListener(e, () => queue());

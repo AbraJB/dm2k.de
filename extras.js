@@ -1,5 +1,5 @@
-// Live-Status, Aim-Spiel, Clips im Fenster und Geheimcodes
-export default ({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, wake, arena }) => {
+// Live-Status, Clips im Fenster und Geheimcodes
+export default ({ $, make, say, tr, go, tone, calm, drawer, frame }) => {
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
   // merkt sich Texte, die sich auch ohne Sprachwechsel ändern
   const live = (el, f) => { say(el, f); return () => { el.textContent = f(); }; };
@@ -37,27 +37,6 @@ export default ({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, w
     look(); setInterval(look, 150000); document.addEventListener("visibilitychange", look);
   }
 
-  // ---------- Aim-Spiel ----------
-  const LEN = 20, sec = $("aim"), range = $("range"), hud = $("aimtop"); let run = false, left = 0, score = 0, hits = 0, shots = 0, row = 0, ax = 0, ay = 0, last = null, best = +store("aim") || 0;
-  const boss = () => CONFIG.aimRekord > 0;
-  const told = [live($("aimgo"), () => tr(last ? "Nochmal" : "Spiel starten")),
-  live($("aimsay"), () => !last ? tr("20 Sekunden. Triff so viele Ziele, wie du kannst.") : `${num(last.score)} ${tr("Punkte")}. ${boss() && last.score > CONFIG.aimRekord ? tr("Du hast AbraJB geschlagen!") : last.fresh ? tr("Neuer eigener Rekord!") : ""}`),
-  live($("aimsub"), () => [last ? `${last.hits} ${tr("Treffer")}, ${last.acc} % ${tr("Genauigkeit")}.` : tr("Violette Ziele sind kleiner und geben mehr Punkte."), best ? `${tr("Dein Rekord")}: ${num(best)}.` : "", boss() ? `${tr("Rekord von AbraJB")}: ${num(CONFIG.aimRekord)}.` : ""].filter(Boolean).join(" "))];
-  const show = () => { $("aimtime").textContent = Math.ceil(left); $("aimscore").textContent = num(score); $("aimbar").style.transform = `scaleX(${clamp(left / LEN)})`; };
-  const pop = (e, s, cls) => { const r = sec.getBoundingClientRect(), p = make("span", s, sec, "pop " + cls); p.style.left = e.clientX - r.x + "px"; p.style.top = e.clientY - r.y + "px"; setTimeout(() => p.remove(), 650); };
-  const point = e => { const r = range.getBoundingClientRect(); ax = (e.clientX - r.x) / r.width * 2 - 1; ay = 1 - (e.clientY - r.y) / r.height * 2; };
-  function stop(done) {
-    run = false; sec.classList.remove("run"); hud.hidden = true; if (!done) return;
-    const fresh = score > best; if (fresh) { best = score; store("aim", best); } last = { score, hits, acc: shots ? Math.round(hits / shots * 100) : 0, fresh }; told.forEach(f => f()); $("aimgo").focus({ preventScroll: true });
-    if (score) [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, f, .22, .25, "triangle"), i * 110));
-  }
-  $("aimgo").onclick = () => { if (!arena()) return; arena().begin(); run = true; left = LEN; score = hits = shots = row = 0; hud.hidden = false; show(); sec.classList.add("run"); sec.scrollIntoView({ behavior: calm ? "instant" : "smooth" }); wake(); };
-  range.addEventListener("pointermove", point);
-  range.addEventListener("pointerdown", e => {
-    if (!run) return; e.preventDefault(); point(e); shots++; const got = arena().shoot(ax, ay, e.pointerType === "touch" ? 1.4 : 1); tone(260, 45, .13, .5, "sawtooth");
-    if (got) { row++; hits++; const n = got * Math.min(4, 1 + Math.floor(row / 5)); score += n; tone(700 + row * 45, 1400 + row * 45, .09, .25, "square"); pop(e, "+" + n, ""); } else { row = 0; const n = Math.min(score, 25); score -= n; if (n) pop(e, "-" + n, "no"); } show();
-  });
-
   // ---------- Clips im Fenster ----------
   const clip = (e, c) => {
     let u; try { u = new URL(c.url, location.href); } catch { return; } const h = u.hostname.replace(/^(www|m)\./, ""), slug = u.pathname.split("/").filter(Boolean).at(-1);
@@ -88,8 +67,5 @@ export default ({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, w
   // Am Handy: fünfmal auf den Namen tippen
   let taps = 0, late; $("who").addEventListener("click", () => { clearTimeout(late); late = setTimeout(() => { taps = 0; }, 1200); if (++taps === 5) { taps = 0; secret(names.find(n => !found.has(n)) ?? names[0]); } });
 
-  return { clip, busy: () => run, play(dt) {
-    if (run) { left -= dt; const r = sec.getBoundingClientRect(); if (r.bottom < innerHeight * .4 || r.top > innerHeight * .6 && left < LEN - 2) stop(false); else if (left <= 0) stop(true); else show(); }
-    return [run, ax, ay, left];
-  } };
+  return { clip };
 };

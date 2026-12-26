@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Games | AbraJB</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Minispiele zu meinen Lieblingsspielen: Axtwurf, Skill Checks, Mini-GeoGuessr und Aim. Schlag meinen Rekord.">
+<link rel="canonical" href="https://dm2k.de/games.html">
+<meta property="og:type" content="website"><meta property="og:url" content="https://dm2k.de/games.html"><meta property="og:title" content="Games | AbraJB">
+<meta property="og:description" content="Vier Minispiele. Schlag meinen Rekord."><meta property="og:image" content="https://dm2k.de/vorschau.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#08060d">
+<link rel="stylesheet" href="style.css?v=27"><link rel="stylesheet" href="games.css?v=27">
+<style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+</head><body>
+<button id="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg><span></span></button>
+<aside id="music" data-l="Musik">
+  <div><button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="wave" d="M15 8.5a5 5 0 010 7M17.5 5.5a9 9 0 010 13"/><path class="mute" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button>
+  <input id="volume" type="range" min="0" max="100" data-l="Lautstärke"></div>
+</aside>
+<main id="arcade" class="hub">
+  <a id="back" href="index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span></span></a>
+  <div id="floor" aria-hidden="true"></div>
+  <div id="photo" hidden><img alt="" draggable="false"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <h1 class="read">Games</h1>
+  <div id="picks"></div>
+  <div id="field" hidden></div>
+  <div id="layer"></div>
+  <div id="top" aria-hidden="true" hidden><div id="bar"></div><b id="left"></b><b id="score"></b></div>
+  <div id="box" hidden><h2 id="title"></h2><p id="msg" role="status"></p><p id="sub" class="soft"></p><button id="start"></button></div>
+</main>
+<script src="config.js?v=27"></script><script type="module" src="games.js?v=27"></script>
+</body></html>

@@ -1,0 +1,71 @@
+/* Games-Seite: Auswahl, Rahmen für alle Spiele und die Teile der einzelnen Spiele */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+#arcade{position:fixed;inset:0;overflow:hidden;overflow:clip;background:var(--black);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.read{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#gl{z-index:2}
+#back{position:absolute;z-index:8;left:max(4vw,16px);top:14px;height:50px;padding:0 20px 0 12px;display:flex;align-items:center;gap:6px;border-radius:25px;background:var(--black);color:var(--ink);font-weight:600;text-decoration:none;white-space:nowrap;transition:background .2s,color .2s,transform .35s cubic-bezier(.2,1.8,.4,1)}
+#back:hover{background:var(--green);color:var(--black)}#back:active{transform:scale(.96)}#back svg{width:24px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- Auswahl ---------- */
+/* Boden und Beschriftung liegen getrennt, damit die 3D-Objekte dazwischen schweben und über die Kanten ragen können */
+#floor,#picks{position:absolute;inset:0;display:grid;grid-template-columns:var(--cols,1fr 1fr 1fr 1fr);transition:grid-template-columns .6s cubic-bezier(.2,.9,.2,1)}
+#floor{inset:0 -14vh;transform:skewX(-8deg)}#picks{z-index:3}
+#floor div{background:radial-gradient(38vmax 44vmax at 50% 42%,var(--glow),transparent 75%),var(--bg);margin-right:-1px}
+.pick{position:relative;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(1.6vw,14px) clamp(26px,5vh,54px) max(2vw,16px);color:var(--fg);text-decoration:none;container-type:inline-size;outline-offset:-8px}
+.pick>*{transition:transform .5s cubic-bezier(.2,1.2,.3,1)}
+.pick:hover>*,.pick:focus-visible>*{transform:translateY(-10px)}
+.pick h2{font-size:clamp(34px,17cqw,84px);font-stretch:66%;line-height:.86;margin-bottom:12px;overflow-wrap:break-word}
+.pick p{max-width:32ch;font-weight:500;line-height:1.35}
+.pick .rec{margin-top:10px;font-weight:700;font-variant-numeric:tabular-nums;min-height:1.4em}
+.ingame #floor,.ingame #picks{display:none}
+
+/* ---------- Rahmen im Spiel ---------- */
+.ingame{background:radial-gradient(70vmax 60vmax at 50% 45%,var(--glow),transparent 75%),var(--bg)!important}
+#field{position:absolute;inset:0;z-index:3;touch-action:none;outline:none}#field[hidden]{display:none}
+.run #field{cursor:crosshair}.run.nocursor #field{cursor:none}
+#layer{position:absolute;inset:0;z-index:4;pointer-events:none}.hub #layer{display:none}
+#box{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:76px 16px 30px;pointer-events:none;transition:opacity .25s,transform .35s cubic-bezier(.2,.9,.2,1)}
+#box[hidden]{display:none}#box::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(60vmax 46vmax at 50% 52%,rgb(8 6 13/.86),rgb(8 6 13/.35) 60%,transparent)}
+.run #box{opacity:0;transform:scale(1.12);visibility:hidden}
+#title{font-size:clamp(46px,9vw,136px);font-stretch:85%;overflow-wrap:anywhere}
+#msg{font-size:clamp(20px,2.2vw,28px);font-weight:600;line-height:1.3;text-wrap:balance;max-width:34ch}#sub{max-width:50ch;text-wrap:balance}
+#start,#geogo{pointer-events:auto;min-height:62px;padding:0 36px;border-radius:34px;background:var(--green);color:var(--black);font-size:20px;font-weight:700;transition:transform .35s cubic-bezier(.2,1.8,.4,1),background .2s,opacity .2s}#start{margin-top:12px}
+#start:hover,#geogo:not(:disabled):hover{background:var(--ink);transform:scale(1.06)}#start:active,#geogo:active{transform:scale(.96)}
+#top{position:absolute;z-index:4;inset:92px max(4vw,16px) auto;display:flex;justify-content:space-between;pointer-events:none;font:900 clamp(40px,6vw,80px)/.9 Anybody,sans-serif;font-stretch:80%;font-variant-numeric:tabular-nums;text-shadow:0 2px 18px rgb(8 6 13/.5)}#top[hidden]{display:none}#top b{font-weight:900}
+#bar{position:absolute;left:0;right:0;top:-14px;height:6px;border-radius:3px;background:var(--green);transform-origin:0 50%}
+.pop{position:absolute;z-index:4;pointer-events:none;white-space:nowrap;font:900 34px/1 Anybody,sans-serif;translate:-50% -50%;text-shadow:0 2px 12px rgb(8 6 13/.6);animation:pop .8s cubic-bezier(.2,.8,.3,1) both}.pop.no{color:#d9cdf2;font-size:26px}.pop.big{font-size:clamp(38px,8vw,96px);color:var(--green);white-space:normal;text-align:center;width:max-content;max-width:94vw;animation-duration:1.3s}
+@keyframes pop{from{transform:scale(.4)}20%{transform:scale(1.15) translateY(-14px)}60%{opacity:1}to{transform:translateY(-64px);opacity:0}}
+
+/* ---------- Axtwurf ---------- */
+#cross{position:absolute;left:0;top:0;width:76px;height:76px;margin:-38px;will-change:transform}#cross[hidden]{display:none}
+#cross circle{fill:none;stroke-width:5}#cross .rail{stroke:rgb(243 239 252/.35)}#cross .fill{stroke:var(--green);stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:50% 50%}#cross .dot{fill:var(--ink);stroke:none}
+#cross.full .fill{stroke:var(--ink)}
+#ammo{position:absolute;left:max(4vw,16px);bottom:max(24px,env(safe-area-inset-bottom));display:flex;gap:6px;align-items:center;font-weight:700;font-size:20px}#ammo[hidden]{display:none}
+#ammo svg{width:38px;fill:var(--ink);transition:opacity .2s,transform .3s cubic-bezier(.2,1.8,.4,1)}#ammo svg.off{opacity:.22;transform:scale(.8)}
+
+/* ---------- Skill Checks ---------- */
+#press{position:absolute;left:0;top:0;translate:-50% -50%;font:900 clamp(15px,1.5vw,22px)/1 Anybody,sans-serif;font-stretch:80%;text-transform:uppercase}#press[hidden]{display:none}
+
+/* ---------- Mini-GeoGuessr ---------- */
+#photo{position:absolute;z-index:1;inset:0 auto 0 0;width:52%;overflow:hidden;background:#08060d;clip-path:polygon(0 0,100% 0,calc(100% - 14vh) 100%,0 100%)}#photo[hidden]{display:none}
+#photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform-origin:50% 50%;opacity:0;transition:opacity .5s}#photo img.on{opacity:1}#photo.zoom{animation:slow 32s linear both}@keyframes slow{from{scale:1}to{scale:1.08}}
+#photo::after{content:"";position:absolute;inset:0;background:linear-gradient(rgb(8 6 13/.7),transparent 190px)}
+#geo{position:absolute;inset:auto 0 max(24px,env(safe-area-inset-bottom)) 48%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 16px}#geo[hidden]{display:none}
+#geosay{font-weight:600;font-size:18px;text-shadow:0 1px 10px #08060d;text-wrap:balance}#geosay b{display:block;font:900 clamp(24px,2.8vw,42px)/1 Anybody,sans-serif;font-stretch:80%;margin-bottom:6px;color:var(--green)}
+#geogo:disabled{background:#4b3a70;color:#d9cdf2;cursor:default}
+#geokind{position:absolute;left:max(4vw,16px);bottom:max(28px,env(safe-area-inset-bottom));font-weight:600;text-shadow:0 1px 8px #08060d}#geokind[hidden]{display:none}
+#geozoom{position:absolute;right:max(4vw,16px);top:50%;transform:translateY(-50%);display:grid;gap:8px}#geozoom[hidden]{display:none}#geozoom button{pointer-events:auto;width:50px;height:50px;border-radius:50%;background:var(--black);color:var(--ink);font-size:26px;font-weight:600;line-height:1;padding:0}#geozoom button:hover{background:var(--green);color:var(--black)}
+
+@media(max-width:760px),(max-aspect-ratio:1/1){
+#floor,#picks{grid-template-columns:none;grid-template-rows:var(--cols,1fr 1fr 1fr 1fr)}#floor{inset:-5vw 0;transform:skewY(-4deg)}#picks{inset:64px 0 0}
+#floor div{margin:0 0 -1px;background:radial-gradient(60vw 26vh at 76% 50%,var(--glow),transparent 75%),var(--bg)}
+.pick{justify-content:center;padding:0 38vw 0 16px}.pick h2{font-size:clamp(28px,8.5vw,52px);margin-bottom:6px;overflow-wrap:normal;hyphens:manual}.pick p{font-size:15px;line-height:1.28}.pick .rec{margin-top:4px;min-height:0}
+#back{top:12px;left:12px;height:50px;padding:0 14px 0 8px;font-size:15px}#back.short span{display:none}#back.short{padding:0 13px}
+#top{top:92px}
+#photo{inset:0 0 auto;width:100%;height:44%;clip-path:polygon(0 0,100% 0,100% calc(100% - 8vw),0 100%)}
+#geo{inset:auto 0 max(16px,env(safe-area-inset-bottom)) 0;gap:8px}#geosay{font-size:16px}#geogo{min-height:54px}
+#geokind{bottom:auto;top:calc(44% - 8vw - 14px);left:16px}#geozoom{top:auto;bottom:158px;transform:none;right:12px}#geozoom button{width:46px;height:46px}
+#ammo svg{width:30px}}
+@media(max-width:400px){#lang span{display:none}#lang{padding:0 14px}#lang svg{margin:0}}
+@media(max-height:560px){.pick p:not(.rec){display:none}#top{top:84px;font-size:36px}#title{font-size:44px}#box{gap:8px;padding-top:64px}}
+@media(prefers-reduced-motion:reduce){.pop{animation:pop .8s both!important}}

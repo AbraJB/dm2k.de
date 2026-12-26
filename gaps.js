@@ -57,34 +57,6 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
   for (let r = 0; r < 4; r++) games.list.forEach((s, i) => { const f = make("figure", "", strip), q = pictures[i]; f.style.setProperty("--b", q?.bg || "#1d0d4d"); f.style.setProperty("--g", q?.glow || "#6a35ea"); if (q?.src) { const im = new Image(); im.alt = ""; im.src = q.src; f.append(im); } else make("b", s.name, f); });
   let reel = 0;
 
-  // ---------- Clips zu Aim: Die grüne Wand wird zerschossen, dahinter liegt der Schießstand ----------
-  const wall = $("wall"), aim = { x: 0, y: 0, kick: 0, set: 0 };
-  const shooting = surface(wall, 1.5, (W, H) => {
-    const g = Math.max(40, W / 25), rows = Math.ceil(H / g) + 1, cols = Math.ceil(W / g) + 1, holes = [];
-    for (let y = 1; y < rows; y++) for (let x = 0; x < cols; x++) {
-      const n = y * 97 + x * 7 + 3, k = y / (rows - 1); if (rnd(n + 1) > .16 + k * 1.5) continue;
-      holes.push({ x: (x + (y % 2) * .5 - .1 + (rnd(n + 2) - .5) * .5 * (1 - k)) * g, y: k * H + (rnd(n + 3) - .5) * g * .4 * (1 - k), r: g * (.13 + 1.05 * k ** 1.7) * (.8 + rnd(n + 4) * .4 * (1 - k) + k * .2), late: rnd(n + 5) * .42 * (1 - k) + .03, a: rnd(n + 6) * 6, k, s: 0, v: 0, age: 9 });
-    }
-    return holes;
-  }, (c, holes, W, H, top, t, dt) => {
-    c.fillStyle = "#0b4a1d"; c.fillRect(0, 0, W, H); let hit;
-    for (const o of holes) {
-      const open = top + o.y < vh() * (1 - o.late);
-      if (calm) o.s = 1; else { if (open && o.s < .02) { o.age = 0; if (o.k < .75 && (!hit || rnd(o.a + t) > .5)) hit = o; } o.age += dt; o.v += (((open ? 1 : 0) - o.s) * 420 - o.v * 24) * dt; o.s = Math.max(0, o.s + o.v * dt); }
-      if (o.s < .02 || o.k > .8) continue;
-      c.strokeStyle = "#062b10"; c.lineWidth = 2; c.beginPath(); for (let i = 0; i < 7; i++) { const a = o.a + i * .9 + rnd(i + o.a) * .5, l = o.r * o.s * (1.35 + rnd(i * 3 + o.a) * .9); c.moveTo(o.x, o.y); c.lineTo(o.x + Math.cos(a) * l, o.y + Math.sin(a) * l); } c.stroke();
-    }
-    c.fillStyle = "#157a33"; c.beginPath(); for (const o of holes) if (o.s > .02) { const r = o.r * o.s * 1.13; c.moveTo(o.x + r, o.y); c.arc(o.x, o.y, r, 0, 7); } c.fill();
-    c.globalCompositeOperation = "destination-out"; c.beginPath(); for (const o of holes) if (o.s > .02) { const r = o.r * o.s; c.moveTo(o.x + r, o.y); c.arc(o.x, o.y, r, 0, 7); } c.fill(); c.globalCompositeOperation = "source-over";
-    if (calm) return;
-    for (const o of holes) if (o.age < .3 && o.s > .02) { const q = o.age / .3; c.strokeStyle = `rgb(200 255 194/${1 - q})`; c.lineWidth = 5 * (1 - q); c.beginPath(); c.arc(o.x, o.y, o.r * (1.2 + q * 1.3) + 8 * q, 0, 7); c.stroke(); }
-    if (hit) { aim.tx = hit.x; aim.ty = hit.y; aim.kick = 1; if (!aim.set) { aim.x = W / 2; aim.y = 0; } aim.set = 1.1; }
-    if (aim.set > 0) {
-      aim.set = Math.max(0, aim.set - dt); aim.kick *= Math.exp(-dt * 9); const e = 1 - Math.exp(-dt * 20); aim.x += (aim.tx - aim.x) * e; aim.y += (aim.ty - aim.y) * e;
-      const r = 26 + aim.kick * 16; c.strokeStyle = "#f3effc"; c.globalAlpha = Math.min(1, aim.set * 3); c.lineWidth = 4; c.lineCap = "butt"; c.beginPath(); c.arc(aim.x, aim.y, r, 0, 7); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { c.moveTo(aim.x + x * (r - 9), aim.y + y * (r - 9)); c.lineTo(aim.x + x * (r + 13), aim.y + y * (r + 13)); } c.stroke(); c.globalAlpha = 1;
-    }
-  });
-
   // ---------- Anime zu Musik: Ein Equalizer wächst in den violetten Bereich ----------
   const levels = surface($("levels"), 1.5, W => { const n = Math.max(12, Math.min(44, Math.round(W / 44))); return Array.from({ length: n }, (_, i) => ({ i, h: 0, peak: 0, fall: 0 })); }, (c, bars, W, H, top, t, dt) => {
     const p = calm ? 1 : clamp((vh() - top) / (H * 1.05)), step = W / bars.length, gap = step * .2, tempo = playing() ? 1.7 : 1;
@@ -120,12 +92,12 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     const f = Math.max(0, 1 - cut * 1.6); if (f) { c.fillStyle = "#fff"; c.beginPath(); c.moveTo(...A); c.lineTo(W / 2 + uy * 26 * f, H / 2 - ux * 26 * f); c.lineTo(...B); c.lineTo(W / 2 - uy * 26 * f, H / 2 + ux * 26 * f); c.fill(); }
   });
 
-  // ---------- Aim zum Schluss: Tastenreihen, die sich selbst tippen ----------
+  // ---------- Clips zum Schluss: Tastenreihen, die sich selbst tippen ----------
   const keys = $("keys"), caps = []; let typed = -1;
   ["GOOD GAME", "WELL PLAYED"].forEach((line, r) => { const row = make("div", "", keys); [...line].forEach((l, i) => { const k = make("span", "", row), b = make("b", l === " " ? "" : l, k); if (l === " ") b.className = "v"; else if ((i + r * 2) % 4 === 1) b.className = "g"; k.onpointerdown = () => { b.classList.add("down"); click(); setTimeout(() => b.classList.remove("down"), 160); }; caps.push({ k, b, row: r, x: i / line.length }); }); });
 
   return (t, dt, vel) => {
-    circuit(t, dt); shooting(t, dt); levels(t, dt); pages?.(t, dt);
+    circuit(t, dt); levels(t, dt); pages?.(t, dt);
     if (!calm) {
       let b = film.getBoundingClientRect(); reel += dt * (55 + Math.min(6, Math.abs(vel)) * 620);
       if (b.top < vh() * 1.2 && b.bottom > -80) strip.style.transform = `translate3d(${(reel % (strip.scrollWidth / 4) - strip.scrollWidth / 4).toFixed(1)}px,0,0)`;

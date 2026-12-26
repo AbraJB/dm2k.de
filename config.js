@@ -11,7 +11,8 @@ const CONFIG = {
   // Für die Live-Anzeige muss Spotify in Discord verbunden sein (Einstellungen > Verknüpfungen, "Spotify als Status anzeigen").
   spotify: "",
   zaehler: true, // Besucherzähler ganz unten, false = aus
-  aimRekord: 12025, // dein Rekord im Aim-Spiel, ab 1 müssen ihn die Besucher schlagen
+  // Deine Rekorde auf der Games-Seite, ab 1 müssen die Besucher sie schlagen. 0 = noch keiner
+  rekorde: { axt: 0, skill: 0, geo: 0, aim: 12025 },
   // art: "steam", "twitch", "instagram", "youtube" oder "tiktok"
   links: [
     { art: "steam", text: "Steam", url: "https://steamcommunity.com/id/abrajb/" },
@@ -98,7 +99,7 @@ const CONFIG = {
   // Englische Fassung: links der deutsche Text genau wie auf der Seite, rechts die Übersetzung.
   // Fehlt ein Text hier, bleibt er auch im englischen Modus deutsch.
   englisch: {
-    "Spiele": "Games", "Mein Setup": "My setup", "Lust auf eine Runde?": "Up for a game?", "Klicken zum Starten": "Click to start",
+    "Meine Spiele": "My games", "Mein Setup": "My setup", "Lust auf eine Runde?": "Up for a game?", "Klicken zum Starten": "Click to start",
     "Am meisten gespielt: ": "Most played: ", "Höchster Rang: ": "Highest rank: ", "Global Elite bzw. 25.000": "Global Elite / 25,000",
     "{n}+ Std.": "{n}+ hrs", "ca. {n} Std.": "about {n} hrs",
     "Gehäuse": "Case", "Mainboard": "Motherboard", "Grafikkarte": "Graphics card", "Prozessor": "Processor", "CPU-Kühler": "CPU cooler", "Arbeitsspeicher": "Memory", "Netzteil": "Power supply",
@@ -115,8 +116,21 @@ const CONFIG = {
     "Besuche auf dieser Seite": "Visits to this page",
     "Musik": "Music", "Lautstärke": "Volume", "Musik einschalten": "Turn music on", "Musik ausschalten": "Turn music off", "Spiel wählen": "Choose a game",
     "Spielt gerade {x}": "Playing {x} right now", "Hört gerade {x}": "Listening to {x} right now", "Gerade online": "Online right now", "Jetzt live": "Live now",
-    "Aim-Spiel": "Aim game", "Aim": "Aim", "20 Sekunden. Triff so viele Ziele, wie du kannst.": "20 seconds. Hit as many targets as you can.", "Spiel starten": "Start game", "Nochmal": "Play again",
+    "20 Sekunden. Triff so viele Ziele, wie du kannst.": "20 seconds. Hit as many targets as you can.", "Spiel starten": "Start game", "Nochmal": "Play again",
     "Violette Ziele sind kleiner und geben mehr Punkte.": "Violet targets are smaller and worth more points.", "Punkte": "points", "Treffer": "hits", "Genauigkeit": "accuracy", "Dein Rekord": "Your best", "Rekord von AbraJB": "AbraJB's record",
+    "Alle Games": "All games", "Hauptseite": "Main page", "Dein Browser zeigt hier leider kein 3D.": "Sorry, your browser can't show 3D here.",
+    "20 Sekunden Schießstand. Triff so viele Ziele, wie du kannst.": "20 seconds on the range. Hit as many targets as you can.",
+    "Axtwurf": "Axe throw", "Axt aufladen, zielen, flüchtende Survivor treffen.": "Charge the axe, aim, hit fleeing survivors.", "Halten zum Aufladen, loslassen zum Werfen. Je weiter der Wurf, desto mehr Punkte.": "Hold to charge, release to throw. The longer the throw, the more points.",
+    "Die Axt fliegt im Bogen: Ziel weit weg etwas höher und dorthin, wo der Survivor gleich ist.": "The axe flies in an arc: at long range aim a little higher and where the survivor is about to be.", "Halten, ziehen, loslassen. Die Axt fliegt im Bogen: Ziel weit weg etwas höher und ein Stück voraus.": "Hold, drag, release. The axe flies in an arc: at long range aim a little higher and ahead.",
+    "Nachladen": "Reloading", "Weitwurf!": "Long shot!", "weitester Wurf": "longest throw",
+    "Drück im richtigen Moment. Ein Fehler, und der Generator explodiert.": "Press at the right moment. One mistake and the generator explodes.", "Drück, wenn der Zeiger im markierten Feld ist. Ein Fehler, und der Generator explodiert.": "Press while the needle is in the marked zone. One mistake and the generator explodes.",
+    "Leertaste oder Mausklick. Der schmale grüne Teil am Anfang zählt dreifach.": "Space bar or mouse click. The narrow green part at the start counts triple.", "Tipp irgendwo hin. Der schmale grüne Teil am Anfang zählt dreifach.": "Tap anywhere. The narrow green part at the start counts triple.",
+    "Tipp": "Tap", "Leertaste": "Space", "Perfekt": "Perfect", "perfekt": "perfect", "Generator repariert": "generator repaired", "Generatoren repariert": "generators repaired",
+    "Ort oder Umriss erkennen und den Pin auf den Globus setzen.": "Recognise the place or outline and drop your pin on the globe.", "Erkenne den Ort oder das Land und setz deinen Pin. Je näher, desto mehr Punkte.": "Recognise the place or country and drop your pin. The closer, the more points.",
+    "5 Runden, bis zu 5.000 Punkte pro Runde. Ziehen dreht den Globus, das Mausrad zoomt.": "5 rounds, up to 5,000 points each. Drag to turn the globe, scroll to zoom.", "5 Runden, bis zu 5.000 Punkte pro Runde. Ziehen dreht den Globus, zwei Finger zoomen.": "5 rounds, up to 5,000 points each. Drag to turn the globe, pinch to zoom.",
+    "Näher ran": "Zoom in", "Weiter weg": "Zoom out", "Raten": "Guess", "Weiter": "Next", "Ergebnis": "Result", "Volltreffer!": "Spot on!", "daneben.": "off.", "Kein Pin gesetzt. 0 Punkte.": "No pin placed. 0 points.",
+    "Der Globus wird geladen.": "Loading the globe.", "Die Karte konnte nicht geladen werden. Bitte versuch es noch mal.": "The map could not be loaded. Please try again.", "Pin sitzt. Du kannst ihn noch versetzen.": "Pin placed. You can still move it.", "Tipp auf den Globus.": "Tap the globe.", "Klick auf den Globus, wo das ist.": "Click the globe where this is.",
+    "Welches Land ist das?": "Which country is this?", "Aufnahme aus dem All: NASA": "Photo from space: NASA", "Von 25.000 möglichen. Beste Runde:": "Out of a possible 25,000. Best round:",
     "Neuer eigener Rekord!": "New personal best!", "Du hast AbraJB geschlagen!": "You beat AbraJB!", "Geheimcode {x} gefunden": "Secret code {x} found", "{n} von {m}": "{n} of {m}",
     "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp doch mal was.": "There are {m} secret codes hidden on this page. Try typing something.",
     "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp mal öfter auf den Namen unter der Tastatur.": "There are {m} secret codes hidden on this page. Try tapping the name below the keyboard a few times.", "Clip ansehen": "Watch clip",
