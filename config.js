@@ -74,7 +74,7 @@ const CONFIG = {
   // status: "schaue", "fertig", "pause", "geplant" oder "abgebrochen". "folge" ist die Folge, bei der ich bin.
   // Mit automatisch: true kommt die Liste aus anime.json, das alle drei Stunden von MyAnimeList geholt wird (.github/workflows/anime.yml).
   // Einträge hier unten ergänzen sie dann über die "id" von MyAnimeList: eigener Name, eigenes Motiv oder eine höhere Folge. Einträge ohne id kommen zusätzlich dazu.
-  // motiv: "strohhut", "karten", "dolche", "schatten" oder "kugeln", ohne Angabe entsteht ein Cover aus den Anfangsbuchstaben.
+  // motiv: strohhut, karten, dolche, schatten, kugeln, schloss, visier, rose, magie, stab, sense, maul, totenkopf, maske oder wasser, ohne Angabe entsteht ein Cover aus den Anfangsbuchstaben.
   anime: {
     profil: "https://myanimelist.net/animelist/AbraJB", automatisch: true,
     liste: [
@@ -83,6 +83,16 @@ const CONFIG = {
       { id: 58567, name: "Solo Leveling 2", status: "fertig", wertung: 9, motiv: "schatten" },
       { id: 52299, name: "Solo Leveling", status: "fertig", wertung: 8, motiv: "dolche" },
       { id: 59654, name: "Jujutsu Kaisen: Hidden Inventory", status: "pause", motiv: "kugeln" },
+      { id: 11757, name: "Sword Art Online", status: "fertig", wertung: 9, motiv: "schloss" },
+      { id: 21881, name: "Sword Art Online II", status: "fertig", wertung: 9, motiv: "visier" },
+      { id: 36474, name: "Sword Art Online: Alicization", status: "fertig", wertung: 8, motiv: "rose" },
+      { id: 59062, name: "Gachiakuta", status: "fertig", wertung: 9, motiv: "maske" },
+      { id: 53439, name: "Berserk of Gluttony", status: "fertig", wertung: 8, motiv: "maul" },
+      { id: 36407, name: "Wise Man's Grandchild", status: "fertig", wertung: 7, motiv: "magie" },
+      { id: 37744, name: "Isekai Cheat Magician", status: "fertig", wertung: 7, motiv: "stab" },
+      { id: 51064, name: "Black Summoner", status: "schaue", folge: 4, wertung: 7, motiv: "sense" },
+      { id: 60732, name: "The Water Magician", status: "schaue", folge: 2, wertung: 7, motiv: "wasser" },
+      { id: 58172, name: "Let This Grieving Soul Retire", status: "schaue", folge: 7, wertung: 6, motiv: "totenkopf" },
     ],
   },
   // Englische Fassung: links der deutsche Text genau wie auf der Seite, rechts die Übersetzung.
