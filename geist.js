@@ -1,6 +1,6 @@
 // Der Geist: schwebt als kleiner 3D-Begleiter über die Seite, weicht den Texten aus und gibt Tipps zu den Geheimcodes.
 // Ein- und ausschalten in config.js über "geist". Alle Sprüche stehen hier, links Deutsch, rechts Englisch.
-import { T, mat, glow, mesh, puff, GREEN, VIOLET, BLACK, WHITE } from "./world.js?v=32";
+import { T, mat, glow, mesh, puff, GREEN, VIOLET, BLACK, WHITE } from "./world.js?v=33";
 
 const TEXT = {
   hallo: ["Buh! Tipp mich an, ich kenne die Geheimcodes dieser Seite.", "Boo! Tap me, I know the secret codes on this page."],

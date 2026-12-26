@@ -1,7 +1,6 @@
 // Hier stehen alle Inhalte der Seite. Zum Anpassen nur diese Datei ändern.
 const CONFIG = {
   name: "AbraJB",
-  bio: ["Brimstone Main in Valorant", "Huntress Main in Dead by Daylight", "No Move Player in GeoGuessr", "Support Main in League of Legends"],
   discord: "AbraJB", // wird beim Klick kopiert
   // Lange Zahl, nicht der Name: Discord > Einstellungen > Erweitert > Entwicklermodus an, dann Rechtsklick auf dich > "Benutzer-ID kopieren".
   // Dazu einmal https://discord.gg/UrXF2cfJ7F beitreten. Leer = kein Live-Status auf der Seite.
@@ -98,7 +97,7 @@ const CONFIG = {
   englisch: {
     "Gästebuch": "Guestbook", "Einträge im Gästebuch": "Guestbook entries", "Dein Name": "Your name", "Dein Gruß": "Your message", "Kartenfarbe": "Card colour", "Grün": "Green", "Violett": "Violet", "Weiß": "White", "Karte abschicken": "Send card", "Platz für deinen Gruß": "Room for your message", "Dein Gruß erscheint für alle sichtbar, sobald AbraJB ihn freigegeben hat.": "Everyone can see your message once AbraJB has approved it.", "Schreib noch einen Gruß dazu.": "Please add a message.", "Schreib noch deinen Namen dazu.": "Please add your name.", "Wird abgeschickt.": "Sending.", "Danke! AbraJB schaut kurz drüber, dann sehen ihn alle.": "Thanks! AbraJB will take a quick look, then everyone can see it.", "Links sind im Gästebuch nicht erlaubt.": "Links are not allowed in the guestbook.", "Gerade sind viele Grüße unterwegs. Versuch es in einer Stunde noch mal.": "Lots of messages are on their way right now. Please try again in an hour.", "Der Gruß ist zu lang.": "The message is too long.", "Das hat nicht geklappt. Dein Gruß steht noch da, versuch es gleich noch mal.": "That didn't work. Your message is still there, please try again in a moment.",
     "Meine Spiele": "My games", "Mein Setup": "My setup", "Lust auf eine Runde?": "Up for a game?", "Klicken zum Starten": "Click to start",
-    "Am meisten gespielt: ": "Most played: ", "Höchster Rang: ": "Highest rank: ", "Global Elite bzw. 25.000": "Global Elite / 25,000",
+    "Höchster Rang: ": "Highest rank: ", "Global Elite bzw. 25.000": "Global Elite / 25,000",
     "{n}+ Std.": "{n}+ hrs", "ca. {n} Std.": "about {n} hrs",
     "Gehäuse": "Case", "Mainboard": "Motherboard", "Grafikkarte": "Graphics card", "Prozessor": "Processor", "CPU-Kühler": "CPU cooler", "Arbeitsspeicher": "Memory", "Netzteil": "Power supply",
     "Die Links führen zu Amazon.": "The links go to Amazon.",
