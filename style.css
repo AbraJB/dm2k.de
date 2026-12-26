@@ -83,7 +83,7 @@ a:hover .shot img{transform:scale(1.16) rotate(-4deg)}
 .shot svg{position:absolute;right:16px;bottom:16px;width:58px;transition:transform .4s cubic-bezier(.2,1.8,.4,1)}a:hover .shot svg{transform:scale(1.2)}
 #cliplist b{padding:20px 20px 4px;font-size:20px;line-height:1.25;font-weight:600}#cliplist span{padding:0 20px 22px;color:var(--soft)}
 .build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:30px}
-#pc{position:sticky;top:2vh;height:96vh;height:96svh;margin-right:calc(-1*max(4vw,48vw - 620px))}#pc::before{content:"";position:absolute;inset:0;opacity:var(--on,0);background:radial-gradient(closest-side,#5a2be0,transparent)}#pc canvas{position:relative;width:100%;height:100%;display:block}
+#pc{cursor:pointer;position:sticky;top:2vh;height:96vh;height:96svh;margin-right:calc(-1*max(4vw,48vw - 620px))}#pc::before{content:"";position:absolute;inset:0;opacity:var(--on,0);background:radial-gradient(closest-side,#5a2be0,transparent)}#pc canvas{position:relative;width:100%;height:100%;display:block}
 #gear>div{padding:clamp(16px,4.2vh,40px) 0}
 /* Einfliegende Teile blenden am linken Rand weich ein statt hart abgeschnitten zu werden */
 @media(min-width:761px){#pc canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 11%);mask-image:linear-gradient(90deg,transparent,#000 11%)}}

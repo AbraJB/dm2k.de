@@ -422,11 +422,11 @@ export function computer() {
   const b = part([-.6, 1.2, 4.2], [-.5, .8, .3]);
   mesh(box(1.75, 2, .05, .02), pcb, -.35, .55, -.84, b); mesh(box(.3, .8, .22, .05), violet, -1.02, 1, -.72, b); mesh(box(.75, .24, .2, .05), violet, -.42, 1.4, -.72, b); mesh(box(.5, .4, .1, .04), violet, .2, -.2, -.78, b); mesh(box(.42, .42, .05, .01), steel, -.42, .85, -.8, b);
   for (let i = 0; i < 2; i++) mesh(box(1.15, .06, .09, .02), i ? black : steel, -.45, 0 - i * .3, -.79, b); for (let i = 0; i < 4; i++) mesh(box(.04, .95, .08, .01), black, .06 + i * .1, .92, -.79, b);
-  mesh(box(.02, .7, .02, .005), green, -.86, 1, -.63, b); mesh(box(.36, .02, .02, .005), green, .2, -.2, -.725, b); mesh(box(.2, .52, .1, .02), black, .44, .28, -.78, b);
+  mesh(box(.02, .7, .02, .005), green, -.86, 1, -.63, b); mesh(box(.36, .02, .02, .005), green, .2, -.2, -.725, b); mesh(box(.2, .52, .1, .02), black, .44, .28, -.78, b); mesh(box(.06, .24, .08, .01), black, -.83, .27, -.775, b); mesh(new T.CylinderGeometry(.03, .03, .06, 16).rotateX(Math.PI / 2), steel, -.07, .27, -.785, b);
   // Grafikkarte
   // steckt waagerecht im oberen Steckplatz, die Lüfter zeigen nach unten
   const v = part([2.6, -.8, 3.6], [.4, -1.2, .4]), gx = -.4;
-  mesh(box(1.84, .34, 1.02, .07), black, gx, -.22, -.22, v); mesh(box(1.86, .035, 1.06, .012), pcb, gx, -.03, -.24, v); mesh(box(.95, .05, .12, .01), steel, -.45, -.01, -.79, v); mesh(box(.04, .5, 1.02, .01), steel, -1.34, -.2, -.24, v);
+  mesh(box(1.84, .34, 1.02, .07), black, gx, -.22, -.22, v); mesh(box(1.86, .035, 1.06, .012), pcb, gx, -.03, -.24, v); mesh(box(.95, .05, .12, .01), steel, -.45, -.01, -.79, v); mesh(box(.03, .5, 1.02, .01), steel, -1.325, -.2, -.24, v);
   for (let i = 0; i < 5; i++) { const w = mesh(box(.05, .012, .6, .004), violet, gx - .62 + i * .09, -.008, -.2, v); w.rotation.y = .5; }
   mesh(box(1.72, .03, .02, .008), lilac, gx, -.345, .29, v); { const t = document.createElement("canvas"); t.width = 512; t.height = 96; const x = t.getContext("2d"); x.font = "900 84px Anybody, sans-serif"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText("RADEON", 8, 52); const q = new T.CanvasTexture(t), m = new T.MeshStandardMaterial({ color: "#000", emissive: "#cbb5ff", emissiveMap: q, alphaMap: q, transparent: true, emissiveIntensity: 1.6 }); lit.push([m, 1.6]); mesh(new T.PlaneGeometry(.92, .1725), m, gx - .3, -.19, .292, v); }
   mesh(box(.5, .16, .02, .01), violet, gx + .58, -.19, .285, v); for (let i = 0; i < 3; i++) { const f = fan(.27, gx - .59 + i * .59, -.385, -.22, v, green, false); f.rotation.x = Math.PI / 2; }
@@ -444,17 +444,68 @@ export function computer() {
   // Netzteil
   const n = part([-3, -1.4, 2.6], [.2, 1.4, .4]); mesh(box(1.15, .5, 1.25, .05), black, -.75, -1.39, .02, n); mesh(box(.9, .3, .02, .01), violet, -.75, -1.39, .655, n); mesh(box(.5, .05, .025, .01), green, -.75, -1.39, .665, n);
   // Kabel: durch den Durchlass nach oben, Enden stecken in Mainboard und Grafikkarte
-  const wire = mat(GREEN, { roughness: .4 }), cable = (pts, ox, oy, oz) => { for (let i = -1; i < 2; i++) mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0] + i * ox, p[1] + i * oy, p[2] + i * oz))), 48, .021, 8), wire, 0, 0, 0, n); };
-  cable([[-.2, -1.4, -.2], [.08, -1.38, -.36], [.24, -1.18, -.52], [.28, -.95, -.55], [.5, -.45, -.62], [.62, .05, -.58], [.58, .28, -.6], [.46, .3, -.72]], .012, .05, 0); mesh(box(.14, .34, .1, .02), pcb, .45, .3, -.7, n);
-  cable([[-.2, -1.45, .02], [.12, -1.42, -.2], [.3, -1.2, -.42], [.36, -.95, -.45], [.62, -.66, -.3], [.68, -.36, -.16], [.5, -.2, -.12]], 0, .012, .048); mesh(box(.1, .1, .2, .02), pcb, .53, -.2, -.12, n);
-  let power = 0;
-  return { g, size: 4.5, update(t, ps, dt) {
-    const all = Math.min(...parts.map((_, i) => ps[i] ?? 1)), want = all > .97 ? 1 : 0; power += (want - power) * (1 - Math.exp(-dt * 2.2));
-    parts.forEach(({ p, dir, spin }, i) => { const q = ps[i] ?? 1, x = q - 1, e = i ? 1 - (1 + 2.3 * x ** 3 + 1.3 * x ** 2) : (1 - q) ** 3; p.visible = q > .001; p.position.copy(dir).multiplyScalar(e); p.rotation.set(spin.x * e, spin.y * e, spin.z * e); p.scale.setScalar(i ? 1 : .5 + .5 * (1 - e)); });
-    fans.forEach((f, i) => { f.rotation.z -= dt * (.6 + power * (13 + i % 3)); });
-    lit.forEach(([m, p], i) => { m.emissiveIntensity = p * (.16 + power * (.85 + Math.sin(t * 2.6 + i * 2) * .25) + (power < .5 ? 0 : Math.max(0, 1 - (power - .5) * 6) * 2)); });
-    side.position.z = .93 + (1 - Math.min(1, power * 1.6)) * .5; front.position.x = 1.44 + (1 - Math.min(1, power * 1.6)) * .4;
+  const cords = [], wire = mat(GREEN, { roughness: .4 }), cable = (pts, ox, oy, oz) => { for (let i = -1; i < 2; i++) cords.push(mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0] + i * ox, p[1] + i * oy, p[2] + i * oz))), 48, .021, 8), wire, 0, 0, 0, n).geometry); }, plugs = [];
+  cable([[-.2, -1.4, -.2], [.08, -1.38, -.36], [.24, -1.18, -.52], [.28, -.95, -.55], [.5, -.45, -.62], [.62, .05, -.58], [.58, .28, -.6], [.46, .3, -.72]], .012, .05, 0); plugs.push(mesh(box(.14, .34, .1, .02), pcb, .45, .3, -.7, n));
+  cable([[-.2, -1.45, .02], [.12, -1.42, -.2], [.3, -1.2, -.42], [.36, -.95, -.45], [.62, -.66, -.3], [.68, -.36, -.16], [.5, -.2, -.12]], 0, .012, .048); plugs.push(mesh(box(.1, .1, .2, .02), pcb, .53, -.2, -.12, n));
+  // LED-Streifen: grün-violette Welle rund um den Innenraum
+  const spots = [], strip = (a, b, n) => { for (let i = 0; i < n; i++) spots.push(new T.Vector3(...a).lerp(new T.Vector3(...b), (i + .5) / n)); };
+  strip([-1.34, -1.62, -.86], [-1.34, 1.62, -.86], 30); strip([-1.34, 1.63, -.86], [1.34, 1.63, -.86], 26); strip([1.34, 1.62, -.86], [1.34, -1.62, -.86], 30); strip([-1.32, 1.635, .84], [1.36, 1.635, .84], 28); strip([1.36, 1.635, .84], [1.36, 1.635, -.8], 16); strip([1.36, -1.635, -.8], [1.36, -1.635, .84], 16); strip([1.36, -1.635, .84], [-1.32, -1.635, .84], 28);
+  const led = new T.InstancedMesh(box(.062, .062, .035, .01), new T.MeshBasicMaterial({ toneMapped: false }), spots.length), M = new T.Matrix4(), hue = new T.Color(), cG = new T.Color("#5dff50"), cV = new T.Color("#7a2dff"); spots.forEach((p, i) => { led.setMatrixAt(i, M.makeTranslation(p.x, p.y, p.z)); led.setColorAt(i, cG); }); led.frustumCulled = false; c.add(led);
+  const inside = [["#6df266", -.9, 1.3, .3], ["#8a55ff", .9, -.7, .5]].map(([q, x, y, z]) => { const l = new T.PointLight(q, 0, 5); l.position.set(x, y, z); c.add(l); return l; });
+  // Figur auf der Netzteilabdeckung
+  const hero = pirate(); hero.g.position.set(.8, -.995, .47); g.add(hero.g);
+
+  // Jedes Teil fliegt erst vor seinen Platz und schiebt sich dann gerade hinein. Der Ablauf läuft nach Zeit, damit beim Anhalten nichts halb eingebaut hängen bleibt.
+  let power = 0, end = 0, flash = 0; const want = parts.map(() => false), go = parts.map(() => 0), ease = x => x * x * (3 - 2 * x);
+  return { g, size: 4.5, act() { hero.punch(); flash = 1; }, update(t, ps, dt) {
+    const n = parts.length, now = dt >= 1; let behind = 0;
+    for (let i = 0; i < n; i++) { const q = ps[i] ?? 1; if (q > .4) want[i] = true; else if (q < .15) want[i] = false; if (want[i] !== go[i] > .5) behind++; }
+    const pace = dt * (1.05 + Math.max(0, behind - 1) * .5);
+    for (let i = 0; i < n; i++) go[i] = now ? +want[i] : want[i] ? (i && go[i - 1] < .55 ? go[i] : Math.min(1, go[i] + pace)) : (go[i + 1] > .45 || end > .02 ? go[i] : Math.max(0, go[i] - pace * 1.6));
+    const full = go.every(x => x >= 1) && want.every(Boolean); end = now ? +full : Math.min(1, Math.max(0, end + (full ? dt * .42 : -dt * 1.8)));
+    parts.forEach(({ p, dir, spin }, i) => {
+      const a = go[i]; p.visible = a > .001; if (!i) { const e = (1 - a) ** 3; p.position.copy(dir).multiplyScalar(e); p.rotation.set(spin.x * e, spin.y * e, spin.z * e); p.scale.setScalar(.5 + .5 * (1 - e)); return; }
+      const fly = 1 - (1 - Math.min(1, a / .62)) ** 3, slot = ease(Math.max(0, (a - .56) / .44)), e = 1 - fly, wait = 2.1; p.position.set(dir.x * e, dir.y * e, (wait + (dir.z - wait) * e) * (1 - slot)); p.rotation.set(spin.x * e, spin.y * e, spin.z * e); p.scale.setScalar(Math.min(1, a * 4));
+    });
+    // Zum Schluss: Kabel stecken, Figur springt hinein, Glas schließt, alles geht an
+    const at = (a, b) => ease(Math.min(1, Math.max(0, (end - a) / (b - a)))), plug = at(0, .3), hop = at(.22, .5), shut = at(.45, .68), on = end > .66 ? 1 : 0;
+    cords.forEach(q => { q.setDrawRange(0, Math.floor(plug * 48) * 48); }); plugs.forEach(q => { q.visible = plug > .97; });
+    hero.g.visible = hop > .001; hero.g.position.set(.8, -.995 + Math.sin(hop * Math.PI) * .55, .47 + (1 - hop) * 2.2); hero.g.scale.setScalar(Math.min(1, hop * 3) * .92); hero.update(t, dt);
+    side.visible = front.visible = shut > .001; side.position.z = .93 + (1 - shut) * 1.1; front.position.x = 1.44 + (1 - shut) * 1.1; glass.opacity = .13 * shut;
+    power += (on - power) * (now ? 1 : 1 - Math.exp(-dt * 2.6)); flash *= Math.exp(-dt * 2.2);
+    fans.forEach((f, i) => { f.rotation.z -= Math.min(dt, .1) * (.6 + power * (13 + i % 3)); });
+    lit.forEach(([m, p], i) => { m.emissiveIntensity = p * (.2 + power * (.85 + Math.sin(t * 2.6 + i * 2) * .22) + flash * .8); });
+    const bright = go[0] * (.42 + power * .58) + flash * .6; spots.forEach((_, i) => { const w = .5 + .5 * Math.sin(i * .11 - t * (1.4 + power * 1.8)), pulse = .72 + .28 * Math.sin(i * .37 - t * 4.2); hue.lerpColors(cG, cV, w * w * (3 - 2 * w)).multiplyScalar(bright * pulse); led.setColorAt(i, hue); }); led.instanceColor.needsUpdate = true;
+    inside.forEach((l, i) => { l.intensity = (power * (5 + Math.sin(t * 1.7 + i * 3) * 1.5) + flash * 8); });
     return power;
+  } };
+}
+
+// Kleiner Strohhut-Pirat, eigene Figur aus Grundformen
+function pirate() {
+  const g = new T.Group(), body = new T.Group(), top = new T.Group(), head = new T.Group(); g.add(body); body.add(top); top.add(head); g.rotation.y = .5;
+  const skin = mat("#f2b98a", { roughness: .5, clearcoat: .4 }), red = mat("#d4202c", { roughness: .4 }), blue = mat("#2f62d8", { roughness: .45 }), straw = mat("#f0c04a", { roughness: .6, clearcoat: .3 }), hair = mat("#0d0b12", { roughness: .4 }), ink = mat("#120c16"), white = mat("#ffffff", { roughness: .3 }), wood = mat("#6b3f1d", { roughness: .5 });
+  mesh(new T.CylinderGeometry(.27, .29, .05, 48), ink, 0, .025, 0, g); mesh(new T.TorusGeometry(.275, .012, 10, 60).rotateX(Math.PI / 2), glow(GREEN, 1.5), 0, .05, 0, g);
+  const limb = (a, b, r1, r2, m, parent) => { const p = new T.Vector3(...a), q = new T.Vector3(...b), o = mesh(new T.CylinderGeometry(r2, r1, p.distanceTo(q), 20), m, 0, 0, 0, parent); o.position.copy(p).lerp(q, .5); o.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), q.clone().sub(p).normalize()); return o; };
+  for (const x of [-1, 1]) { mesh(box(.1, .025, .17, .01), wood, x * .1, .065, .025, body); const f = mesh(new T.SphereGeometry(.05, 20, 14), skin, x * .1, .095, .03, body); f.scale.set(.85, .6, 1.4); mesh(box(.09, .018, .03, .006), ink, x * .1, .122, .055, body); limb([x * .1, .09, 0], [x * .075, .25, 0], .032, .038, skin, body); limb([x * .088, .2, 0], [x * .055, .34, 0], .068, .075, blue, body); mesh(new T.TorusGeometry(.066, .012, 8, 26).rotateX(Math.PI / 2), white, x * .088, .203, 0, body); }
+  top.position.y = .34; limb([0, -.02, 0], [0, .2, 0], .1, .092, skin, top); mesh(new T.TorusGeometry(.1, .026, 12, 36).rotateX(Math.PI / 2), straw, 0, 0, 0, top); const knot = mesh(box(.05, .13, .02, .008), straw, -.085, -.06, .07, top); knot.rotation.z = -.2;
+  const vest = new T.MeshPhysicalMaterial({ color: "#d4202c", roughness: .4, clearcoat: .8, side: T.DoubleSide }); mesh(new T.LatheGeometry([[.112, .015], [.122, .06], [.12, .14], [.1, .205], [.05, .225]].map(p => new T.Vector2(...p)), 40, .42, Math.PI * 2 - .84), vest, 0, 0, 0, top); for (const y of [.07, .13]) mesh(new T.SphereGeometry(.013, 12, 10), straw, .066, y, .108, top);
+  // linker Arm in der Hüfte, rechter Arm mit Faust
+  for (const [a, b] of [[[.105, .185, 0], [.215, .1, -.01]], [[.215, .1, -.01], [.125, .01, .05]]]) limb(a, b, .034, .036, skin, top); mesh(new T.SphereGeometry(.036, 16, 12), skin, .215, .1, -.01, top); mesh(new T.SphereGeometry(.045, 18, 14), skin, .125, .015, .055, top); mesh(new T.SphereGeometry(.052, 18, 14), red, .108, .185, 0, top);
+  const arm = new T.Group(); arm.position.set(-.112, .185, 0); top.add(arm); mesh(new T.SphereGeometry(.052, 18, 14), red, 0, 0, 0, arm); const reach = mesh(new T.CylinderGeometry(.034, .036, 1, 20).translate(0, .5, 0), skin, 0, 0, 0, arm), fist = new T.Group(); arm.add(fist); mesh(new T.SphereGeometry(.058, 20, 16), skin, 0, 0, 0, fist); for (let i = 0; i < 4; i++) mesh(new T.SphereGeometry(.021, 12, 10), skin, -.036 + i * .024, .036, .034, fist);
+  // Kopf mit breitem Grinsen
+  head.position.y = .235; limb([0, -.03, 0], [0, .03, 0], .04, .04, skin, head); const face = mesh(new T.SphereGeometry(.17, 40, 30), skin, 0, .15, 0, head); face.scale.set(1, .94, .95);
+  for (const x of [-1, 1]) { const ear = mesh(new T.SphereGeometry(.034, 16, 12), skin, x * .168, .14, 0, head); ear.scale.set(.5, 1, .8); const w = mesh(new T.SphereGeometry(.036, 20, 16), white, x * .062, .165, .137, head); w.scale.set(.9, 1.1, .5); mesh(new T.SphereGeometry(.014, 14, 10), ink, x * .06, .165, .156, head); }
+  const smile = new T.Shape(); smile.moveTo(-.085, .02); smile.quadraticCurveTo(0, -.012, .085, .02); smile.quadraticCurveTo(.06, -.06, 0, -.062); smile.quadraticCurveTo(-.06, -.06, -.085, .02); const wrap = (geo, r) => { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sqrt(Math.max(0, r * r - x * x - y * y * 1.1)) + p.getZ(i)); } geo.computeVertexNormals(); return geo; };
+  const teeth = new T.ShapeGeometry(smile, 20); mesh(wrap(teeth, .1665).translate(0, 0, 0), new T.MeshStandardMaterial({ color: "#ffffff", roughness: .3, side: T.DoubleSide }), 0, .1, -.004, head); const lips = smile.getPoints(18).map(p => new T.Vector3(p.x, p.y + .1, Math.sqrt(.1665 ** 2 - p.x ** 2 - p.y ** 2 * 1.1) - .003)); mesh(new T.TubeGeometry(new T.CatmullRomCurve3(lips, true), 70, .0045, 6), ink, 0, 0, 0, head);
+  for (let i = 0; i < 15; i++) { const a = -2.55 + i * 5.1 / 14 + Math.PI, l = mesh(new T.ConeGeometry(.05, .17, 10), hair, Math.sin(a) * .148, .165, Math.cos(a) * .148, head); l.rotation.set(Math.cos(a) * -.35 + Math.PI, 0, Math.sin(a) * .35); } for (const x of [-.085, -.035, .02, .075]) { const l = mesh(new T.ConeGeometry(.032, .085, 8), hair, x, .232, .13, head); l.rotation.set(Math.PI - .25, 0, x * 2); }
+  const hat = new T.Group(); hat.position.set(0, .25, -.012); hat.rotation.x = -.13; head.add(hat); const cap = mesh(new T.SphereGeometry(.185, 44, 24, 0, 7, 0, Math.PI / 2), straw, 0, 0, 0, hat); cap.scale.y = .82; mesh(new T.CylinderGeometry(.187, .191, .05, 44), red, 0, .028, 0, hat);
+  mesh(new T.LatheGeometry([[.17, .004], [.25, -.004], [.33, -.022], [.342, -.014], [.33, -.006], [.25, .012], [.17, .02]].map(p => new T.Vector2(...p)), 56), new T.MeshPhysicalMaterial({ color: "#f0c04a", roughness: .6, side: T.DoubleSide }), 0, 0, 0, hat); const weave = mat("#c8942c", { roughness: .7 }); for (const x of [.215, .255, .295]) mesh(new T.TorusGeometry(x, .004, 6, 56).rotateX(Math.PI / 2), weave, 0, .014 - (x - .2) * .11, 0, hat); for (const y of [.075, .105, .13]) mesh(new T.TorusGeometry(Math.sqrt(1 - (y / .152) ** 2) * .186, .004, 6, 50).rotateX(Math.PI / 2), weave, 0, y, 0, hat);
+  let hit = 9; return { g, punch() { hit = 0; }, update(t, dt) {
+    hit += Math.min(dt, .1); const s = hit < .16 ? hit / .16 : hit < .42 ? 1 : Math.max(0, 1 - (hit - .42) / .3), k = s * s * (3 - 2 * s), idle = Math.sin(t * 1.6);
+    top.scale.y = 1 + idle * .012; head.rotation.set(-k * .1, Math.sin(t * .7) * .22 * (1 - k), Math.sin(t * .9) * .05); hat.rotation.z = Math.sin(t * 1.6 + .6) * .02;
+    // Ruhe: Arm nach oben gestreckt, bei Klick schnellt die Faust nach vorn
+    arm.rotation.set((.12 + Math.sin(t * 3.2) * .08) * (1 - k) + 1.45 * k, 0, (.42 + Math.sin(t * 3.2) * .1) * (1 - k)); const L = .27 + k * 1.25; reach.scale.set(1 - k * .25, L, 1 - k * .25); fist.position.y = L + .02; fist.scale.setScalar(1 + k * .9); body.rotation.x = -k * .06;
   } };
 }
 
