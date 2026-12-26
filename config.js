@@ -8,6 +8,7 @@ const CONFIG = {
   discordId: "824036729932873748",
   twitch: "abrajb", // zeigt "Jetzt live", solange der Kanal streamt. Leer = aus
   zaehler: true, // Besucherzähler ganz unten, false = aus
+  geist: true, // kleiner Geist, der über die Seite schwebt und Tipps zu den Geheimcodes gibt, false = aus
   // Deine Rekorde auf der Games-Seite, ab 1 müssen die Besucher sie schlagen. 0 = noch keiner
   rekorde: { axt: 0, skill: 0, geo: 0, aim: 12025 },
   // art: "steam", "twitch", "instagram", "youtube" oder "tiktok"

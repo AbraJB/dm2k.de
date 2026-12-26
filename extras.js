@@ -51,7 +51,7 @@ export default ({ $, make, say, tr, go, tone, calm }) => {
   const names = Object.keys(codes), found = new Set((store("codes") || "").split(",").filter(c => codes[c])); let typed = "", off;
   say($("hunt"), () => tr(matchMedia("(pointer: coarse)").matches ? "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp mal öfter auf den Namen unter der Tastatur." : "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp doch mal was.").replace("{m}", names.length));
   function secret(c) {
-    if (document.getElementById("rain")) return; found.add(c); store("codes", [...found].join(",")); if (!calm) codes[c]();
+    if (document.getElementById("rain")) return; found.add(c); store("codes", [...found].join(",")); dispatchEvent(new CustomEvent("geheimcode", { detail: { code: c, rest: names.length - found.size } })); if (!calm) codes[c]();
     const b = $("toast"); b.textContent = `${fill("Geheimcode {x} gefunden", c)} (${tr("{n} von {m}").replace("{n}", found.size).replace("{m}", names.length)})`; b.classList.add("on"); clearTimeout(off); off = setTimeout(() => b.classList.remove("on"), 3600);
   }
   addEventListener("keydown", e => { if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key)) return; typed = (typed + e.key.toUpperCase()).slice(-8); const c = names.find(n => typed.endsWith(n)); if (c) { typed = ""; secret(c); } });
