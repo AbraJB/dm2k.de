@@ -1,7 +1,7 @@
 // Übergänge zwischen den Abschnitten. Jeder passt zu dem, was danach kommt.
 const rnd = n => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
 
-export default function ({ $, make, clamp, calm, click, name, games, pictures, devColor, playing }) {
+export default function ({ $, make, clamp, calm, click, name, games, devColor }) {
   const vh = () => innerHeight;
   // Zeichenfläche, die nur arbeitet, solange der Übergang im Bild ist
   const surface = (el, ratio, build, draw) => {
@@ -52,21 +52,6 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     c.fillStyle = on > .5 ? "#08060d" : "#6a4fb0"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${S * .2}px Anybody, sans-serif`; const w = c.measureText(name).width, z = Math.min(1, S * .6 / w); c.scale(z, z); c.fillText(name, 0, S * .015); c.restore();
   });
 
-  // ---------- Musik zu Clips: Filmstreifen mit einem Bild pro Spiel ----------
-  const film = $("film"), strip = film.querySelector("div");
-  for (let r = 0; r < 4; r++) games.list.forEach((s, i) => { const f = make("figure", "", strip), q = pictures[i]; f.style.setProperty("--b", q?.bg || "#1d0d4d"); f.style.setProperty("--g", q?.glow || "#6a35ea"); if (q?.src) { const im = new Image(); im.alt = ""; im.src = q.src; f.append(im); } else make("b", s.name, f); });
-  let reel = 0;
-
-  // ---------- Anime zu Musik: Ein Equalizer wächst in den violetten Bereich ----------
-  const levels = surface($("levels"), 1.5, W => { const n = Math.max(12, Math.min(44, Math.round(W / 44))); return Array.from({ length: n }, (_, i) => ({ i, h: 0, peak: 0, fall: 0 })); }, (c, bars, W, H, top, t, dt) => {
-    const p = calm ? 1 : clamp((vh() - top) / (H * 1.05)), step = W / bars.length, gap = step * .2, tempo = playing() ? 1.7 : 1;
-    for (const b of bars) {
-      const x = b.i / bars.length, wave = .5 + .22 * Math.sin(t * 2.1 * tempo + b.i * .55) + .16 * Math.sin(t * 3.7 * tempo - b.i * .9) + .12 * Math.sin(t * 6.1 * tempo + b.i * 2.3), hill = .55 + .45 * Math.sin(x * Math.PI * 3 + 1) ** 2, want = H * .84 * p * wave * hill;
-      b.h += (want - b.h) * (calm ? 1 : 1 - Math.exp(-dt * 14)); if (b.h >= b.peak) { b.peak = b.h; b.fall = 0; } else { b.fall += dt * 420; b.peak = Math.max(b.h, b.peak - b.fall * dt); }
-      c.fillStyle = "#2b1178"; c.fillRect(b.i * step + gap / 2, H - b.h, step - gap, b.h + 1); c.fillStyle = "#6df266"; c.fillRect(b.i * step + gap / 2, H - b.peak - step * .3, step - gap, step * .18);
-    }
-  });
-
   // ---------- Setup zu Anime: Mangafelder rasten ein, dann teilt ein Schwerthieb die Seite ----------
   const cells = [
     { p: [[0, 0], [.62, 0], [.52, .46], [0, .53]], from: [-1.1, -.1], at: .04, f: [.27, .24] }, { p: [[.64, 0], [1, 0], [1, .42], [.54, .457]], from: [.7, -.9], at: .14, f: [.79, .22] },
@@ -92,16 +77,14 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     const f = Math.max(0, 1 - cut * 1.6); if (f) { c.fillStyle = "#fff"; c.beginPath(); c.moveTo(...A); c.lineTo(W / 2 + uy * 26 * f, H / 2 - ux * 26 * f); c.lineTo(...B); c.lineTo(W / 2 - uy * 26 * f, H / 2 + ux * 26 * f); c.fill(); }
   });
 
-  // ---------- Clips zum Schluss: Tastenreihen, die sich selbst tippen ----------
+  // ---------- Anime zum Schluss: Tastenreihen, die sich selbst tippen ----------
   const keys = $("keys"), caps = []; let typed = -1;
   ["GOOD GAME", "WELL PLAYED"].forEach((line, r) => { const row = make("div", "", keys); [...line].forEach((l, i) => { const k = make("span", "", row), b = make("b", l === " " ? "" : l, k); if (l === " ") b.className = "v"; else if ((i + r * 2) % 4 === 1) b.className = "g"; k.onpointerdown = () => { b.classList.add("down"); click(); setTimeout(() => b.classList.remove("down"), 160); }; caps.push({ k, b, row: r, x: i / line.length }); }); });
 
-  return (t, dt, vel) => {
-    circuit(t, dt); levels(t, dt); pages?.(t, dt);
+  return (t, dt) => {
+    circuit(t, dt); pages?.(t, dt);
     if (!calm) {
-      let b = film.getBoundingClientRect(); reel += dt * (55 + Math.min(6, Math.abs(vel)) * 620);
-      if (b.top < vh() * 1.2 && b.bottom > -80) strip.style.transform = `translate3d(${(reel % (strip.scrollWidth / 4) - strip.scrollWidth / 4).toFixed(1)}px,0,0)`;
-      b = keys.getBoundingClientRect();
+      const b = keys.getBoundingClientRect();
       if (b.top < vh() && b.bottom > 0) {
         const p = (vh() - b.top) / b.height;
         for (const c of caps) { const q = clamp((p - .12 - c.row * .22 - Math.abs(c.x - .45) * .5) / .55), y = 1 - (1 + 2.4 * (q - 1) ** 3 + 1.4 * (q - 1) ** 2); if (c.y !== y) { c.y = y; c.k.style.transform = `translateY(${(y * 190).toFixed(1)}%) rotate(${(y * (c.x - .45) * 50).toFixed(1)}deg)`; } }

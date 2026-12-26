@@ -7,9 +7,6 @@ const CONFIG = {
   // Dazu einmal https://discord.gg/UrXF2cfJ7F beitreten. Leer = kein Live-Status auf der Seite.
   discordId: "824036729932873748",
   twitch: "abrajb", // zeigt "Jetzt live", solange der Kanal streamt. Leer = aus
-  // Link zu deiner Spotify-Playlist oder deinem Profil, erscheint im Bereich "Musik". Leer = nur die Live-Anzeige.
-  // Für die Live-Anzeige muss Spotify in Discord verbunden sein (Einstellungen > Verknüpfungen, "Spotify als Status anzeigen").
-  spotify: "",
   zaehler: true, // Besucherzähler ganz unten, false = aus
   // Deine Rekorde auf der Games-Seite, ab 1 müssen die Besucher sie schlagen. 0 = noch keiner
   rekorde: { axt: 0, skill: 0, geo: 0, aim: 12025 },
@@ -56,10 +53,6 @@ const CONFIG = {
     },
   ],
   projekteLeer: "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.",
-  // Solange hier keine Clips stehen, zeigt der Bereich die Baustelle. "spiel" muss so heißen wie oben:
-  // { titel: "Mein Ace", spiel: "Valorant", url: "https://…" },
-  // Links von Twitch und YouTube oder eigene Dateien ("clips/ace.mp4") laufen direkt auf der Seite.
-  clips: [],
   setup: [
     ["Gehäuse", "NZXT H6 Flow RGB", "https://amzn.to/4vkUdIk"],
     ["Mainboard", "Gigabyte B650M Gaming Plus WiFi", "https://amzn.to/4sq2yrr"],
@@ -110,7 +103,6 @@ const CONFIG = {
     "Laden A": "Shop A", "Laden B": "Shop B", "Laden C": "Shop C", "Milch": "Milk", "Butter": "Butter", "Brot": "Bread", "Tomaten": "Tomatoes", "Günstigster": "Cheapest",
     "Herunterladen": "Download", "Download gestartet": "Download started", "Im Browser testen": "Try in browser", "Code ansehen": "View code", "Neuer Tab": "New tab", "Schließen": "Close", "Programm testen": "Try the program",
     "Discord-Name kopieren": "Copy Discord name", "Discord-Name kopiert.": "Discord name copied.", "Kopiert!": "Copied!",
-    "Läuft gerade auf Spotify": "Playing on Spotify right now", "Gerade läuft nichts.": "Nothing playing right now.", "Sobald ich Spotify anmache, siehst du hier live, was ich höre.": "As soon as I start Spotify, you can see live what I'm listening to.", "von {x}": "by {x}", "In Spotify anhören": "Listen on Spotify", "Mein Spotify-Profil": "My Spotify profile",
     "Schaue ich gerade": "Watching right now", "Fertig geschaut": "Finished", "Pausiert": "On hold", "Will ich noch schauen": "Plan to watch", "Abgebrochen": "Dropped", "Folge": "Episode", "von 10": "out of 10", "Noch keine Wertung": "Not rated yet",
     "Pause": "Paused", "Gesehen": "Seen", "weitere": "more", "Geplant": "Planned", "Abbruch": "Dropped", "Meine Liste auf MyAnimeList": "My list on MyAnimeList",
     "Besuche auf dieser Seite": "Visits to this page",
@@ -133,8 +125,7 @@ const CONFIG = {
     "Welches Land ist das?": "Which country is this?", "Aufnahme aus dem All: NASA": "Photo from space: NASA", "Von 25.000 möglichen. Beste Runde:": "Out of a possible 25,000. Best round:",
     "Neuer eigener Rekord!": "New personal best!", "Du hast AbraJB geschlagen!": "You beat AbraJB!", "Geheimcode {x} gefunden": "Secret code {x} found", "{n} von {m}": "{n} of {m}",
     "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp doch mal was.": "There are {m} secret codes hidden on this page. Try typing something.",
-    "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp mal öfter auf den Namen unter der Tastatur.": "There are {m} secret codes hidden on this page. Try tapping the name below the keyboard a few times.", "Clip ansehen": "Watch clip",
-    "Meine besten Clips kommen bald.": "My best clips are coming soon.",
+    "Auf dieser Seite sind {m} Geheimcodes versteckt. Tipp mal öfter auf den Namen unter der Tastatur.": "There are {m} secret codes hidden on this page. Try tapping the name below the keyboard a few times.",
     "OFFEN": "OPEN", "ideeHaben": "haveIdea", "programmieren": "writeCode", "testen": "test", "projekt": "project", "sprache": "language", "starten": "run",
   },
   // Audiodateien, laufen nacheinander und dann wieder von vorn

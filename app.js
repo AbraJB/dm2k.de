@@ -1,4 +1,4 @@
-import { $, calm, make, clamp, smooth, lang, tr, say, spoken, num, musicBox as box, slider, music, tone, click, thump } from "./basis.js?v=27";
+import { $, calm, make, clamp, smooth, lang, tr, say, spoken, num, musicBox as box, slider, music, tone, click, thump } from "./basis.js?v=28";
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const N = CONFIG.spiele.length, STEP = 1.1, view = $("view"), stage = $("stage");
 
@@ -11,11 +11,6 @@ stage.style.height = (N * STEP + 1.08) * 100 + "svh";
 document.title = CONFIG.name;
 $("who").textContent = CONFIG.name; $("last").textContent = [...CONFIG.spiele].sort((a, b) => b.stunden - a.stunden)[0].name;
 say($("hint"), CONFIG.setupHinweis);
-const building = !CONFIG.clips.length;
-if (building) {
-  const c = $("clips"); c.className = "building"; $("cliplist").remove(); const tape = cls => { const b = make("div", "", c, "tape " + cls), r = make("div", "", b); b.ariaHidden = "true"; for (let i = 0; i < 16; i++) make("span", "Under Construction", r); };
-  tape("back"); const p = make("div", "", c); p.id = "yard"; make("canvas", "", p).ariaHidden = "true"; tape("front"); say(make("p", "", c, "soon"), "Meine besten Clips kommen bald.");
-}
 const letters = (w, h, n = 0) => [...w].forEach(c => make("i", c, h).style.setProperty("--n", n++));
 const time = (s, n) => tr(s.zeit).replace("{n}", num(n));
 const words = [CONFIG.name, ...CONFIG.spiele.map(s => s.name)].map((w, i) => {
@@ -39,11 +34,6 @@ CONFIG.spiele.forEach(s => {
 });
 const panels = [...document.querySelectorAll(".panel")];
 const dots = ["Start", ...CONFIG.spiele.map(s => s.name)].map((n, i) => { const b = make("button", n, $("dots")); b.onclick = () => go(i); return b; });
-const shots = CONFIG.clips.map(c => {
-  const a = make("a", "", $("cliplist")); a.href = c.url; a.onclick = e => extras?.clip(e, c); a.target = "_blank"; a.rel = "noopener";
-  const s = make("div", "", a, "shot"); s.innerHTML = '<svg viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="29" fill="#6df266"/><path d="M23 17l20 12-20 12z" fill="#08060d"/></svg>';
-  make("b", c.titel, a); make("span", c.spiel, a); return { s, i: CONFIG.spiele.findIndex(g => g.name === c.spiel) };
-});
 // Developing: ein Bildschirm pro Projekt
 const lab = $("lab"), P = CONFIG.projekte.length, devPal = [{ bg: "#1d0d4d", glow: "#6a35ea" }, { bg: "#052410", glow: "#12803a" }, { bg: "#08060d", glow: "#3a1a8a" }], devColor = i => devPal[i % 3];
 const drawer = $("play"), frame = drawer.querySelector("iframe"), local = u => !/^[a-z]+:/i.test(u);
@@ -107,7 +97,6 @@ addEventListener("pointermove", e => {
   mouse = { x: e.clientX / innerWidth * 2 - 1, y: e.clientY / innerHeight * 2 - 1 };
   if (calm) return;
   for (const b of [...$("links").children, $("copy2")]) { const r = b.getBoundingClientRect(), x = e.clientX - r.x - r.width / 2, y = e.clientY - r.y - r.height / 2, on = Math.abs(x) < r.width / 2 + 26 && Math.abs(y) < r.height / 2 + 26; b.style.transform = on ? `translate(${x * .28}px,${y * .28}px) scale(1.08)` : ""; }
-  for (const a of $("cliplist")?.children ?? []) { const r = a.getBoundingClientRect(), x = (e.clientX - r.x) / r.width, y = (e.clientY - r.y) / r.height; a.style.transform = x > 0 && x < 1 && y > 0 && y < 1 ? `rotateY(${(x - .5) * 18}deg) rotateX(${(.5 - y) * 18}deg) translateZ(20px)` : ""; }
 });
 function begin(sound) { if (started) return; started = true; view.classList.remove("wait"); $("enter").hidden = true; $("enter").style.display = "none"; kick = calm ? 0 : 1; boom = calm ? 1 : 0; box.hidden = false; if (sound) { thump(); music(true); } }
 view.classList.add("wait");
@@ -116,14 +105,13 @@ addEventListener("scroll", () => { if (scrollY > 30) begin(false); }, { passive:
 
 // ---------- 3D ----------
 const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
-let gl = null, ready = false; const pictures = [];
+let gl = null, ready = false;
 // Die abgeglichene Liste darf den Start nicht aufhalten, nach anderthalb Sekunden gilt die aus config.js
 const animeList = CONFIG.anime?.automatisch ? await Promise.race([fetch("anime.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(l => Array.isArray(l) ? l.filter(a => a?.name && a.status) : null).catch(() => null), new Promise(r => setTimeout(r, 1500))]) : null;
-const anime = await import("./anime.js?v=27").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
-const musik = await import("./musik.js?v=27").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
+const anime = await import("./anime.js?v=28").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, phone, yard, turntable, manga, WORLDS } = await import("./world.js?v=27");
+  const { T, environment, keyboard, computer, laptop, phone, manga, WORLDS } = await import("./world.js?v=28");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -131,12 +119,6 @@ try {
   const rimG = new T.PointLight("#6df266", 60, 20), rimV = new T.PointLight("#8a55ff", 55, 20); rimG.position.set(-5, 1, 3); rimV.position.set(5, -2, 2); scene.add(rimG, rimV);
   const objs = [keyboard(CONFIG.name), ...CONFIG.spiele.map(s => (WORLDS[s.bild] || WORLDS.ring)())];
   objs.forEach(o => { o.root = new T.Group(); o.root.add(o.g); scene.add(o.root); }); objs.slice(1).forEach(o => PAL.push(o));
-  // Vorschaubilder für die Clips aus denselben 3D-Objekten
-  renderer.setPixelRatio(1); renderer.setSize(640, 480, false); cam.aspect = 4 / 3; cam.position.set(0, 0, 11); cam.updateProjectionMatrix();
-  shots.forEach(({ s, i }, n) => { const o = objs[i + 1]; objs.forEach(q => { q.root.visible = q === o; }); o.update(1.4 + n, 0, 0, true); o.g.rotation.set(.12, .5 - n * .3, 0); renderer.render(scene, cam); const im = new Image(); im.alt = ""; im.src = $("gl").toDataURL("image/webp", .9); s.prepend(im); s.style.setProperty("--b", o.bg || "#08060d"); s.style.setProperty("--g", o.glow || "#3a1a8a"); });
-  // Ein Standbild pro Spiel für den Filmstreifen
-  renderer.setSize(400, 300, false);
-  CONFIG.spiele.forEach((s, i) => { const o = objs[i + 1]; objs.forEach(q => { q.root.visible = q === o; }); o.update(1.4 + i, 0, 0, true); o.g.rotation.set(.12, .45 - (i % 3) * .4, 0); renderer.render(scene, cam); pictures[i] = { bg: o.bg, glow: o.glow, src: $("gl").toDataURL("image/webp", .85) }; });
   let fitS = 1, lift = 0, w0 = 0; const ray = new T.Raycaster();
   gl = {
     resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const vis = 6.31 * cam.aspect; fitS = vis; w0 = w; lift = w < 760 ? .5 : .12; },
@@ -181,15 +163,10 @@ try {
     size: vis => { const [k, y] = freeSize(vis, el.clientHeight); root.scale.setScalar(k); mid = y; },
     draw(t, ps, dt) { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = mid + Math.sin(t * .9) * .04; el.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); },
   }; });
-  gl.deck = extra($("deck"), root => { const o = turntable(CONFIG.name); root.add(o.g); if (musik) { musik.deck = o; musik.cover(); } $("deck").addEventListener("click", () => { o.scratch(); tone(300, 900, .09, .35, "sawtooth"); setTimeout(() => tone(800, 200, .12, .35, "sawtooth"), 100); }); return {
-    size: v => { root.scale.setScalar(Math.min(1.02, v / 6.4)); },
-    draw(t, dt) { root.position.y = -.5 * root.scale.x; root.rotation.set(.62 + m.y * .1, -.38 + m.x * .22 + Math.sin(t * .4) * .05, 0); o.update(t, calm ? 5 : dt, !!musik?.on(), musik?.part() ?? 0); },
-  }; });
   if (anime) gl.book = extra($("book"), root => { const o = manga((c, i) => { anime.cover(c, i); return anime.list[i].wertung ? String(anime.list[i].wertung) : ""; }); root.add(o.g); anime.book = { show: i => o.show(i, calm) }; o.show(anime.now); $("book").addEventListener("click", () => { anime.pick(anime.now + 1, true); tone(500, 180, .1, .3, "triangle"); }); return {
     size: v => { root.scale.setScalar(Math.min(1.12, v / 5.4)); },
     draw(t, dt) { root.rotation.set(.06 + m.y * .16, -.42 + m.x * .4 + Math.sin(t * .5) * .1, .03); if (!calm) anime.tick(dt); o.update(t, dt, calm); },
   }; });
-  if (building) gl.yard = extra($("yard"), root => { const o = yard(); root.add(o.g); $("clips").addEventListener("click", () => o.act()); return { size: v => { root.scale.setScalar(Math.min(1.08, v / 5.6)); }, draw: (t, dt) => { root.position.y = .3; root.rotation.set(.1 + m.y * .1, m.x * .25, 0); o.update(t, dt, calm); } }; });
   gl.dev = extra(lab, root => { const o = laptop(), h = CONFIG.projekte.some(p => p.handy) ? phone() : null, hand = i => !!h && !!CONFIG.projekte[i - 1]?.handy; root.add(o.g); if (h) root.add(h.g); let vis = 10, held = false; gl.lab = { act: () => (held ? h : o).act(), drop: () => (held ? h : o).drop(), renew: () => o.renew() }; lab.addEventListener("click", () => gl.lab.act()); return {
     size: v => { vis = v; },
     // c: 0 = Einstieg, 1 bis P = Projekte. Beim Wechsel dreht sich der Laptop einmal um sich selbst.
@@ -207,8 +184,9 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-const extras = await import("./extras.js?v=27").then(x => x.default({ $, make, say, tr, go, tone, calm, drawer, frame })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
-const gaps = await import("./gaps.js?v=27").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
+await import("./extras.js?v=28").then(x => x.default({ $, make, say, tr, go, tone, calm })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+if (CONFIG.zaehler) import("./besuche.js?v=28").then(x => x.default({ $, make, say, tr, num, calm })).catch(err => console.warn("Zähler nicht verfügbar:", err));
+const gaps = await import("./gaps.js?v=28").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, devColor })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -264,9 +242,7 @@ function tick(ms) {
   const phone = innerWidth < 760, from = phone ? .78 : .68, span = phone ? .2 : .28;
   const ps = gear.map(d => { const y = d.getBoundingClientRect().top / innerHeight, p = clamp((.96 - y) / .18); if (d.p !== p) d.style.setProperty("--p", (d.p = p).toFixed(3)); return clamp((from - y) / span); });
   gl?.pc?.(t, ps, calm ? 1 : dt);
-  gl?.yard?.(t, dt);
-  gaps?.(t, dt, vel);
-  gl?.deck?.(t, dt);
+  gaps?.(t, dt);
   gl?.book?.(t, dt);
   if (!calm) queue();
 }

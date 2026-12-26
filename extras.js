@@ -1,5 +1,5 @@
-// Live-Status, Clips im Fenster und Geheimcodes
-export default ({ $, make, say, tr, go, tone, calm, drawer, frame }) => {
+// Live-Status und Geheimcodes
+export default ({ $, make, say, tr, go, tone, calm }) => {
   const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
   // merkt sich Texte, die sich auch ohne Sprachwechsel ändern
   const live = (el, f) => { say(el, f); return () => { el.textContent = f(); }; };
@@ -14,8 +14,7 @@ export default ({ $, make, say, tr, go, tone, calm, drawer, frame }) => {
     const acts = d.activities ?? [], game = acts.find(a => a.type === 0 && CONFIG.spiele.some(s => plain(a.name).includes(plain(s.name)))) ?? acts.find(a => a.type === 0);
     const i = game ? CONFIG.spiele.findIndex(s => plain(game.name).includes(plain(s.name))) : -1;
     status = game ? { game: i < 0 ? game.name : CONFIG.spiele[i].name } : d.spotify ? { song: `${d.spotify.song} (${d.spotify.artist})` } : d.discord_status !== "offline" ? {} : null;
-    document.dispatchEvent(new CustomEvent("song", { detail: d.spotify ?? null }));
-    chip.hidden = !status; chip.disabled = i < 0 && !status?.song; chip.onclick = () => status?.song ? $("musik").scrollIntoView({ behavior: calm ? "instant" : "smooth" }) : go(i + 1); dots.forEach((b, n) => b.classList.toggle("live", i >= 0 && n === i + 1));
+    chip.hidden = !status; chip.disabled = i < 0; chip.onclick = () => go(i + 1); dots.forEach((b, n) => b.classList.toggle("live", i >= 0 && n === i + 1));
     chipText();
     byDiscord = acts.some(a => a.type === 1); air();
   }
@@ -36,14 +35,6 @@ export default ({ $, make, say, tr, go, tone, calm, drawer, frame }) => {
     };
     look(); setInterval(look, 150000); document.addEventListener("visibilitychange", look);
   }
-
-  // ---------- Clips im Fenster ----------
-  const clip = (e, c) => {
-    let u; try { u = new URL(c.url, location.href); } catch { return; } const h = u.hostname.replace(/^(www|m)\./, ""), slug = u.pathname.split("/").filter(Boolean).at(-1);
-    const src = h === "clips.twitch.tv" || (h === "twitch.tv" && u.pathname.includes("/clip/")) ? `https://clips.twitch.tv/embed?clip=${slug}&parent=${location.hostname}&autoplay=true`
-      : h === "youtu.be" || h === "youtube.com" ? `https://www.youtube-nocookie.com/embed/${u.searchParams.get("v") ?? slug}?autoplay=1` : u.origin === location.origin ? u.href : null;
-    if (!src) return; e.preventDefault(); $("playname").textContent = c.titel; $("playtab").href = c.url; frame.src = src; drawer.showModal();
-  };
 
   // ---------- Geheimcodes ----------
   const rain = (n, build) => {
@@ -67,5 +58,4 @@ export default ({ $, make, say, tr, go, tone, calm, drawer, frame }) => {
   // Am Handy: fünfmal auf den Namen tippen
   let taps = 0, late; $("who").addEventListener("click", () => { clearTimeout(late); late = setTimeout(() => { taps = 0; }, 1200); if (++taps === 5) { taps = 0; secret(names.find(n => !found.has(n)) ?? names[0]); } });
 
-  return { clip };
 };
