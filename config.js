@@ -49,7 +49,7 @@ const CONFIG = {
       name: "ShopSmart",
       text: "Schreib deine Einkaufsliste und ShopSmart rechnet für dich: Die App vergleicht die aktuellen Angebote und zeigt dir, wo dein ganzer Einkauf am wenigsten kostet. Mit Preisalarm, Barcode-Scanner und Sparübersicht.",
       sprache: "Android", version: "2.1 Beta", groesse: "188 MB",
-      download: "", hinweis: "Der Download ist gleich da.",
+      download: "https://github.com/AbraJB/dm2k.de/releases/download/shopsmart-2.1.0/ShopSmart.apk", hinweis: "Android fragt beim ersten Mal, ob du Apps aus dieser Quelle installieren möchtest.",
       handy: true, bilder: ["projekte/shopsmart/1.webp", "projekte/shopsmart/2.webp"], deko: "einkauf",
       vergleich: { laeden: ["Laden A", "Laden B", "Laden C"], liste: [["Milch", [1.09, 1.25, 1.19]], ["Butter", [2.39, 1.79, 1.99]], ["Brot", [1.49, 1.79, 1.35]], ["Tomaten", [1.99, 1.69, 2.29]]] },
     },
