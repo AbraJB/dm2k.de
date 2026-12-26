@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><base href="/">
+<title>FuZzWork Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="FuZzWork Studio macht Shooter, Adventures und Incremental Games. Jetzt spielen: Lettuce Go Boom für Windows.">
+<link rel="canonical" href="https://dm2k.de/fws/"><link rel="icon" href="projekte/fuzzwork/z.webp">
+<meta property="og:type" content="website"><meta property="og:url" content="https://dm2k.de/fws/"><meta property="og:title" content="FuZzWork Studio">
+<meta property="og:description" content="Shooter, Adventures und Incremental Games. Jetzt spielen: Lettuce Go Boom für Windows."><meta property="og:image" content="https://dm2k.de/fws/vorschau.jpg">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#12021f">
+<link rel="stylesheet" href="style.css?v=39"><link rel="stylesheet" href="fws.css?v=39">
+<style>@view-transition{navigation:auto}@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}</style>
+</head><body>
+<a id="back" href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5l-7 7 7 7"/></svg><span data-t>Hauptseite</span></a>
+<button id="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg><span></span></button>
+<aside id="music" data-l="Musik">
+  <div><button id="sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="wave" d="M15 8.5a5 5 0 010 7M17.5 5.5a9 9 0 010 13"/><path class="mute" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button>
+  <input id="volume" type="range" min="0" max="100" data-l="Lautstärke"></div>
+</aside>
+<main>
+  <div id="welt">
+    <div id="lab" aria-hidden="true"><div class="sheet"></div><canvas></canvas></div>
+    <header id="start"><div id="hero">
+      <h1 class="read">FuZzWork Studio</h1>
+      <video id="intro" muted playsinline preload="auto" aria-hidden="true"></video>
+      <div id="unten"><p id="motto"></p><div class="acts"><button id="ton"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9z"/><path class="wave" d="M15 8.5a5 5 0 010 7M17.5 5.5a9 9 0 010 13"/></svg><span data-t>Intro mit Ton abspielen</span></button><button id="los" class="get" data-t>Zum Spiel</button></div></div>
+      <div id="zett" aria-hidden="true"></div>
+    </div></header>
+    <div id="projects"></div>
+  </div>
+  <div id="galerien"></div>
+  <section id="ende"></section>
+</main>
+<dialog id="play" aria-labelledby="playname"><div><b id="playname"></b><a id="playtab" target="_blank" rel="noopener" data-t>Neuer Tab</a><button id="playend" data-t>Schließen</button></div><video controls playsinline preload="none"></video></dialog>
+<script src="config.js?v=39"></script><script type="module" src="fws.js?v=39"></script>
+</body></html>

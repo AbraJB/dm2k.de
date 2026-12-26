@@ -39,27 +39,10 @@ const CONFIG = {
   //   code: "https://github.com/…", bild: "projekte/mein-spiel/bild.jpg",
   //   handy: true, bilder: ["projekte/app/1.webp", "projekte/app/2.webp"], // Handy-App: zeigt ein Handy statt des Laptops
   //   deko: "einkauf", // was um das Handy schwebt, ohne Angabe Kugeln
-  //   trailer: { gross: "projekte/spiel/trailer.mp4", klein: "projekte/spiel/trailer-klein.mp4" }, // Knopf "Trailer ansehen", klein ist fürs Handy
-  //   schleife: "projekte/spiel/schleife.mp4", // kurzer stummer Film auf dem Laptop (16:10), knall: [Sekunden], in denen es dort explodiert
-  //   studio: { name: "FuZzWork Studio", bild: "projekte/spiel/studio.webp" }, // Studio-Logo über dem Titel
-  //   logo: "projekte/spiel/schriftzug.webp", // Schriftzug statt der normalen Überschrift
-  //   deko: "salat", // Salatköpfe um den Laptop, der wütende platzt bei knall
   //   hinweis: "Kleine Zeile unter den Knöpfen",
   //   vergleich: { laeden: ["Laden A", "Laden B"], liste: [["Milch", [1.09, 1.25]]] }, // animierter Preisvergleich mit Beispielpreisen
   // },
   projekte: [
-    {
-      name: "Lettuce Go Boom", kurz: "lettuce", // dm2k.de/#lettuce springt direkt hierher, zum Teilen gibt es dm2k.de/lettuce
-      text: "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.",
-      sprache: "Windows", version: "0.9.4", groesse: "61 MB",
-      studio: { name: "FuZzWork Studio", bild: "projekte/lettuce/studio.webp" }, logo: "projekte/lettuce/schriftzug.webp", bild: "projekte/lettuce/bild.webp", deko: "salat",
-      schleife: "projekte/lettuce/schleife.mp4", knall: [10.65, 11.72],
-      trailer: { gross: "projekte/lettuce/trailer.mp4", klein: "projekte/lettuce/trailer-klein.mp4" },
-      download: "https://github.com/AbraJB/dm2k.de/raw/downloads/LettuceGoBoom-0.9.4-Windows.zip", // liegt im eigenen Zweig "downloads"
-      hinweis: "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
-      // Unity verlangt diesen Hinweis samt Link, solange das Spiel zum Herunterladen angeboten wird
-      datenschutz: { text: "Datenschutz: Das Spiel ist mit Unity gebaut. Beim Spielen kann Unity technische Daten erhalten, etwa Angaben zu deinem Gerät und deine IP-Adresse. Ich selbst bekomme aus dem Spiel keine Daten.", link: "Datenschutzerklärung von Unity", url: "https://unity.com/legal/game-player-and-app-user-privacy-policy" },
-    },
     {
       name: "ShopSmart",
       text: "Schreib deine Einkaufsliste und ShopSmart rechnet für dich: Die App vergleicht die aktuellen Angebote und zeigt dir, wo dein ganzer Einkauf am wenigsten kostet. Mit Preisalarm, Barcode-Scanner und Sparübersicht.",
@@ -69,6 +52,34 @@ const CONFIG = {
       vergleich: { laeden: ["Laden A", "Laden B", "Laden C"], liste: [["Milch", [1.09, 1.25, 1.19]], ["Butter", [2.39, 1.79, 1.99]], ["Brot", [1.49, 1.79, 1.35]], ["Tomaten", [1.99, 1.69, 2.29]]] },
     },
   ],
+  // Seite von FuZzWork Studio (fws.html, erreichbar unter dm2k.de/fws)
+  studio: {
+    name: "FuZzWork Studio", text: "Ich entwickle hier allein: Shooter, Adventures und Incremental Games.",
+    // Neues Spiel = neuer Eintrag. "kurz" ist die Sprungmarke, zum Beispiel dm2k.de/fws#lettuce
+    spiele: [
+      {
+        name: "Lettuce Go Boom", kurz: "lettuce",
+        text: "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.",
+        sprache: "Windows", version: "0.9.5", groesse: "62 MB",
+        logo: "projekte/lettuce/schriftzug.webp", bild: "projekte/lettuce/bild.webp",
+        schleife: "projekte/lettuce/schleife.mp4", // kurzer stummer Film auf dem Laptop (16:10)
+        deko: "salat", // Salatköpfe schweben um den Laptop
+        knall: [10.65, 11.72], // Sekunden der Schleife: Hier platzt der wütende Kopf, hier fliegt Salat aus dem Bildschirm
+        trailer: { gross: "projekte/lettuce/trailer.mp4", klein: "projekte/lettuce/trailer-klein.mp4" }, // klein ist fürs Handy
+        download: "https://github.com/AbraJB/dm2k.de/raw/downloads/LettuceGoBoom-0.9.5-Windows.zip", // liegt im eigenen Zweig "downloads"
+        hinweis: "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
+        // Unity verlangt diesen Hinweis samt Link, solange das Spiel zum Herunterladen angeboten wird
+        datenschutz: { text: "Datenschutz: Das Spiel ist mit Unity gebaut. Beim Spielen kann Unity technische Daten erhalten, etwa Angaben zu deinem Gerät und deine IP-Adresse. Ich selbst bekomme aus dem Spiel keine Daten.", link: "Datenschutzerklärung von Unity", url: "https://unity.com/legal/game-player-and-app-user-privacy-policy" },
+        bilder: [
+          ["projekte/lettuce/explosion.webp", "Der Salatwerfer räumt ein halbes Feld auf einmal ab."],
+          ["projekte/lettuce/wuetend.webp", "Wird er rot, solltest du laufen."],
+          ["projekte/lettuce/ernte.webp", "Am Anfang erntest du Kopf für Kopf."],
+          ["projekte/lettuce/roboter.webp", "Roboter sammeln ein, was herumliegt."],
+          ["projekte/lettuce/drohnen.webp", "Drohnen bringen volle Kisten weg."],
+        ],
+      },
+    ],
+  },
   projekteLeer: "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.",
   setup: [
     ["Gehäuse", "NZXT H6 Flow RGB", "https://amzn.to/4vkUdIk"],
@@ -122,7 +133,9 @@ const CONFIG = {
     "Schreib deine Einkaufsliste und ShopSmart rechnet für dich: Die App vergleicht die aktuellen Angebote und zeigt dir, wo dein ganzer Einkauf am wenigsten kostet. Mit Preisalarm, Barcode-Scanner und Sparübersicht.": "Write your shopping list and ShopSmart does the maths: the app compares current offers and shows where your whole basket costs the least. With price alerts, a barcode scanner and a savings overview.",
     "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.": "A whole valley full of lettuce, and all of it is yours to harvest. You start with your bare hands, then a vacuum, robots and drones lend a hand, and at some point you just use explosives. Only the angry lettuce objects.",
     "Datenschutz: Das Spiel ist mit Unity gebaut. Beim Spielen kann Unity technische Daten erhalten, etwa Angaben zu deinem Gerät und deine IP-Adresse. Ich selbst bekomme aus dem Spiel keine Daten.": "Privacy: the game is built with Unity. While you play, Unity may receive technical data such as details about your device and your IP address. I receive no data from the game myself.", "Datenschutzerklärung von Unity": "Unity privacy policy",
-    "Trailer ansehen": "Watch trailer", "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.": "For Windows 10 and 11. Unzip it and start LettuceGoBoom.exe. If Windows shows a warning, click “More info”, then “Run anyway”.",
+    "Trailer ansehen": "Watch trailer", "Zum Spiel": "See the game", "Bilder aus dem Spiel": "Pictures from the game", "Intro mit Ton abspielen": "Play the intro with sound",
+    "Ich entwickle hier allein: Shooter, Adventures und Incremental Games.": "A one-person studio making shooters, adventures and incremental games.",
+    "Der Salatwerfer räumt ein halbes Feld auf einmal ab.": "The lettuce launcher clears half a field in one go.", "Wird er rot, solltest du laufen.": "When he turns red, run.", "Am Anfang erntest du Kopf für Kopf.": "You start by harvesting head by head.", "Roboter sammeln ein, was herumliegt.": "Robots pick up whatever is lying around.", "Drohnen bringen volle Kisten weg.": "Drones carry the full crates away.", "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.": "For Windows 10 and 11. Unzip it and start LettuceGoBoom.exe. If Windows shows a warning, click “More info”, then “Run anyway”.",
     "Der Download ist gleich da.": "The download will be here shortly.", "Android fragt beim ersten Mal, ob du Apps aus dieser Quelle installieren möchtest.": "Android will ask once whether you want to install apps from this source.",
     "Laden A": "Shop A", "Laden B": "Shop B", "Laden C": "Shop C", "Milch": "Milk", "Butter": "Butter", "Brot": "Bread", "Tomaten": "Tomatoes", "Günstigster": "Cheapest",
     "Herunterladen": "Download", "Download gestartet": "Download started", "Im Browser testen": "Try in browser", "Code ansehen": "View code", "Neuer Tab": "New tab", "Schließen": "Close", "Programm testen": "Try the program",
