@@ -1,10 +1,10 @@
 // Games-Seite: Auswahl der Spiele und der gemeinsame Rahmen. Jedes Spiel liegt als eigene Datei im Ordner "spiele".
-import { $, calm, make, clamp, lang, tr, say, spoken, num, music, wasPlaying, tone, noise, click } from "./basis.js?v=33";
-import * as W from "./world.js?v=33";
-import axt from "./spiele/axt.js?v=33";
-import skill from "./spiele/skill.js?v=33";
-import geo from "./spiele/geo.js?v=33";
-import aim from "./spiele/aim.js?v=33";
+import { $, calm, make, clamp, lang, tr, say, spoken, num, music, wasPlaying, tone, noise, click } from "./basis.js?v=34";
+import * as W from "./world.js?v=34";
+import axt from "./spiele/axt.js?v=34";
+import skill from "./spiele/skill.js?v=34";
+import geo from "./spiele/geo.js?v=34";
+import aim from "./spiele/aim.js?v=34";
 const { T } = W, GAMES = [axt, skill, geo, aim], arcade = $("arcade"), field = $("field"), store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 const best = Object.fromEntries(GAMES.map(g => [g.id, +store(g.id) || 0])), boss = g => CONFIG.rekorde?.[g.id] || 0;
 if (wasPlaying) { music(true); addEventListener("pointerdown", () => { if (!$("music").classList.contains("on")) music(true); }, { once: true, capture: true }); }

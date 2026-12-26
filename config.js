@@ -39,10 +39,24 @@ const CONFIG = {
   //   code: "https://github.com/…", bild: "projekte/mein-spiel/bild.jpg",
   //   handy: true, bilder: ["projekte/app/1.webp", "projekte/app/2.webp"], // Handy-App: zeigt ein Handy statt des Laptops
   //   deko: "einkauf", // was um das Handy schwebt, ohne Angabe Kugeln
+  //   trailer: { gross: "projekte/spiel/trailer.mp4", klein: "projekte/spiel/trailer-klein.mp4" }, // Knopf "Trailer ansehen", klein ist fürs Handy
+  //   schleife: "projekte/spiel/schleife.mp4", // kurzer stummer Film auf dem Laptop (16:10), knall: [Sekunden], in denen es dort explodiert
+  //   logo: "projekte/spiel/schriftzug.webp", // Schriftzug statt der normalen Überschrift
+  //   deko: "salat", // Salatköpfe um den Laptop, der wütende platzt bei knall
   //   hinweis: "Kleine Zeile unter den Knöpfen",
   //   vergleich: { laeden: ["Laden A", "Laden B"], liste: [["Milch", [1.09, 1.25]]] }, // animierter Preisvergleich mit Beispielpreisen
   // },
   projekte: [
+    {
+      name: "Lettuce Go Boom",
+      text: "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.",
+      sprache: "Windows", version: "0.9.4", groesse: "61 MB",
+      logo: "projekte/lettuce/schriftzug.webp", bild: "projekte/lettuce/bild.webp", deko: "salat",
+      schleife: "projekte/lettuce/schleife.mp4", knall: [7.05, 8.12],
+      trailer: { gross: "projekte/lettuce/trailer.mp4", klein: "projekte/lettuce/trailer-klein.mp4" },
+      download: "https://github.com/AbraJB/dm2k.de/raw/downloads/LettuceGoBoom-0.9.4-Windows.zip", // liegt im eigenen Zweig "downloads"
+      hinweis: "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
+    },
     {
       name: "ShopSmart",
       text: "Schreib deine Einkaufsliste und ShopSmart rechnet für dich: Die App vergleicht die aktuellen Angebote und zeigt dir, wo dein ganzer Einkauf am wenigsten kostet. Mit Preisalarm, Barcode-Scanner und Sparübersicht.",
@@ -103,6 +117,8 @@ const CONFIG = {
     "Die Links führen zu Amazon.": "The links go to Amazon.",
     "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.": "My own programs are coming soon, ready to download and try out.",
     "Schreib deine Einkaufsliste und ShopSmart rechnet für dich: Die App vergleicht die aktuellen Angebote und zeigt dir, wo dein ganzer Einkauf am wenigsten kostet. Mit Preisalarm, Barcode-Scanner und Sparübersicht.": "Write your shopping list and ShopSmart does the maths: the app compares current offers and shows where your whole basket costs the least. With price alerts, a barcode scanner and a savings overview.",
+    "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.": "A whole valley full of lettuce, and all of it is yours to harvest. You start with your bare hands, then a vacuum, robots and drones lend a hand, and at some point you just use explosives. Only the angry lettuce objects.",
+    "Trailer ansehen": "Watch trailer", "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.": "For Windows 10 and 11. Unzip it and start LettuceGoBoom.exe. If Windows shows a warning, click “More info”, then “Run anyway”.",
     "Der Download ist gleich da.": "The download will be here shortly.", "Android fragt beim ersten Mal, ob du Apps aus dieser Quelle installieren möchtest.": "Android will ask once whether you want to install apps from this source.",
     "Laden A": "Shop A", "Laden B": "Shop B", "Laden C": "Shop C", "Milch": "Milk", "Butter": "Butter", "Brot": "Bread", "Tomaten": "Tomatoes", "Günstigster": "Cheapest",
     "Herunterladen": "Download", "Download gestartet": "Download started", "Im Browser testen": "Try in browser", "Code ansehen": "View code", "Neuer Tab": "New tab", "Schließen": "Close", "Programm testen": "Try the program",

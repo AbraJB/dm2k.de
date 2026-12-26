@@ -667,7 +667,8 @@ function vault() {
 }
 
 // ---------- Laptop für den Developing-Bereich ----------
-export function laptop() {
+export function laptop(still) {
+  const films = {};
   const g = new T.Group(), body = new T.Group(), signs = new T.Group(), W = 3.8, D = 2.5; g.add(body, signs);
   const shell = mat("#241a3a", { metalness: .55, roughness: .3 }), dark = mat("#0d0a14", { roughness: .5 }), violet = mat("#5b28dc"), steel = mat("#c9bce6", { metalness: 1, roughness: .25 }), green = glow(GREEN, 1.3);
   const base = new T.Group(), lid = new T.Group(); base.position.y = lid.position.y = -.95; lid.position.y += .1; lid.position.z = -D / 2 + .06; body.add(base, lid);
@@ -698,7 +699,7 @@ export function laptop() {
   mesh(new T.PlaneGeometry(3.52, 2.2), new T.MeshBasicMaterial({ map: tex, toneMapped: false }), 0, 1.2, .062, lid);
   const K = "#b99cff", S = "#6df266", C = "#f3effc", R = "#8f7fb5", q = v => ['"' + (v.length > 24 ? v.slice(0, 23) + "…" : v) + '"', S];
   const tr = s => globalThis.tr?.(s) ?? s, idle = () => [[["while", K], [" (true) {", C]], [["  " + tr("ideeHaben"), S], ["();", C]], [["  " + tr("programmieren"), S], ["();", C]], [["  " + tr("testen"), S], ["();", C]], [["}", C]]];
-  let now, code = idle(), count = 0, clock = 0, drawn = "", image = null, fly = 9, out = 0, lastN = 0;
+  let now, code = idle(), count = 0, clock = 0, drawn = "", image = null, film = null, fly = 9, out = 0, lastN = 0;
   const draw = (n, k, blink) => {
     x.globalAlpha = 1; x.fillStyle = "#0b0714"; x.fillRect(0, 0, 1152, 720); x.fillStyle = "#1c1430"; x.fillRect(0, 0, 1152, 62);
     ["#6df266", "#7a45f5", "#f3effc"].forEach((c, i) => { x.fillStyle = c; x.beginPath(); x.arc(38 + i * 36, 31, 10, 0, 7); x.fill(); });
@@ -707,7 +708,8 @@ export function laptop() {
     if (blink) { x.fillStyle = S; x.fillRect(cx + 6, cy - 30, 26, 58); }
     if (k > 0 && now) {
       const e = 1220 - k * 1400; x.save(); x.beginPath(); x.moveTo(e + 130, 0); x.lineTo(1300, 0); x.lineTo(1300, 720); x.lineTo(e - 130, 720); x.clip();
-      if (image?.naturalWidth) { const s = Math.max(1152 / image.naturalWidth, 720 / image.naturalHeight), w = image.naturalWidth * s, h = image.naturalHeight * s; x.drawImage(image, (1152 - w) / 2, (720 - h) / 2, w, h); }
+      if (film?.readyState > 1) x.drawImage(film, 0, 0, 1152, 720);
+      else if (image?.naturalWidth) { const s = Math.max(1152 / image.naturalWidth, 720 / image.naturalHeight), w = image.naturalWidth * s, h = image.naturalHeight * s; x.drawImage(image, (1152 - w) / 2, (720 - h) / 2, w, h); }
       else {
         const f = x.createLinearGradient(0, 0, 1152, 720); f.addColorStop(0, now.pal.glow); f.addColorStop(1, now.pal.bg); x.fillStyle = f; x.fillRect(0, 0, 1152, 720);
         x.save(); x.globalAlpha = .16; x.fillStyle = "#fff"; for (let i = 0; i < 7; i++) { x.beginPath(); x.moveTo(i * 210 - 40, 0); x.lineTo(i * 210 + 40, 0); x.lineTo(i * 210 - 220, 720); x.lineTo(i * 210 - 300, 720); x.fill(); } x.restore();
@@ -718,13 +720,16 @@ export function laptop() {
     }
     tex.needsUpdate = true;
   };
-  return { g, body, act() { out = 0; for (let i = 0; i < 24; i++) press[Math.random() * total | 0] = 1; }, drop() { fly = 0; }, renew() { const p = now; drawn = ""; this.show(p); }, show(p) {
-    if (p === now && drawn) return; now = p; clock = 0; image = null; drawn = "x"; lastN = 0;
+  return { g, body, signs, film: () => film && !film.paused && film.readyState > 1 && now && clock > 2.4 ? film.currentTime : -1, rest() { film?.pause(); }, act() { out = 0; for (let i = 0; i < 24; i++) press[Math.random() * total | 0] = 1; }, drop() { fly = 0; }, renew() { const p = now; drawn = ""; this.show(p); }, show(p) {
+    if (p === now && drawn) return; now = p; clock = 0; image = null; film?.pause(); drawn = "x"; lastN = 0;
+    // Kurzer stummer Film auf dem Bildschirm, startet erst nach dem getippten Code
+    if (p?.schleife && !still) film = films[p.schleife] ??= Object.assign(document.createElement("video"), { src: p.schleife, muted: true, loop: true, playsInline: true, preload: "auto" }); else film = null; if (film) film.currentTime = 0;
     code = p ? [[["const", K], [` ${tr("projekt")} = {`, C]], [["  name: ", C], q(p.name), [",", C]], ...(p.sprache ? [[[`  ${tr("sprache")}: `, C], q(p.sprache), [",", C]]] : []), ...(p.version ? [[["  version: ", C], q(p.version), [",", C]]] : []), [["};", C]], [[tr("starten"), S], [`(${tr("projekt")});`, C]]] : idle();
-    count = code.flat().reduce((a, b) => a + b[0].length, 0); if (p?.bild) { image = new Image(); image.onload = () => { drawn = "x"; }; image.src = p.bild; }
+    count = code.flat().reduce((a, b) => a + b[0].length, 0); if (p?.bild) { image = new Image(); image.onload = () => { drawn = "x"; dispatchEvent(new Event("scroll")); }; image.src = p.bild; }
   }, update(t, dt, open, near) {
     lid.rotation.x = Math.PI / 2 - .02 - open * 1.83; clock += open > .8 ? dt : 0;
-    const speed = now ? 1.5 : 3.4, loop = now ? clock : clock % 8.5, n = Math.min(count, Math.floor(loop / speed * count)), k = now ? Math.min(1, Math.max(0, (clock - speed - .35) / .55)) : 0, e = k * k * (3 - 2 * k), blink = n < count || (clock * 1.8 | 0) % 2 === 0, key = n + "|" + k.toFixed(3) + (k < 1 && blink);
+    const speed = now ? 1.5 : 3.4, loop = now ? clock : clock % 8.5, n = Math.min(count, Math.floor(loop / speed * count)), k = now ? Math.min(1, Math.max(0, (clock - speed - .35) / .55)) : 0, e = k * k * (3 - 2 * k), blink = n < count || (clock * 1.8 | 0) % 2 === 0, key = n + "|" + k.toFixed(3) + (k < 1 && blink) + (film && k ? film.currentTime : "");
+    if (film && k > 0 && film.paused) film.play().catch(() => {});
     if (key !== drawn) { draw(n, e, blink); drawn = key; } if (n > lastN) press[(n * 37 + 11) % total] = 1; lastN = n;
     for (let i = 0; i < total; i++) { press[i] *= Math.exp(-dt * 11); const r = i / cols | 0; caps.setMatrixAt(i, M.makeTranslation((i % cols - (cols - 1) / 2) * .24, .12 - press[i] * .045, -.8 + r * .25)); } caps.instanceMatrix.needsUpdate = true;
     // Zeichen fliegen beim Aufklappen aus dem Bildschirm auf ihre Plätze
