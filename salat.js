@@ -50,21 +50,21 @@ export default function ({ T, mat, glow, mesh, box, puff, rnd, clamp, smooth }) 
   return {
     g, boom, light() { if (fuse < 0 && gone > 1) fuse = 0; }, shake: () => shake, popped: () => { const b = burst; burst = false; return b; },
     // film = Sekunde der Schleife auf dem Bildschirm oder -1, booms = [Kopf platzt, Salat fliegt aus dem Bildschirm]
-    update(t, dt, open, near, film, booms, still) {
+    update(t, dt, open, near, film, booms, still, small) {
       out += ((open > .55 ? 1 : 0) - out) * (1 - Math.exp(-dt * 3.2)); shake *= Math.exp(-dt * 6);
       list.forEach(o => {
         const b = clamp(out * 1.5 - o.i * .06), p = 1 - (1 - b) ** 3; o.push = Math.max(o.push * Math.exp(-dt * 2.4), shake > .6 ? 1 : 0);
         o.m.position.set(o.home.x * near * p * (1 + o.push * .1), .2 + (o.home.y - .2) * p + Math.sin(t * .9 + o.i * 2) * .1 * p + Math.sin(p * Math.PI) * .7, o.home.z * p - .6 * (1 - p)); o.m.scale.setScalar(o.size * p + .001);
         o.m.rotation.set(.85 + Math.sin(t * .6 + o.i) * .3 + o.push, t * .35 + o.i * 1.7 + (1 - p) * 7 + o.push * 2, Math.sin(t * .4 + o.i * 3) * .25);
       });
-      HOME.set(near < .8 ? -1.4 : -1.5, -1.05, 1.6);
+      HOME.set(small ? -1.4 : -1.5, -1.05, 1.6);
       // Zündschnur: vom Trailer gesteuert oder von einem Klick
       let heat = 0; const [b1, b2] = booms, on = film >= 0, hit = b => on && last >= 0 && last < b && film >= b && film - b < .6;
       if (fuse >= 0) { fuse += dt; heat = fuse / .8; } else if (on && gone > 1 && film < b1) heat = clamp((film - b1 + 1.75) / 1.75);
       if (!still && ((fuse >= .8) || (hit(b1) && gone > 1))) { boom(O.copy(angry.position), true); gone = 0; burst = fuse >= 0 ? "klick" : "film"; fuse = -1; heat = 0; }
-      if (!still && hit(b2)) { boom(O.set(near < .8 ? 0 : .25, .35, .3), false, new T.Vector3(0, 2.2, 5.5)); burst = "film"; } last = film;
+      if (!still && hit(b2)) { boom(O.set(small ? 0 : .25, .35, .3), false, new T.Vector3(0, 2.2, 5.5)); burst = "film"; } last = film;
       gone += dt; const back = clamp((gone - 1.6) / .7), pop = back >= 1 ? 1 : back <= 0 ? 0 : 1 - Math.cos(back * 7.5) * (1 - back) ** 2, flash = heat > 0 ? (.5 + .5 * Math.sin(heat * heat * 46)) * heat : 0, hop = Math.abs(Math.sin(t * (3.4 + heat * 9))), p = smooth(out);
-      angry.visible = pop > 0; angry.scale.setScalar((near < .8 ? .72 : .98) * pop * p * (1 + heat * heat * .45) + .001); angry.scale.y *= .95 + hop * .07;
+      angry.visible = pop > 0; angry.scale.setScalar((small ? .72 : .98) * pop * p * (1 + heat * heat * .45) + .001); angry.scale.y *= .95 + hop * .07;
       angry.position.set(HOME.x + (heat > .3 ? Math.sin(t * 60) * .025 * heat : 0), HOME.y + hop * (.1 + heat * .05), HOME.z); angry.rotation.set(0, .32 + Math.sin(t * 1.3) * .22 * (1 - heat), Math.sin(t * 3.4) * .06);
       hot.emissiveIntensity = flash * 1.1; bump.material.emissiveIntensity = flash * .9; hands.forEach(h => { const s = h.userData.hand; h.position.set(s * (.72 + heat * .05), .12 + heat * .35 + Math.sin(t * (6 + heat * 16) + s) * .1, .3); });
       if (still) return; fly(leaves, dt); fly(heads, dt); fly(coins, dt);
