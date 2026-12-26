@@ -52,7 +52,7 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     c.fillStyle = on > .5 ? "#08060d" : "#6a4fb0"; c.textAlign = "center"; c.textBaseline = "middle"; c.font = `900 ${S * .2}px Anybody, sans-serif`; const w = c.measureText(name).width, z = Math.min(1, S * .6 / w); c.scale(z, z); c.fillText(name, 0, S * .015); c.restore();
   });
 
-  // ---------- Setup zu Clips: Filmstreifen mit einem Bild pro Spiel ----------
+  // ---------- Musik zu Clips: Filmstreifen mit einem Bild pro Spiel ----------
   const film = $("film"), strip = film.querySelector("div");
   for (let r = 0; r < 4; r++) games.list.forEach((s, i) => { const f = make("figure", "", strip), q = pictures[i]; f.style.setProperty("--b", q?.bg || "#1d0d4d"); f.style.setProperty("--g", q?.glow || "#6a35ea"); if (q?.src) { const im = new Image(); im.alt = ""; im.src = q.src; f.append(im); } else make("b", s.name, f); });
   let reel = 0;
@@ -85,7 +85,7 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     }
   });
 
-  // ---------- Aim zu Musik: Ein Equalizer wächst in den violetten Bereich ----------
+  // ---------- Anime zu Musik: Ein Equalizer wächst in den violetten Bereich ----------
   const levels = surface($("levels"), 1.5, W => { const n = Math.max(12, Math.min(44, Math.round(W / 44))); return Array.from({ length: n }, (_, i) => ({ i, h: 0, peak: 0, fall: 0 })); }, (c, bars, W, H, top, t, dt) => {
     const p = calm ? 1 : clamp((vh() - top) / (H * 1.05)), step = W / bars.length, gap = step * .2, tempo = playing() ? 1.7 : 1;
     for (const b of bars) {
@@ -95,7 +95,7 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     }
   });
 
-  // ---------- Musik zu Anime: Mangafelder rasten ein, dann teilt ein Schwerthieb die Seite ----------
+  // ---------- Setup zu Anime: Mangafelder rasten ein, dann teilt ein Schwerthieb die Seite ----------
   const cells = [
     { p: [[0, 0], [.62, 0], [.52, .46], [0, .53]], from: [-1.1, -.1], at: .04, f: [.27, .24] }, { p: [[.64, 0], [1, 0], [1, .42], [.54, .457]], from: [.7, -.9], at: .14, f: [.79, .22] },
     { p: [[0, .555], [.385, .5], [.46, 1], [0, 1]], from: [-.5, 1], at: .24, f: [.2, .77] }, { p: [[.405, .497], [1, .447], [1, 1], [.48, 1]], from: [1.1, .3], at: .34, f: [.73, .74] },
@@ -120,7 +120,7 @@ export default function ({ $, make, clamp, calm, click, name, games, pictures, d
     const f = Math.max(0, 1 - cut * 1.6); if (f) { c.fillStyle = "#fff"; c.beginPath(); c.moveTo(...A); c.lineTo(W / 2 + uy * 26 * f, H / 2 - ux * 26 * f); c.lineTo(...B); c.lineTo(W / 2 - uy * 26 * f, H / 2 + ux * 26 * f); c.fill(); }
   });
 
-  // ---------- Anime zum Schluss: Tastenreihen, die sich selbst tippen ----------
+  // ---------- Aim zum Schluss: Tastenreihen, die sich selbst tippen ----------
   const keys = $("keys"), caps = []; let typed = -1;
   ["GOOD GAME", "WELL PLAYED"].forEach((line, r) => { const row = make("div", "", keys); [...line].forEach((l, i) => { const k = make("span", "", row), b = make("b", l === " " ? "" : l, k); if (l === " ") b.className = "v"; else if ((i + r * 2) % 4 === 1) b.className = "g"; k.onpointerdown = () => { b.classList.add("down"); click(); setTimeout(() => b.classList.remove("down"), 160); }; caps.push({ k, b, row: r, x: i / line.length }); }); });
 
