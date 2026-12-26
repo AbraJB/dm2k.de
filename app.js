@@ -1,10 +1,10 @@
-import { $, calm, make, clamp, smooth, lang, tr, say, spoken, num, musicBox as box, slider, music, tone, click, thump } from "./basis.js?v=29";
+import { $, calm, make, clamp, smooth, lang, tr, say, spoken, num, musicBox as box, slider, music, tone, click, thump } from "./basis.js?v=30";
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const N = CONFIG.spiele.length, STEP = 1.1, view = $("view"), stage = $("stage");
 
 // Das Aim-Spiel ist auf die Games-Seite umgezogen, alte Links führen dorthin
 if (location.hash === "#aim") location.replace("games.html#aim");
-spoken.push(() => { gl?.lab?.renew(); if (calm) queue(); });
+spoken.push(() => { gl?.lab?.renew(); guests?.redraw(); if (calm) queue(); });
 stage.style.height = (N * STEP + 1.08) * 100 + "svh";
 
 // ---------- Inhalte ----------
@@ -108,10 +108,12 @@ const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null, ready = false;
 // Die abgeglichene Liste darf den Start nicht aufhalten, nach anderthalb Sekunden gilt die aus config.js
 const animeList = CONFIG.anime?.automatisch ? await Promise.race([fetch("anime.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(l => Array.isArray(l) ? l.filter(a => a?.name && a.status) : null).catch(() => null), new Promise(r => setTimeout(r, 1500))]) : null;
-const anime = await import("./anime.js?v=29").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
+const anime = await import("./anime.js?v=30").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
+const guests = CONFIG.gaestebuch ? await import("./gaestebuch.js?v=30").then(x => x.default({ $, make, say, tr, lang: () => lang, calm, tone, click, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Gästebuch nicht verfügbar:", err); }) : null;
+if (!guests) { $("gaestebuch").remove(); document.querySelector('nav a[href="#gaestebuch"]')?.remove(); }
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, phone, manga, WORLDS } = await import("./world.js?v=29");
+  const { T, environment, keyboard, computer, laptop, phone, manga, WORLDS, mat, extrude, rnd } = await import("./world.js?v=30");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -142,7 +144,7 @@ try {
     let run; const make3d = () => {
       const r = new T.WebGLRenderer({ canvas: el.querySelector("canvas"), antialias: true, alpha: true }), s = new T.Scene(), c = new T.PerspectiveCamera(32, 1, .1, 60), root = new T.Group(); r.toneMapping = T.NeutralToneMapping; s.environment = environment(r); s.add(root); c.position.z = 11;
       const l = new T.DirectionalLight("#ffffff", 1.4), a = new T.PointLight("#6df266", 40, 14), b = new T.PointLight("#8a55ff", 40, 14); l.position.set(2, 4, 6); a.position.set(-3, 1, 4); b.position.set(4, -1, 3); s.add(l, a, b);
-      const o = build(root, el); const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix(); o.size?.(6.31 * c.aspect); };
+      const o = build(root, el, c); const size = () => { const w = el.clientWidth, h = el.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix(); o.size?.(6.31 * c.aspect); };
       size(); if (o.all) { o.all(); r.render(s, c); } // einmal alles zeichnen, damit später nichts ruckelt
       new ResizeObserver(size).observe(el); return (...v) => { o.draw(...v); r.render(s, c); };
     };
@@ -167,6 +169,9 @@ try {
     size: v => { root.scale.setScalar(Math.min(1.12, v / 5.4)); },
     draw(t, dt) { root.rotation.set(.06 + m.y * .16, -.42 + m.x * .4 + Math.sin(t * .5) * .1, .03); if (!calm) anime.tick(dt); o.update(t, dt, calm); },
   }; });
+  if (guests) gl.guests = extra($("gbroom"), (root, el, c) => { const { g, api } = guests.build({ T, mat, extrude, rnd }), aim = e => { const b = el.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.x) / b.width * 2 - 1, 1 - (e.clientY - b.y) / b.height * 2), c); return ray; }; root.add(g);
+    el.addEventListener("click", e => { if (api.tap(aim(e))) tone(420, 760, .12, .3, "triangle"); }); el.addEventListener("pointermove", e => { if (e.pointerType !== "touch") el.classList.toggle("hand", api.over(aim(e))); });
+    return { size: v => api.size(v), draw(t, dt) { api.update(t, dt, m); } }; });
   gl.dev = extra(lab, root => { const o = laptop(), h = CONFIG.projekte.some(p => p.handy) ? phone() : null, hand = i => !!h && !!CONFIG.projekte[i - 1]?.handy; root.add(o.g); if (h) root.add(h.g); let vis = 10, held = false; gl.lab = { act: () => (held ? h : o).act(), drop: () => (held ? h : o).drop(), renew: () => o.renew() }; lab.addEventListener("click", () => gl.lab.act()); return {
     size: v => { vis = v; },
     // c: 0 = Einstieg, 1 bis P = Projekte. Beim Wechsel dreht sich der Laptop einmal um sich selbst.
@@ -184,13 +189,13 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-await import("./extras.js?v=29").then(x => x.default({ $, make, say, tr, go, tone, calm })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
-if (CONFIG.zaehler) import("./besuche.js?v=29").then(x => x.default({ $, make, say, tr, num, calm })).catch(err => console.warn("Zähler nicht verfügbar:", err));
-if (CONFIG.geist && gl) Promise.all([import("./geist.js?v=29"), import("./world.js?v=29")]).then(([x, w]) => {
+await import("./extras.js?v=30").then(x => x.default({ $, make, say, tr, go, tone, calm })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+if (CONFIG.zaehler) import("./besuche.js?v=30").then(x => x.default({ $, make, say, tr, num, calm })).catch(err => console.warn("Zähler nicht verfügbar:", err));
+if (CONFIG.geist && gl) Promise.all([import("./geist.js?v=30"), import("./world.js?v=30")]).then(([x, w]) => {
   const show = x.default({ $, make, clamp, calm, tone, spoken, language: () => lang, environment: w.environment });
   const wait = setInterval(() => { if (!started) return; clearInterval(wait); setTimeout(show, calm ? 0 : 1600); }, 300);
 }).catch(err => console.warn("Geist nicht verfügbar:", err));
-const gaps = await import("./gaps.js?v=29").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, devColor })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
+const gaps = await import("./gaps.js?v=30").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, devColor })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -248,6 +253,7 @@ function tick(ms) {
   gl?.pc?.(t, ps, calm ? 1 : dt);
   gaps?.(t, dt);
   gl?.book?.(t, dt);
+  gl?.guests?.(t, dt);
   if (!calm) queue();
 }
 ready = true; queue();

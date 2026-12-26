@@ -1,5 +1,5 @@
 // Skill Checks: Der Zeiger läuft einmal im Kreis und muss im markierten Feld gestoppt werden. Ein Fehler beendet das Spiel.
-import { splitter } from "./teile.js?v=29";
+import { splitter } from "./teile.js?v=30";
 const JE = 6, R = 1.02, rad = a => a * Math.PI / 180;
 // Winkel laufen im Uhrzeigersinn ab oben. Three.js zählt gegen den Uhrzeigersinn ab rechts.
 const bogen = (T, r0, r1, from, len) => new T.RingGeometry(r0, r1, Math.max(6, Math.ceil(len / 2)), 1, rad(90 - from - len), rad(len));

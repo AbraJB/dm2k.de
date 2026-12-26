@@ -1,0 +1,20 @@
+/* Gästebuch: oben der Raum mit den Karten, darunter das Formular */
+section#gaestebuch{position:relative;padding:0;background:linear-gradient(#08060d,#052410 34%,#052410 66%,#08060d);overflow:hidden}#gaestebuch>*{max-width:none}
+#gbroom{position:relative;height:max(72svh,460px)}#gbroom canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}#gbroom.hand{cursor:pointer}
+#gbroom::before{content:"";position:absolute;inset:0;background:radial-gradient(closest-side,#12803a,transparent);opacity:.75}
+#gaestebuch h2{position:absolute;inset:76px 0 auto;margin:0;text-align:center;white-space:nowrap;font-size:min(13vw,21svh);font-stretch:100%;color:#1c9a47}
+#gbform{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.3fr) auto auto;gap:14px 16px;align-items:end;width:min(1240px,100% - max(10vw,32px));margin-inline:auto;padding:26px 0 clamp(60px,8vw,110px)}
+#gbform label>span,#gbform legend{display:flex;justify-content:space-between;gap:12px;padding:0;margin-bottom:8px;font-weight:600;line-height:1.3}
+#gbform input[type=text],#gbtext{display:block;width:100%;height:56px;margin:0;padding:0 20px;border:0;border-radius:16px 16px 16px 4px;background:var(--ink);color:var(--black);font:500 18px/1.3 Rubik,sans-serif;color-scheme:light}
+#gbform ::placeholder{color:#5d5273;opacity:1}
+#gbleft{font-variant-numeric:tabular-nums;color:var(--soft)}#gbleft.low{color:var(--green)}
+#gbform fieldset{white-space:nowrap;min-width:0;margin:0;padding:0;border:0}
+#gbform fieldset label{position:relative;width:44px;height:56px;margin-right:4px;vertical-align:top;display:inline-grid;place-items:center;cursor:pointer}#gbform fieldset input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#gbform fieldset i{width:36px;height:36px;border-radius:12px 12px 12px 3px;background:var(--c);transition:transform .35s cubic-bezier(.2,1.8,.4,1),box-shadow .2s}#gbform fieldset :checked+i{transform:scale(1.06) rotate(-6deg);box-shadow:0 0 0 3px #08160c,0 0 0 6px var(--ink)}#gbform fieldset :focus-visible+i{outline:3px solid var(--green);outline-offset:8px}
+#gbform button{min-height:56px;padding:0 28px;border-radius:30px;background:var(--green);color:var(--black);font-weight:700;white-space:nowrap;transition:background .2s,transform .35s cubic-bezier(.2,1.8,.4,1)}#gbform button:hover{background:var(--ink);transform:scale(1.04)}#gbform button:active{transform:scale(.96)}#gbform button:disabled{opacity:.6;cursor:wait}
+#gbinfo{grid-column:1/-1;display:grid;min-height:1.5em}#gbinfo>*{grid-area:1/1;transition:opacity .2s}#gbnote{font-weight:600;color:var(--green)}#gbnote.bad{color:#ffd166}#gbinfo:has(#gbnote:not(:empty)) .soft{opacity:0}
+#gbtrap,#gblist{position:absolute!important;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:1000px){#gbform{grid-template-columns:minmax(0,1fr) auto}#gbform label:has(#gbname){grid-column:1}#gbform label:has(#gbtext){grid-column:1/-1;grid-row:2}#gbform fieldset{grid-column:2;grid-row:1}#gbform button{grid-column:1/-1}}
+@media(max-width:760px){#gbroom{height:max(58svh,400px)}#gaestebuch h2{font-size:17.5vw;font-stretch:75%;top:80px}#gbform{padding-top:14px;gap:14px}#gbform fieldset label{margin-right:0}#gbinfo{min-height:3em;font-size:15px}}
+/* Beim Schreiben hält der Geist den Mund, sonst verdeckt seine Sprechblase die Karte */
+body:has(#gbform input:focus) #ghostsays{visibility:hidden;opacity:0}

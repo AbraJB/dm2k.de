@@ -1,6 +1,6 @@
 // Der Geist: schwebt als kleiner 3D-Begleiter über die Seite, weicht den Texten aus und gibt Tipps zu den Geheimcodes.
 // Ein- und ausschalten in config.js über "geist". Alle Sprüche stehen hier, links Deutsch, rechts Englisch.
-import { T, mat, glow, mesh, puff, GREEN, VIOLET, BLACK, WHITE } from "./world.js?v=29";
+import { T, mat, glow, mesh, puff, GREEN, VIOLET, BLACK, WHITE } from "./world.js?v=30";
 
 const TEXT = {
   hallo: ["Buh! Tipp mich an, ich kenne die Geheimcodes dieser Seite.", "Boo! Tap me, I know the secret codes on this page."],
@@ -31,6 +31,7 @@ const TEXT = {
     developing: ["Das hier ist selbst programmiert. Ich hab nur zugeschaut.", "This was all coded in-house. I just watched."],
     setup: ["Tipp mal auf den PC. Da drin ist es schön warm.", "Tap the PC. It's nice and warm in there."],
     anime: ["Tipp auf ein Cover, dann zeigt dir das Heft den Anime.", "Tap a cover and the book shows you that anime."],
+    gaestebuch: ["Schreib was Nettes rein. Ich kann nur Buh.", "Write something nice. All I can write is boo."],
     unten: ["Schon ganz unten? Dann spiel doch eine Runde mit.", "All the way down already? Then join in for a round."],
   },
 };
@@ -131,7 +132,7 @@ export default ({ $, make, clamp, calm, tone, spoken, language, environment }) =
   const touch = matchMedia("(pointer: coarse)").matches, found = () => { let s = ""; try { s = localStorage.getItem("codes") || ""; } catch {} return s.split(","); };
   function hint() { const left = Object.keys(TEXT.codes).filter(c => !found().includes(c)); return !left.length ? TEXT.alle : touch ? left.length < 3 ? TEXT.mehr : TEXT.handy : TEXT.codes[left[tip++ % left.length]]; }
   function spot() {
-    const at = [...document.querySelectorAll("#stage,#developing,#setup,#anime,footer")].find(e => { const q = e.getBoundingClientRect(); return q.top <= H * .5 && q.bottom > H * .5; }); if (!at) return null;
+    const at = [...document.querySelectorAll("#stage,#developing,#setup,#anime,#gaestebuch,footer")].find(e => { const q = e.getBoundingClientRect(); return q.top <= H * .5 && q.bottom > H * .5; }); if (!at) return null;
     if (at.id === "stage") { const i = [...$("dots").children].findIndex(d => d.ariaCurrent === "true"); return i > 0 ? TEXT.orte[CONFIG.spiele[i - 1].bild] : touch ? null : TEXT.orte.start; }
     return TEXT.orte[at.id || "unten"];
   }

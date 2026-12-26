@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Gästebuch freigeben</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#08060d">
+<link rel="stylesheet" href="style.css?v=30">
+<style>
+main{max-width:760px;margin:0 auto;padding:clamp(28px,6vw,70px) 16px 80px}h1{font-size:clamp(38px,8vw,76px);font-stretch:80%;margin-bottom:.4em}h2{font-size:28px;margin:44px 0 16px}
+.e{padding:20px 22px;margin-bottom:12px;border-radius:22px 22px 22px 4px;background:var(--b);color:var(--t);overflow-wrap:anywhere}.e p{font-size:21px;font-weight:600;line-height:1.3;margin-bottom:12px}.e b{font:900 24px/1 Anybody,sans-serif}.e small{font-size:15px;margin-left:10px}
+.a{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}button{min-height:48px;padding:0 22px;border-radius:26px;background:var(--black);color:var(--ink);font-weight:600}button:hover{background:#2c1c4e}
+label{display:block;font-weight:600;margin:16px 0 8px}input{width:100%;height:52px;padding:0 18px;border:0;border-radius:14px;background:var(--ink);color:var(--black);font:500 16px Rubik,sans-serif}.d button{background:var(--green);color:var(--black);margin-top:12px}ol{padding-left:22px}
+#s{min-height:1.5em;font-weight:600;color:var(--green)}
+</style></head><body><main><h1>Gästebuch</h1><p id="s" role="status" style="margin-bottom:16px">Wird geladen.</p><div id="o"></div></main>
+<script src="config.js?v=30"></script>
+<script type="module">
+// Freigabe der Gästebuch-Einträge. #k=… ist der geheime Hauptlink, #e=… gilt nur für einen Eintrag aus der Discord-Nachricht.
+const $ = id => document.getElementById(id), out = $("o"), h = new URLSearchParams(location.hash.slice(1)), one = h.get("e");
+const make = (tag, text, parent, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; parent?.append(e); return e; };
+let key = h.get("k"); try { key ? localStorage.setItem("freigabe", key) : key = localStorage.getItem("freigabe"); } catch {}
+const db = async (name, body) => { const r = await fetch(`${CONFIG.gaestebuch.url}/rest/v1/rpc/${name}`, { method: "POST", headers: { apikey: CONFIG.gaestebuch.key, "content-type": "application/json" }, body: JSON.stringify(body) }); if (!r.ok) throw new Error(r.status); return r.json(); };
+const LOOK = [["#6df266", "#08060d"], ["#6a35ea", "#f3effc"], ["#f3effc", "#08060d"]], tell = t => { $("s").textContent = t; };
+const run = async (f, done) => { document.querySelectorAll("button").forEach(b => { b.disabled = true; }); try { await f(); if (done) tell(done); } catch { tell("Der Speicher ist gerade nicht erreichbar. Lade die Seite gleich noch mal."); document.querySelectorAll("button").forEach(b => { b.disabled = false; }); } };
+const entry = (e, parent, act) => {
+  const d = make("div", "", parent, "e"); d.style.setProperty("--b", LOOK[e.farbe][0]); d.style.setProperty("--t", LOOK[e.farbe][1]); make("p", e.gruss, d); make("b", e.name, d); make("small", new Date(e.zeit).toLocaleString("de-DE", { dateStyle: "medium", timeStyle: "short" }), d); const a = make("div", "", d, "a");
+  if (!e.frei) make("button", "Freigeben", a).onclick = () => run(() => act("frei"), "Freigegeben. Der Gruß ist jetzt auf deiner Seite.");
+  const w = make("button", "Löschen", a); w.onclick = () => { if (w.dataset.ok) return run(() => act("weg"), "Gelöscht."); w.dataset.ok = "1"; w.textContent = "Wirklich löschen?"; };
+};
+async function single(action = "zeigen") { const e = await db("gaestebuch_eintrag", { p_code: one, p_aktion: action }); out.replaceChildren(); tell(!e ? "Diesen Eintrag gibt es nicht mehr." : e.frei ? "Dieser Gruß ist freigegeben." : "Soll dieser Gruß auf deine Seite?"); if (e) entry(e, out, single); }
+async function all(action = "liste", id = null, wert = null) {
+  const r = await db("gaestebuch_verwalten", { p_schluessel: key, p_aktion: action, p_id: id, p_wert: wert }); if (r.fehler === "schluessel") { out.replaceChildren(); return tell("Dieser Link stimmt nicht. Nimm bitte deinen geheimen Link."); } if (r.fehler) { tell("Das ist keine Webhook-Adresse von Discord."); document.querySelectorAll("button").forEach(b => { b.disabled = false; }); return "nein"; }
+  out.replaceChildren(); const neu = r.eintraege.filter(e => !e.frei), frei = r.eintraege.filter(e => e.frei); tell(neu.length ? `${neu.length} ${neu.length > 1 ? "Grüße warten" : "Gruß wartet"} auf dich.` : "Nichts Neues, alles erledigt.");
+  neu.forEach(e => entry(e, out, a => all(a, e.id))); if (frei.length) { make("h2", "Auf deiner Seite", out); frei.forEach(e => entry(e, out, a => all(a, e.id))); }
+  make("h2", "Nachricht bei neuen Grüßen", out); const d = make("div", "", out, "d");
+  if (r.discord) { make("p", "Neue Grüße kommen als Nachricht in deinen Discord-Kanal.", d); make("button", "Ausschalten", d).onclick = () => run(() => all("webhook", null, "")); return; }
+  make("p", "Discord kann dir jeden neuen Gruß schicken, mit Link zum Freigeben:", d); const o = make("ol", "", d); ["Nimm einen Kanal auf deinem Server, den nur du siehst.", "Öffne Kanal bearbeiten, Integrationen, Webhooks und erstelle einen neuen Webhook.", "Kopiere die Webhook-URL und füge sie hier ein."].forEach(t => make("li", t, o));
+  const l = make("label", "Webhook-URL", d); l.htmlFor = "w"; const i = make("input", "", d); i.id = "w"; i.type = "url"; i.autocomplete = "off"; make("button", "Discord verbinden", d).onclick = () => { if (!i.value.trim()) return i.focus(); run(async () => { if (await all("webhook", null, i.value.trim()) !== "nein") tell("Verbunden. In deinem Kanal sollte gerade eine Testnachricht angekommen sein."); }); };
+}
+if (one) run(single); else if (key) run(all); else tell("Hier geht es nur mit deinem geheimen Link weiter.");
+</script></body></html>

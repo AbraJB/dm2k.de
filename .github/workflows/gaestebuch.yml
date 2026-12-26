@@ -1,0 +1,16 @@
+name: Gästebuch wach halten
+# Supabase legt kostenlose Projekte schlafen, wenn eine Woche lang kaum jemand zugreift
+on:
+  schedule:
+    - cron: "41 */6 * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  abrufen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Einträge einmal abrufen
+        run: |
+          curl -sf --retry 3 -X POST "https://vpftqlquhvipiyykfdic.supabase.co/rest/v1/rpc/gaestebuch_liste" \
+            -H "apikey: sb_publishable_PPvJY9yuMU4pJjpVKFqX2g_jpIY8qSw" -H "content-type: application/json" -d "{}" > /dev/null

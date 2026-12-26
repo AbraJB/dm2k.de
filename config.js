@@ -90,9 +90,13 @@ const CONFIG = {
       { id: 58172, name: "Let This Grieving Soul Retire", status: "schaue", folge: 7, wertung: 6, motiv: "totenkopf" },
     ],
   },
+  // Gästebuch: Speicher ist das kostenlose Supabase-Projekt "dm2k-website". Der Schlüssel hier darf öffentlich sein.
+  // Neue Grüße gibst du auf freigabe.html frei, mit deinem geheimen Link. Zeile löschen = kein Gästebuch
+  gaestebuch: { url: "https://vpftqlquhvipiyykfdic.supabase.co", key: "sb_publishable_PPvJY9yuMU4pJjpVKFqX2g_jpIY8qSw" },
   // Englische Fassung: links der deutsche Text genau wie auf der Seite, rechts die Übersetzung.
   // Fehlt ein Text hier, bleibt er auch im englischen Modus deutsch.
   englisch: {
+    "Gästebuch": "Guestbook", "Einträge im Gästebuch": "Guestbook entries", "Dein Name": "Your name", "Dein Gruß": "Your message", "Kartenfarbe": "Card colour", "Grün": "Green", "Violett": "Violet", "Weiß": "White", "Karte abschicken": "Send card", "Platz für deinen Gruß": "Room for your message", "Dein Gruß erscheint für alle sichtbar, sobald AbraJB ihn freigegeben hat.": "Everyone can see your message once AbraJB has approved it.", "Schreib noch einen Gruß dazu.": "Please add a message.", "Schreib noch deinen Namen dazu.": "Please add your name.", "Wird abgeschickt.": "Sending.", "Danke! AbraJB schaut kurz drüber, dann sehen ihn alle.": "Thanks! AbraJB will take a quick look, then everyone can see it.", "Links sind im Gästebuch nicht erlaubt.": "Links are not allowed in the guestbook.", "Gerade sind viele Grüße unterwegs. Versuch es in einer Stunde noch mal.": "Lots of messages are on their way right now. Please try again in an hour.", "Der Gruß ist zu lang.": "The message is too long.", "Das hat nicht geklappt. Dein Gruß steht noch da, versuch es gleich noch mal.": "That didn't work. Your message is still there, please try again in a moment.",
     "Meine Spiele": "My games", "Mein Setup": "My setup", "Lust auf eine Runde?": "Up for a game?", "Klicken zum Starten": "Click to start",
     "Am meisten gespielt: ": "Most played: ", "Höchster Rang: ": "Highest rank: ", "Global Elite bzw. 25.000": "Global Elite / 25,000",
     "{n}+ Std.": "{n}+ hrs", "ca. {n} Std.": "about {n} hrs",
