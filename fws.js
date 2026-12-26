@@ -1,5 +1,5 @@
 // Seite von FuZzWork Studio: Intro, Spiele mit 3D-Laptop, Bilder und Download. Der Inhalt steht in config.js unter "studio".
-import { $, calm, make, clamp, smooth, tr, say, slider, music, playing, wasPlaying, tone, noise } from "./basis.js?v=40";
+import { $, calm, make, clamp, smooth, tr, say, slider, music, playing, wasPlaying, tone, noise } from "./basis.js?v=41";
 const S = CONFIG.studio, GAMES = S.spiele, lab = $("lab"), hero = $("hero"), start = $("start"), intro = $("intro"), zett = $("zett"), local = u => !/^[a-z]+:/i.test(u);
 let gl = null, H = innerHeight, W = innerWidth;
 if (wasPlaying) { music(true); addEventListener("pointerdown", () => { if (!$("music").classList.contains("on")) music(true); }, { once: true, capture: true }); }
@@ -73,12 +73,13 @@ const open = c => {
 };
 
 // ---------- 3D ----------
+GAMES.forEach(p => { p.pal ??= { bg: "#052410", glow: "#12803a" }; }); // Farben auf dem Laptop, solange Film und Bild noch laden
 const m = { x: 0, y: 0, tx: 0, ty: 0 }; addEventListener("pointermove", e => { if (e.pointerType === "touch") return; m.tx = e.clientX / innerWidth * 2 - 1; m.ty = e.clientY / innerHeight * 2 - 1; if (!moving()) queue(); }, { passive: true });
 const build = async () => {
-  const x = await import("./world.js?v=40"), { T } = x, r = new T.WebGLRenderer({ canvas: lab.querySelector("canvas"), antialias: true, alpha: true, powerPreference: "high-performance" }), s = new T.Scene(), c = new T.PerspectiveCamera(32, 1, .1, 60), root = new T.Group();
+  const x = await import("./world.js?v=41"), { T } = x, r = new T.WebGLRenderer({ canvas: lab.querySelector("canvas"), antialias: true, alpha: true, powerPreference: "high-performance" }), s = new T.Scene(), c = new T.PerspectiveCamera(32, 1, .1, 60), root = new T.Group();
   r.toneMapping = T.NeutralToneMapping; s.environment = x.environment(r); s.add(root); c.position.z = 11;
   const l = new T.DirectionalLight("#ffffff", 1.4), a = new T.PointLight("#6df266", 40, 14), b = new T.PointLight("#8a55ff", 40, 14); l.position.set(2, 4, 6); a.position.set(-3, 1, 4); b.position.set(4, -1, 3); s.add(l, a, b);
-  const o = x.laptop(calm), salad = GAMES.some(p => p.deko === "salat") ? (await import("./salat.js?v=40")).default({ ...x, clamp, smooth }) : null; root.add(o.g); if (salad) root.add(salad.g);
+  const o = x.laptop(calm), salad = GAMES.some(p => p.deko === "salat") ? (await import("./salat.js?v=41")).default({ ...x, clamp, smooth }) : null; root.add(o.g); if (salad) root.add(salad.g);
   let vis = 10, green = false; const light = () => { if (green && !calm) { salad.light(); tone(300, 900, .75, .12, "sawtooth"); } else o.act(); };
   const size = () => { const w = lab.clientWidth, h = lab.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix(); vis = 6.31 * w / h; };
   size(); new ResizeObserver(() => { size(); queue(); }).observe(lab); lab.addEventListener("click", light); new IntersectionObserver(([e]) => { if (!e.isIntersecting) o.rest(); }).observe(lab);

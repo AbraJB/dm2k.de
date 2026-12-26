@@ -61,11 +61,11 @@ const CONFIG = {
         name: "Lettuce Go Boom", kurz: "lettuce",
         text: "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.",
         sprache: "Windows", version: "0.9.5", groesse: "62 MB",
-        logo: "projekte/lettuce/schriftzug.webp", bild: "projekte/lettuce/bild.webp",
-        schleife: "projekte/lettuce/schleife.mp4", // kurzer stummer Film auf dem Laptop (16:10)
+        logo: "projekte/lettuce/schriftzug.webp", bild: "projekte/lettuce/bild2.webp",
+        schleife: "projekte/lettuce/schleife2.mp4", // kurzer stummer Film auf dem Laptop (16:10)
         deko: "salat", // Salatköpfe schweben um den Laptop
-        knall: [10.65, 11.72], // Sekunden der Schleife: Hier platzt der wütende Kopf, hier fliegt Salat aus dem Bildschirm
-        trailer: { gross: "projekte/lettuce/trailer.mp4", klein: "projekte/lettuce/trailer-klein.mp4" }, // klein ist fürs Handy
+        knall: [11.1, 12.6], // Sekunden der Schleife: Hier platzt der wütende Kopf, hier fliegt Salat aus dem Bildschirm
+        trailer: { gross: "projekte/lettuce/trailer2.mp4", klein: "projekte/lettuce/trailer2-klein.mp4" }, // klein ist fürs Handy
         download: "https://github.com/AbraJB/dm2k.de/raw/downloads/LettuceGoBoom-0.9.5-Windows.zip", // liegt im eigenen Zweig "downloads"
         hinweis: "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
         // Unity verlangt diesen Hinweis samt Link, solange das Spiel zum Herunterladen angeboten wird

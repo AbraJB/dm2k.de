@@ -1,6 +1,6 @@
 // Mini-GeoGuessr: fünf Runden, abwechselnd Aufnahmen aus dem All und Umrisse von Ländern. Der Pin kommt auf einen 3D-Globus.
 // Kartendaten: Natural Earth (gemeinfrei), Aufnahmen: NASA (gemeinfrei)
-import { splitter } from "./teile.js?v=40";
+import { splitter } from "./teile.js?v=41";
 const RUNDEN = 5, ZEIT = 40, R = 2, rad = a => a * Math.PI / 180, deg = a => a * 180 / Math.PI;
 // Datei in "orte", Breite, Länge, Name deutsch und englisch
 const ORTE = [
@@ -48,7 +48,7 @@ export default {
     const ball = new T.Group(); scene.add(ball); const seaMat = W.mat("#24107a", { roughness: .55, clearcoat: .3 }), sea = W.mesh(new T.SphereGeometry(R, 96, 64).rotateY(-Math.PI / 2), seaMat, 0, 0, 0, ball);
     { const p = []; for (let i = 0; i < 420; i++) { const a = W.rnd(i) * 6.283, y = W.rnd(i + 9) * 2 - 1, q = Math.sqrt(1 - y * y) * 30; p.push(Math.cos(a) * q, y * 30, -Math.abs(Math.sin(a) * q) - 6); } const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); scene.add(new T.Points(g, new T.PointsMaterial({ color: "#d9c8ff", size: .09, transparent: true, opacity: .8 }))); }
     let land = null, laden = null;
-    const load = () => laden ??= fetch(new URL("./welt.json?v=40", import.meta.url)).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
+    const load = () => laden ??= fetch(new URL("./welt.json?v=41", import.meta.url)).then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => {
       land = {}; for (const [k, [de, en, polys]] of Object.entries(d)) land[k] = { name: [de, en], polys: polys.map(rings => rings.map(f => { let x = f[0], y = f[1]; const o = [[x / 50, y / 50]]; for (let i = 2; i < f.length; i += 2) { x += f[i]; y += f[i + 1]; o.push([x / 50, y / 50]); } return o; })) };
       const H = Math.min(2048, api.renderer.capabilities.maxTextureSize / 2), c = document.createElement("canvas"), x = c.getContext("2d"); c.width = H * 2; c.height = H; x.fillStyle = "#24107a"; x.fillRect(0, 0, H * 2, H); const S = H / 180, X = a => (a + 180) * S, Y = a => (90 - a) * S;
       x.strokeStyle = "#3a1fa6"; x.lineWidth = H / 1000; x.beginPath(); for (let a = -165; a < 180; a += 15) { x.moveTo(X(a), 0); x.lineTo(X(a), H); } for (let a = -75; a < 90; a += 15) { x.moveTo(0, Y(a)); x.lineTo(H * 2, Y(a)); } x.stroke();

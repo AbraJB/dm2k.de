@@ -1,5 +1,5 @@
 // Axtwurf: Axt aufladen, zielen, flüchtende Survivor treffen. Alle Maße in Metern, die Kamera schaut nach -z.
-import { splitter } from "./teile.js?v=40";
+import { splitter } from "./teile.js?v=41";
 const LEN = 45, VOLL = .85, FALL = 7.5, AXT = "M4 21L14.5 7.5l1.6 1.2L5.8 22zM12.8 6.2c1.9-2.6 4.6-3.6 8-3.2-.3 1.7.1 3.4 1.2 5.2-2.6.3-4.8 1.2-6.6 2.9z";
 const BAHN = [-7.5, -11, -14.5, -18.5, -23, -28, -33];
 export default {
