@@ -413,30 +413,40 @@ export function computer() {
   // Gehäuse
   const c = part([0, -.4, 0], [0, 2.6, 0]);
   mesh(box(2.9, .12, 1.9, .05), violet, 0, -1.72, 0, c); mesh(box(2.9, .12, 1.9, .05), violet, 0, 1.72, 0, c); mesh(box(2.8, 3.4, .06, .02), black, 0, 0, -.92, c); mesh(box(.06, 3.4, 1.8, .02), black, -1.41, 0, 0, c);
-  mesh(box(2.5, .05, 1.6, .02), black, -.1, -1.02, -.05, c); mesh(box(2.4, .025, .03, .01), lilac, -.1, -1.02, .76, c); mesh(box(2.86, .02, .02, .005), green, 0, -1.65, .94, c);
-  for (const [x, z] of [[-1.38, .88], [1.4, .9]]) mesh(box(.07, 3.36, .07, .02), black, x, 0, z, c);
+  { const s = new T.Shape([[-1.36, .84], [.3, .84], [1.12, .1], [1.12, -.74], [-1.36, -.74]].map(q => new T.Vector2(...q))), h = new T.Path(); h.absellipse(.3, .5, .17, .1, 0, 7, false, -.7); s.holes.push(h); const m = mesh(extrude(s, .04, .008, 2), black, 0, -1.02, 0, c); m.rotation.x = -Math.PI / 2; const ring = mesh(new T.TorusGeometry(.14, .022, 10, 40), pcb, .3, -.99, -.5, c); ring.rotation.set(Math.PI / 2, 0, .7); ring.scale.set(1.25, .8, 1); } mesh(box(2.44, .025, .03, .01), lilac, -.12, -1.02, .76, c); mesh(box(2.86, .02, .02, .005), green, 0, -1.65, .94, c);
+  mesh(box(.07, 3.36, .07, .02), black, -1.38, 0, .88, c); // vorne rechts stößt Glas an Glas, wie beim echten H6 Flow
   for (const x of [-1.1, 1.1]) for (const z of [-.65, .65]) mesh(new T.CylinderGeometry(.13, .1, .14, 24), black, x, -1.85, z, c);
-  for (let i = 0; i < 3; i++) { const f = fan(.44, 1.1, 1.06 - i * 1.02, -.52, c, i % 2 ? lilac : green); f.rotation.y = -.72; } const back = fan(.42, -1.32, 1, -.2, c, lilac); back.rotation.y = Math.PI / 2;
+  for (let i = 0; i < 3; i++) { const f = fan(.44, 1, 1.06 - i * 1.02, -.46, c, i % 2 ? lilac : green); f.rotation.y = -.72; } const back = fan(.42, -1.32, 1, -.2, c, lilac); back.rotation.y = Math.PI / 2;
   const side = mesh(new T.PlaneGeometry(2.74, 3.32), glass, 0, 0, .93, c), front = mesh(new T.PlaneGeometry(1.8, 3.32).rotateY(Math.PI / 2), glass, 1.44, 0, 0, c);
   // Mainboard
   const b = part([-.6, 1.2, 4.2], [-.5, .8, .3]);
   mesh(box(1.75, 2, .05, .02), pcb, -.35, .55, -.84, b); mesh(box(.3, .8, .22, .05), violet, -1.02, 1, -.72, b); mesh(box(.75, .24, .2, .05), violet, -.42, 1.4, -.72, b); mesh(box(.5, .4, .1, .04), violet, .2, -.2, -.78, b); mesh(box(.42, .42, .05, .01), steel, -.42, .85, -.8, b);
-  for (let i = 0; i < 2; i++) mesh(box(1.15, .06, .09, .02), i ? black : steel, -.45, .1 - i * .3, -.79, b); for (let i = 0; i < 4; i++) mesh(box(.04, .95, .08, .01), black, .06 + i * .1, .92, -.79, b);
-  for (let i = 0; i < 12; i++) mesh(box(.05, .05 + rnd(i) * .5, .012, .004), green, -1.1 + rnd(i + 3) * 1.5, -.3 + rnd(i + 9) * 1.6, -.812, b);
+  for (let i = 0; i < 2; i++) mesh(box(1.15, .06, .09, .02), i ? black : steel, -.45, 0 - i * .3, -.79, b); for (let i = 0; i < 4; i++) mesh(box(.04, .95, .08, .01), black, .06 + i * .1, .92, -.79, b);
+  mesh(box(.02, .7, .02, .005), green, -.86, 1, -.63, b); mesh(box(.36, .02, .02, .005), green, .2, -.2, -.725, b); mesh(box(.2, .52, .1, .02), black, .44, .28, -.78, b);
   // Grafikkarte
-  const v = part([2.6, -.8, 3.6], [.4, -1.2, .4]);
-  mesh(box(2.02, .8, .3, .1), black, -.25, -.52, .02, v); mesh(box(2.04, .06, .32, .02), lilac, -.25, -.1, .02, v); mesh(box(.05, .95, .36, .01), steel, -1.29, -.52, .02, v); for (const x of [-.9, -.25, .4]) fan(.29, x, -.54, .19, v, green, false);
+  // steckt waagerecht im oberen Steckplatz, die Lüfter zeigen nach unten
+  const v = part([2.6, -.8, 3.6], [.4, -1.2, .4]), gx = -.4;
+  mesh(box(1.84, .34, 1.02, .07), black, gx, -.22, -.22, v); mesh(box(1.86, .035, 1.06, .012), pcb, gx, -.03, -.24, v); mesh(box(.95, .05, .12, .01), steel, -.45, -.01, -.79, v); mesh(box(.04, .5, 1.02, .01), steel, -1.34, -.2, -.24, v);
+  for (let i = 0; i < 5; i++) { const w = mesh(box(.05, .012, .6, .004), violet, gx - .62 + i * .09, -.008, -.2, v); w.rotation.y = .5; }
+  mesh(box(1.72, .03, .02, .008), lilac, gx, -.345, .29, v); { const t = document.createElement("canvas"); t.width = 512; t.height = 96; const x = t.getContext("2d"); x.font = "900 84px Anybody, sans-serif"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText("RADEON", 8, 52); const q = new T.CanvasTexture(t), m = new T.MeshStandardMaterial({ color: "#000", emissive: "#cbb5ff", emissiveMap: q, alphaMap: q, transparent: true, emissiveIntensity: 1.6 }); lit.push([m, 1.6]); mesh(new T.PlaneGeometry(.92, .1725), m, gx - .3, -.19, .292, v); }
+  mesh(box(.5, .16, .02, .01), violet, gx + .58, -.19, .285, v); for (let i = 0; i < 3; i++) { const f = fan(.27, gx - .59 + i * .59, -.385, -.22, v, green, false); f.rotation.x = Math.PI / 2; }
   // Prozessor
   const u = part([-1.2, 2.6, 3.2], [1.6, 1.2, 1.6]); mesh(box(.36, .36, .04, .01), mat("#1c8a36"), -.42, .85, -.765, u); mesh(box(.29, .29, .05, .03), steel, -.42, .85, -.735, u); mesh(box(.12, .12, .01, .004), green, -.42, .85, -.706, u);
   // Kühler
-  const k = part([-2.4, 1.6, 3.4], [.8, -1.4, .2]); for (let i = 0; i < 16; i++) mesh(box(.84, .026, .5, .008), i % 5 === 2 ? violet : steel, -.42, .5 + i * .047, -.32, k); for (const x of [-.66, -.5, -.34, -.18]) for (const z of [-.42, -.22]) mesh(new T.CylinderGeometry(.025, .025, .86, 12), mat(LILAC, { metalness: 1, roughness: .2 }), x, .86, z, k); mesh(box(.86, .05, .52, .02), black, -.42, 1.27, -.32, k); fan(.37, -.42, .86, .02, k, lilac);
+  // Turm steht auf dem Prozessor, der Lüfter bläst nach hinten zum Gehäuselüfter
+  const k = part([-2.4, 1.6, 3.4], [.8, -1.4, .2]), pipe = mat(LILAC, { metalness: 1, roughness: .2 }); mesh(box(.44, .44, .08, .02), steel, -.42, .85, -.67, k);
+  for (let i = 0; i < 15; i++) mesh(box(.42, .84, .02, .006), i % 5 === 2 ? violet : steel, -.45, .86, -.5 + i * .052, k); for (const x of [-.57, -.45, -.33]) for (const y of [.62, 1.1]) { mesh(new T.CylinderGeometry(.026, .026, .82, 12).rotateX(Math.PI / 2), pipe, x, y, -.12, k); mesh(new T.CylinderGeometry(.026, .026, .3, 12), pipe, x, .85 + (y - .86) * .55, -.6, k); }
+  mesh(box(.46, .88, .05, .02), black, -.45, .86, .27, k); mesh(box(.02, .66, .02, .005), lilac, -.59, .86, .295, k); mesh(box(.02, .66, .02, .005), lilac, -.31, .86, .295, k); { const f = fan(.38, -.16, .86, -.13, k, lilac); f.rotation.y = Math.PI / 2; }
   // Arbeitsspeicher
-  const r = part([1.6, 3, 1.6], [.4, .3, -.9]); for (let i = 0; i < 2; i++) { mesh(box(.055, .9, .3, .012), black, .12 + i * .2, .92, -.62, r); mesh(box(.06, .88, .06, .02), i ? green : lilac, .12 + i * .2, .92, -.45, r); }
+  const r = part([1.6, 3, 1.6], [.4, .3, -.9]); for (let i = 0; i < 2; i++) { mesh(box(.055, .9, .3, .012), black, .16 + i * .2, .92, -.62, r); mesh(box(.06, .88, .06, .02), i ? green : lilac, .16 + i * .2, .92, -.45, r); }
   // SSD
   const s = part([2.8, .6, 2.4], [2, .6, 1]); mesh(box(.72, .19, .03, .008), mat("#1f56c9"), -.45, .27, -.75, s); for (let i = 0; i < 3; i++) mesh(box(.15, .13, .03, .008), black, -.66 + i * .21, .27, -.73, s); mesh(box(.72, .015, .035, .004), green, -.45, .37, -.75, s);
   // Netzteil
-  const n = part([-3, -1.4, 2.6], [.2, 1.4, .4]); mesh(box(1.15, .5, 1.25, .05), black, -.75, -1.36, .02, n); mesh(box(.9, .3, .02, .01), violet, -.75, -1.36, .655, n); mesh(box(.5, .05, .025, .01), green, -.75, -1.36, .665, n);
-  const cable = pts => mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), 40, .03, 8), mat(GREEN, { roughness: .4 }), 0, 0, 0, n); cable([[-.2, -1.3, .3], [.4, -1.2, .4], [.72, -.8, .2], [.62, -.5, .1]]); cable([[-.2, -1.4, .1], [.6, -1.3, 0], [.75, -.3, -.6], [.5, .3, -.75]]);
+  const n = part([-3, -1.4, 2.6], [.2, 1.4, .4]); mesh(box(1.15, .5, 1.25, .05), black, -.75, -1.39, .02, n); mesh(box(.9, .3, .02, .01), violet, -.75, -1.39, .655, n); mesh(box(.5, .05, .025, .01), green, -.75, -1.39, .665, n);
+  // Kabel: durch den Durchlass nach oben, Enden stecken in Mainboard und Grafikkarte
+  const wire = mat(GREEN, { roughness: .4 }), cable = (pts, ox, oy, oz) => { for (let i = -1; i < 2; i++) mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(p => new T.Vector3(p[0] + i * ox, p[1] + i * oy, p[2] + i * oz))), 48, .021, 8), wire, 0, 0, 0, n); };
+  cable([[-.2, -1.4, -.2], [.08, -1.38, -.36], [.24, -1.18, -.52], [.28, -.95, -.55], [.5, -.45, -.62], [.62, .05, -.58], [.58, .28, -.6], [.46, .3, -.72]], .012, .05, 0); mesh(box(.14, .34, .1, .02), pcb, .45, .3, -.7, n);
+  cable([[-.2, -1.45, .02], [.12, -1.42, -.2], [.3, -1.2, -.42], [.36, -.95, -.45], [.62, -.66, -.3], [.68, -.36, -.16], [.5, -.2, -.12]], 0, .012, .048); mesh(box(.1, .1, .2, .02), pcb, .53, -.2, -.12, n);
   let power = 0;
   return { g, size: 4.5, update(t, ps, dt) {
     const all = Math.min(...parts.map((_, i) => ps[i] ?? 1)), want = all > .97 ? 1 : 0; power += (want - power) * (1 - Math.exp(-dt * 2.2));

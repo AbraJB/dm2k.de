@@ -82,8 +82,8 @@ section h2,footer h2{font-size:clamp(44px,8vw,112px);margin-bottom:.45em;font-st
 a:hover .shot img{transform:scale(1.16) rotate(-4deg)}
 .shot svg{position:absolute;right:16px;bottom:16px;width:58px;transition:transform .4s cubic-bezier(.2,1.8,.4,1)}a:hover .shot svg{transform:scale(1.2)}
 #cliplist b{padding:20px 20px 4px;font-size:20px;line-height:1.25;font-weight:600}#cliplist span{padding:0 20px 22px;color:var(--soft)}
-.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}
-#pc{position:sticky;top:8vh;height:84vh;height:84svh}#pc::before{content:"";position:absolute;inset:0;opacity:var(--on,0);background:radial-gradient(closest-side,#5a2be0,transparent)}#pc canvas{position:relative;width:100%;height:100%;display:block}
+.build{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:30px}
+#pc{position:sticky;top:2vh;height:96vh;height:96svh;margin-right:calc(-1*max(4vw,48vw - 620px))}#pc::before{content:"";position:absolute;inset:0;opacity:var(--on,0);background:radial-gradient(closest-side,#5a2be0,transparent)}#pc canvas{position:relative;width:100%;height:100%;display:block}
 #gear>div{padding:clamp(16px,4.2vh,40px) 0}
 /* Einfliegende Teile blenden am linken Rand weich ein statt hart abgeschnitten zu werden */
 @media(min-width:761px){#pc canvas{-webkit-mask-image:linear-gradient(90deg,transparent,#000 11%);mask-image:linear-gradient(90deg,transparent,#000 11%)}}
@@ -176,7 +176,7 @@ nav{top:56px;gap:20px;padding:0 16px;font-size:15px}#music{top:12px;right:12px;w
 .panel{flex-direction:column;align-items:stretch;gap:12px;bottom:76px}.panel>div{max-width:none}
 #bio{min-height:0}#links{justify-content:space-between}#note{position:static;margin:4px 0 0;min-height:1.4em}
 #dots{bottom:14px;gap:0}#dots button{padding:0 8px;font-size:13px}#dots button::after{left:8px;right:8px}
-#cliplist{grid-template-columns:minmax(0,1fr)}.build{grid-template-columns:minmax(0,1fr);gap:0}#pc{order:-1;top:0;height:46vh;height:46svh;background:var(--black);z-index:1;margin:0 -16px}#gear>div{padding:26px 0}
+#cliplist{grid-template-columns:minmax(0,1fr)}.build{grid-template-columns:minmax(0,1fr);gap:0}#pc{order:-1;top:0;height:52vh;height:52svh;background:var(--black);z-index:1;margin:0 -16px}#gear>div{padding:26px 0}
 #musik{grid-template-columns:minmax(0,1fr);padding-block:20px 60px}#deck{height:92vw;min-height:0;margin:0 -16px!important}
 #copy2{width:100%;font-size:17px;padding:0 16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
