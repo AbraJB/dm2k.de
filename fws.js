@@ -1,5 +1,5 @@
 // Seite von FuZzWork Studio: Intro, Spiele mit 3D-Laptop, Bilder und Download. Der Inhalt steht in config.js unter "studio".
-import { $, calm, make, clamp, smooth, tr, say, slider, music, playing, wasPlaying, tone, noise } from "./basis.js?v=39";
+import { $, calm, make, clamp, smooth, tr, say, slider, music, playing, wasPlaying, tone, noise } from "./basis.js?v=40";
 const S = CONFIG.studio, GAMES = S.spiele, lab = $("lab"), hero = $("hero"), start = $("start"), intro = $("intro"), zett = $("zett"), local = u => !/^[a-z]+:/i.test(u);
 let gl = null, H = innerHeight, W = innerWidth;
 if (wasPlaying) { music(true); addEventListener("pointerdown", () => { if (!$("music").classList.contains("on")) music(true); }, { once: true, capture: true }); }
@@ -75,10 +75,10 @@ const open = c => {
 // ---------- 3D ----------
 const m = { x: 0, y: 0, tx: 0, ty: 0 }; addEventListener("pointermove", e => { if (e.pointerType === "touch") return; m.tx = e.clientX / innerWidth * 2 - 1; m.ty = e.clientY / innerHeight * 2 - 1; if (!moving()) queue(); }, { passive: true });
 const build = async () => {
-  const x = await import("./world.js?v=39"), { T } = x, r = new T.WebGLRenderer({ canvas: lab.querySelector("canvas"), antialias: true, alpha: true, powerPreference: "high-performance" }), s = new T.Scene(), c = new T.PerspectiveCamera(32, 1, .1, 60), root = new T.Group();
+  const x = await import("./world.js?v=40"), { T } = x, r = new T.WebGLRenderer({ canvas: lab.querySelector("canvas"), antialias: true, alpha: true, powerPreference: "high-performance" }), s = new T.Scene(), c = new T.PerspectiveCamera(32, 1, .1, 60), root = new T.Group();
   r.toneMapping = T.NeutralToneMapping; s.environment = x.environment(r); s.add(root); c.position.z = 11;
   const l = new T.DirectionalLight("#ffffff", 1.4), a = new T.PointLight("#6df266", 40, 14), b = new T.PointLight("#8a55ff", 40, 14); l.position.set(2, 4, 6); a.position.set(-3, 1, 4); b.position.set(4, -1, 3); s.add(l, a, b);
-  const o = x.laptop(calm), salad = GAMES.some(p => p.deko === "salat") ? (await import("./salat.js?v=39")).default({ ...x, clamp, smooth }) : null; root.add(o.g); if (salad) root.add(salad.g);
+  const o = x.laptop(calm), salad = GAMES.some(p => p.deko === "salat") ? (await import("./salat.js?v=40")).default({ ...x, clamp, smooth }) : null; root.add(o.g); if (salad) root.add(salad.g);
   let vis = 10, green = false; const light = () => { if (green && !calm) { salad.light(); tone(300, 900, .75, .12, "sawtooth"); } else o.act(); };
   const size = () => { const w = lab.clientWidth, h = lab.clientHeight; if (!w || !h) return; r.setPixelRatio(Math.min(devicePixelRatio, 1.75)); r.setSize(w, h, false); c.aspect = w / h; c.updateProjectionMatrix(); vis = 6.31 * w / h; };
   size(); new ResizeObserver(() => { size(); queue(); }).observe(lab); lab.addEventListener("click", light); new IntersectionObserver(([e]) => { if (!e.isIntersecting) o.rest(); }).observe(lab);
@@ -90,7 +90,7 @@ const build = async () => {
       root.scale.setScalar(tight ? Math.min(.95, vis / 4.3) * (1 - k * .16) : Math.min(1.12, vis / 7.4) * (1 - k * .12)); root.position.set(tight ? 0 : -vis * .235 * k, tight ? k * 1.25 - .1 : -.25 + k * .25, 0);
       o.body.rotation.set(.2 + m.y * .12, Math.max(0, c0 - 1) * Math.PI * 2 + k * .42 + m.x * .28 + Math.sin(t * .5) * .07, 0); o.body.position.y = Math.sin(t * .9) * .05; o.update(t, dt, 1 - turn * .62, tight ? .62 : 1 - k * .2);
       if (green) {
-        salad.update(t, dt, 1 - turn, tight ? .62 : Math.min(1 - k * .2, (vis * .275 / root.scale.x - .6) / 2.75), o.film(), p.knall ?? [], calm, tight); // auf schmalen Bildschirmen rücken die Köpfe näher, damit der Text frei bleibt
+        salad.update(t, dt, 1 - turn, tight ? .62 : Math.min(1 - k * .2, (vis * .245 / root.scale.x - .6) / 2.75), o.film(), p.knall ?? [], calm, tight); // auf schmalen Bildschirmen rücken die Köpfe näher, damit der Text frei bleibt
         const q = salad.shake(); if (q > .01 && !calm) { root.position.x += Math.sin(t * 71) * q * .09; root.position.y += Math.cos(t * 83) * q * .09; }
         const hit = salad.popped(); if (hit) { const e = items[now - 1]; e.classList.remove("knall"); void e.offsetWidth; e.classList.add("knall"); if (hit === "klick") { noise(900, 60, .9, .5, .6); tone(120, 32, .7, .8, "sine"); } }
       }
