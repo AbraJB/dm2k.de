@@ -49,7 +49,7 @@ const CONFIG = {
   // },
   projekte: [
     {
-      name: "Lettuce Go Boom",
+      name: "Lettuce Go Boom", kurz: "lettuce", // dm2k.de/#lettuce springt direkt hierher, zum Teilen gibt es dm2k.de/lettuce
       text: "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.",
       sprache: "Windows", version: "0.9.4", groesse: "61 MB",
       studio: { name: "FuZzWork Studio", bild: "projekte/lettuce/studio.webp" }, logo: "projekte/lettuce/schriftzug.webp", bild: "projekte/lettuce/bild.webp", deko: "salat",
