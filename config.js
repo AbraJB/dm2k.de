@@ -41,6 +41,7 @@ const CONFIG = {
   //   deko: "einkauf", // was um das Handy schwebt, ohne Angabe Kugeln
   //   trailer: { gross: "projekte/spiel/trailer.mp4", klein: "projekte/spiel/trailer-klein.mp4" }, // Knopf "Trailer ansehen", klein ist fürs Handy
   //   schleife: "projekte/spiel/schleife.mp4", // kurzer stummer Film auf dem Laptop (16:10), knall: [Sekunden], in denen es dort explodiert
+  //   studio: { name: "FuZzWork Studio", bild: "projekte/spiel/studio.webp" }, // Studio-Logo über dem Titel
   //   logo: "projekte/spiel/schriftzug.webp", // Schriftzug statt der normalen Überschrift
   //   deko: "salat", // Salatköpfe um den Laptop, der wütende platzt bei knall
   //   hinweis: "Kleine Zeile unter den Knöpfen",
@@ -51,8 +52,8 @@ const CONFIG = {
       name: "Lettuce Go Boom",
       text: "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.",
       sprache: "Windows", version: "0.9.4", groesse: "61 MB",
-      logo: "projekte/lettuce/schriftzug.webp", bild: "projekte/lettuce/bild.webp", deko: "salat",
-      schleife: "projekte/lettuce/schleife.mp4", knall: [7.05, 8.12],
+      studio: { name: "FuZzWork Studio", bild: "projekte/lettuce/studio.webp" }, logo: "projekte/lettuce/schriftzug.webp", bild: "projekte/lettuce/bild.webp", deko: "salat",
+      schleife: "projekte/lettuce/schleife.mp4", knall: [10.65, 11.72],
       trailer: { gross: "projekte/lettuce/trailer.mp4", klein: "projekte/lettuce/trailer-klein.mp4" },
       download: "https://github.com/AbraJB/dm2k.de/raw/downloads/LettuceGoBoom-0.9.4-Windows.zip", // liegt im eigenen Zweig "downloads"
       hinweis: "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",

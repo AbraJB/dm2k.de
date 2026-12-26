@@ -1,4 +1,4 @@
-import { $, calm, make, clamp, smooth, lang, tr, say, spoken, num, musicBox as box, slider, music, tone, noise, playing, click, thump } from "./basis.js?v=34";
+import { $, calm, make, clamp, smooth, lang, tr, say, spoken, num, musicBox as box, slider, music, tone, noise, playing, click, thump } from "./basis.js?v=35";
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const N = CONFIG.spiele.length, STEP = 1.1, view = $("view"), stage = $("stage");
 
@@ -51,7 +51,7 @@ const race = (v, parent) => {
   spoken.push(write); set(); if (!calm) new IntersectionObserver(([o]) => { clearTimeout(timer); if (o.isIntersecting) timer = setTimeout(beat, 700); }, { threshold: .4 }).observe(box);
 };
 const items = CONFIG.projekte.map(p => {
-  const e = make("article", "", $("projects"), "project"); const title = make("h3", p.logo ? "" : p.name, e); if (p.logo) Object.assign(make("img", "", title, "logo"), { src: p.logo, alt: p.name }); const facts = [p.sprache, p.version && "Version " + p.version, p.groesse].filter(Boolean); if (facts.length) make("div", facts.join(", "), e, "soft"); say(make("p", "", e), p.text);
+  const e = make("article", "", $("projects"), "project"); if (p.studio) Object.assign(make("img", "", e, "studio"), { src: p.studio.bild, alt: p.studio.name }); const title = make("h3", p.logo ? "" : p.name, e); if (p.logo) Object.assign(make("img", "", title, "logo"), { src: p.logo, alt: p.name }); const facts = [p.sprache, p.version && "Version " + p.version, p.groesse].filter(Boolean); if (facts.length) make("div", facts.join(", "), e, "soft"); say(make("p", "", e), p.text);
   const acts = make("div", "", e, "acts"), link = (text, url, cls) => { const a = make("a", "", acts, cls); if (text) say(a, text); a.href = url; if (!local(url)) { a.target = "_blank"; a.rel = "noopener"; } return a; };
   if (p.download) { const a = link("", p.download, "get"); a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5l5 5 5-5"/><path d="M4 21h16"/></svg>'; const s = say(make("span", "", a), "Herunterladen"); say(a, () => `${tr("Herunterladen")}: ${p.name}`, "ariaLabel"); if (local(p.download)) a.download = ""; else if (/\.(apk|exe|msi|zip|7z|rar|jar)$/i.test(p.download)) a.removeAttribute("target"); a.addEventListener("click", () => { gl?.lab?.drop(); tone(620, 140, .28, .35, "triangle"); s.textContent = tr("Download gestartet"); setTimeout(() => { s.textContent = tr("Herunterladen"); }, 2600); }); }
   // Trailer im Fenster, die Hintergrundmusik macht so lange Pause
@@ -107,12 +107,12 @@ const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null, ready = false, flight = null, finale = null;
 // Die abgeglichene Liste darf den Start nicht aufhalten, nach anderthalb Sekunden gilt die aus config.js
 const animeList = CONFIG.anime?.automatisch ? await Promise.race([fetch("anime.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(l => Array.isArray(l) ? l.filter(a => a?.name && a.status) : null).catch(() => null), new Promise(r => setTimeout(r, 1500))]) : null;
-const anime = await import("./anime.js?v=34").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
-const guests = CONFIG.gaestebuch ? await import("./gaestebuch.js?v=34").then(x => x.default({ $, make, say, tr, lang: () => lang, calm, tone, click, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Gästebuch nicht verfügbar:", err); }) : null;
+const anime = await import("./anime.js?v=35").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
+const guests = CONFIG.gaestebuch ? await import("./gaestebuch.js?v=35").then(x => x.default({ $, make, say, tr, lang: () => lang, calm, tone, click, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Gästebuch nicht verfügbar:", err); }) : null;
 if (!guests) { $("gaestebuch").remove(); document.querySelector('nav a[href="#gaestebuch"]')?.remove(); }
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, phone, manga, puff, WORLDS, mat, glow, box: block, mesh, fuse, extrude, rnd } = await import("./world.js?v=34");
+  const { T, environment, keyboard, computer, laptop, phone, manga, puff, WORLDS, mat, glow, box: block, mesh, fuse, extrude, rnd } = await import("./world.js?v=35");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -120,7 +120,7 @@ try {
   const rimG = new T.PointLight("#6df266", 60, 20), rimV = new T.PointLight("#8a55ff", 55, 20); rimG.position.set(-5, 1, 3); rimV.position.set(5, -2, 2); scene.add(rimG, rimV);
   const objs = [keyboard(CONFIG.name), ...CONFIG.spiele.map(s => (WORLDS[s.bild] || WORLDS.ring)())];
   objs.forEach(o => { o.root = new T.Group(); o.root.add(o.g); scene.add(o.root); }); objs.slice(1).forEach(o => PAL.push(o));
-  const portal = (await import("./portal.js?v=34")).default({ T, renderer, scene, cam, mat, glow, box: block, clamp, smooth });
+  const portal = (await import("./portal.js?v=35")).default({ T, renderer, scene, cam, mat, glow, box: block, clamp, smooth });
   let fitS = 1, lift = 0, w0 = 0; const ray = new T.Raycaster();
   gl = {
     resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75)); renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); const vis = 6.31 * cam.aspect; fitS = vis; w0 = w; lift = w < 760 ? .5 : .12; },
@@ -164,7 +164,7 @@ try {
     }
     return [.4, 0];
   };
-  if (!calm) flight = await import("./flug.js?v=34").then(x => x.default({ T, box: block, mesh, mat, glow, fuse, rnd, make, say, clamp, smooth, noise, playing, name: CONFIG.name, setup: CONFIG.setup })).catch(err => { console.warn("Flug nicht verfügbar:", err); return null; });
+  if (!calm) flight = await import("./flug.js?v=35").then(x => x.default({ T, box: block, mesh, mat, glow, fuse, rnd, make, say, clamp, smooth, noise, playing, name: CONFIG.name, setup: CONFIG.setup })).catch(err => { console.warn("Flug nicht verfügbar:", err); return null; });
   gl.pc = extra($("pc"), (root, el, c, place) => { const o = computer(); root.add(o.g); flight?.attach(o, root, c, el, place); const all = o.all; let mid = 0; el.addEventListener("click", () => { o.act(); tone(180, 520, .16, .5, "sawtooth"); }); return { all,
     size: vis => { const [k, y] = freeSize(vis, el.clientHeight); root.scale.setScalar(k); mid = y; },
     draw(t, ps, dt) { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = mid + Math.sin(t * .9) * .04; const fly = !!flight?.active(); if (fly) flight.prepare();
@@ -178,7 +178,7 @@ try {
   if (guests) gl.guests = extra($("gbroom"), (root, el, c) => { const { g, api } = guests.build({ T, mat, extrude, rnd }), aim = e => { const b = el.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - b.x) / b.width * 2 - 1, 1 - (e.clientY - b.y) / b.height * 2), c); return ray; }; root.add(g);
     el.addEventListener("click", e => { if (api.tap(aim(e))) tone(420, 760, .12, .3, "triangle"); }); el.addEventListener("pointermove", e => { if (e.pointerType !== "touch") el.classList.toggle("hand", api.over(aim(e))); });
     return { size: v => api.size(v), draw(t, dt) { api.update(t, dt, m); } }; });
-  const salad = CONFIG.projekte.some(p => p.deko === "salat") ? await import("./salat.js?v=34").then(x => x.default({ T, mat, glow, mesh, box: block, puff, rnd, clamp, smooth })).catch(err => { console.warn("Salat nicht verfügbar:", err); return null; }) : null;
+  const salad = CONFIG.projekte.some(p => p.deko === "salat") ? await import("./salat.js?v=35").then(x => x.default({ T, mat, glow, mesh, box: block, puff, rnd, clamp, smooth })).catch(err => { console.warn("Salat nicht verfügbar:", err); return null; }) : null;
   gl.dev = extra(lab, root => { const o = laptop(calm), h = CONFIG.projekte.some(p => p.handy) ? phone() : null, hand = i => !!h && !!CONFIG.projekte[i - 1]?.handy; root.add(o.g); if (h) root.add(h.g); if (salad) root.add(salad.g); let vis = 10, held = false, green = false; gl.lab = { act: () => { if (green && !calm) { salad.light(); tone(300, 900, .75, .12, "sawtooth"); } else (held ? h : o).act(); }, drop: () => { (held ? h : o).drop(); if (green && !calm) salad.light(); }, renew: () => o.renew(), rest: () => o.rest() }; new IntersectionObserver(([e]) => { if (!e.isIntersecting) o.rest(); }).observe(lab); lab.addEventListener("click", () => gl.lab.act()); return {
     size: v => { vis = v; },
     // c: 0 = Einstieg, 1 bis P = Projekte. Beim Wechsel dreht sich der Laptop einmal um sich selbst.
@@ -198,16 +198,16 @@ try {
       }
     },
   }; });
-  finale = await import("./finale.js?v=34").then(x => x.default({ T, renderer, canvas: $("gl"), scene, objs, extrude, rnd, make, clamp, smooth, calm, tone, noise, playing, name: CONFIG.name })).catch(err => { console.warn("Finale nicht verfügbar:", err); return null; });
+  finale = await import("./finale.js?v=35").then(x => x.default({ T, renderer, canvas: $("gl"), scene, objs, extrude, rnd, make, clamp, smooth, calm, tone, noise, playing, name: CONFIG.name })).catch(err => { console.warn("Finale nicht verfügbar:", err); return null; });
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
-await import("./extras.js?v=34").then(x => x.default({ $, make, say, tr, go, tone, calm })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
-if (CONFIG.zaehler) import("./besuche.js?v=34").then(x => x.default({ $, make, say, tr, num, calm })).catch(err => console.warn("Zähler nicht verfügbar:", err));
-if (CONFIG.geist && gl) Promise.all([import("./geist.js?v=34"), import("./world.js?v=34")]).then(([x, w]) => {
+await import("./extras.js?v=35").then(x => x.default({ $, make, say, tr, go, tone, calm })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+if (CONFIG.zaehler) import("./besuche.js?v=35").then(x => x.default({ $, make, say, tr, num, calm })).catch(err => console.warn("Zähler nicht verfügbar:", err));
+if (CONFIG.geist && gl) Promise.all([import("./geist.js?v=35"), import("./world.js?v=35")]).then(([x, w]) => {
   const show = x.default({ $, make, clamp, calm, tone, spoken, language: () => lang, environment: w.environment });
   const wait = setInterval(() => { if (!started) return; clearInterval(wait); setTimeout(show, calm ? 0 : 1600); }, 300);
 }).catch(err => console.warn("Geist nicht verfügbar:", err));
-const gaps = await import("./gaps.js?v=34").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, devColor })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
+const gaps = await import("./gaps.js?v=35").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, devColor })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
