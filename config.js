@@ -57,6 +57,8 @@ const CONFIG = {
       trailer: { gross: "projekte/lettuce/trailer.mp4", klein: "projekte/lettuce/trailer-klein.mp4" },
       download: "https://github.com/AbraJB/dm2k.de/raw/downloads/LettuceGoBoom-0.9.4-Windows.zip", // liegt im eigenen Zweig "downloads"
       hinweis: "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
+      // Unity verlangt diesen Hinweis samt Link, solange das Spiel zum Herunterladen angeboten wird
+      datenschutz: { text: "Datenschutz: Das Spiel ist mit Unity gebaut. Beim Spielen kann Unity technische Daten erhalten, etwa Angaben zu deinem Gerät und deine IP-Adresse. Ich selbst bekomme aus dem Spiel keine Daten.", link: "Datenschutzerklärung von Unity", url: "https://unity.com/legal/game-player-and-app-user-privacy-policy" },
     },
     {
       name: "ShopSmart",
@@ -119,6 +121,7 @@ const CONFIG = {
     "Hier kommen bald meine eigenen Programme zum Herunterladen und Testen.": "My own programs are coming soon, ready to download and try out.",
     "Schreib deine Einkaufsliste und ShopSmart rechnet für dich: Die App vergleicht die aktuellen Angebote und zeigt dir, wo dein ganzer Einkauf am wenigsten kostet. Mit Preisalarm, Barcode-Scanner und Sparübersicht.": "Write your shopping list and ShopSmart does the maths: the app compares current offers and shows where your whole basket costs the least. With price alerts, a barcode scanner and a savings overview.",
     "Ein ganzes Tal voller Salat, und du darfst alles ernten. Du fängst mit bloßen Händen an, später helfen Sauger, Roboter und Drohnen, und irgendwann nimmst du einfach Sprengstoff. Nur der wütende Salatkopf hat etwas dagegen.": "A whole valley full of lettuce, and all of it is yours to harvest. You start with your bare hands, then a vacuum, robots and drones lend a hand, and at some point you just use explosives. Only the angry lettuce objects.",
+    "Datenschutz: Das Spiel ist mit Unity gebaut. Beim Spielen kann Unity technische Daten erhalten, etwa Angaben zu deinem Gerät und deine IP-Adresse. Ich selbst bekomme aus dem Spiel keine Daten.": "Privacy: the game is built with Unity. While you play, Unity may receive technical data such as details about your device and your IP address. I receive no data from the game myself.", "Datenschutzerklärung von Unity": "Unity privacy policy",
     "Trailer ansehen": "Watch trailer", "Für Windows 10 und 11. Zip entpacken und LettuceGoBoom.exe starten. Falls Windows warnt, klick auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.": "For Windows 10 and 11. Unzip it and start LettuceGoBoom.exe. If Windows shows a warning, click “More info”, then “Run anyway”.",
     "Der Download ist gleich da.": "The download will be here shortly.", "Android fragt beim ersten Mal, ob du Apps aus dieser Quelle installieren möchtest.": "Android will ask once whether you want to install apps from this source.",
     "Laden A": "Shop A", "Laden B": "Shop B", "Laden C": "Shop C", "Milch": "Milk", "Butter": "Butter", "Brot": "Bread", "Tomaten": "Tomatoes", "Günstigster": "Cheapest",
