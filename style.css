@@ -2,7 +2,7 @@
 @font-face{font-family:Rubik;src:url(fonts/rubik-latin-wght-normal.woff2);font-weight:300 900;font-display:swap}
 :root{color-scheme:dark;--black:#08060d;--ink:#f3effc;--soft:#c9bce6;--green:#6df266;--violet:#6a35ea}
 *{box-sizing:border-box;min-width:0}
-html{overflow-x:clip;scrollbar-width:none}
+html{overflow-x:clip;scrollbar-width:none;-webkit-tap-highlight-color:transparent}
 html::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--black);color:var(--ink);font:17px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,dl,dd{margin:0}
@@ -203,7 +203,7 @@ nav{top:56px;gap:20px;padding:0 16px;font-size:15px}#music{top:12px;right:12px;w
 .panel{flex-direction:column;align-items:stretch;gap:12px;bottom:76px}.panel>div{max-width:none}
 #bio{min-height:0}#links{justify-content:space-between}#note{position:static;margin:4px 0 0;min-height:1.4em}
 #dots{bottom:14px;gap:0}#dots button{padding:0 8px;font-size:13px}#dots button::after{left:8px;right:8px}
-#cliplist{grid-template-columns:minmax(0,1fr)}.build{grid-template-columns:minmax(0,1fr);gap:0}#pc{order:-1;top:0;height:52vh;height:52svh;background:var(--black);z-index:1;margin:0 -16px}#gear>div{padding:26px 0}
+#cliplist{grid-template-columns:minmax(0,1fr)}.build{grid-template-columns:minmax(0,1fr);gap:0}#pc{order:-1;top:0;height:56vh;height:56svh;background:linear-gradient(var(--black) 90%,transparent);z-index:1;margin:0 -16px}#pc canvas{-webkit-mask-image:linear-gradient(#000 93%,transparent);mask-image:linear-gradient(#000 93%,transparent)}.build>div:first-child{padding-bottom:12vh}#gear>div{padding:26px 0}
 #musik{grid-template-columns:minmax(0,1fr);padding-block:20px 60px}#deck{height:92vw;min-height:0;margin:0 -16px!important}#pages{height:clamp(420px,78vh,640px)}#anime{grid-template-columns:minmax(0,1fr);gap:0}#anime>div:first-child{display:contents}#shelf{order:1}#animenow,#tiers,#mal{order:2}#shelf{position:static;margin-bottom:30px!important}#mal{justify-self:start}#book{height:104vw;min-height:0;margin:0 -16px}#animenow button{padding:18px 20px}#animenow.many{grid-template-columns:minmax(0,1fr);gap:8px}#animenow.many button:not(:first-child){flex-direction:row;align-items:center;padding:12px 20px}#tiers li{grid-template-columns:72px minmax(0,1fr);gap:10px}.rank b{font-size:50px}.rest .rank b{font-size:15px}.cards{gap:10px}.cards button,.cards canvas{width:88px}.cards canvas{height:132px}
 #copy2{width:100%;font-size:17px;padding:0 16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -157,11 +157,11 @@ const PAL = [{ bg: "#08060d", glow: "#3a1a8a", word: "#5227c4" }];
 let gl = null, ready = false; const pictures = [];
 // Die abgeglichene Liste darf den Start nicht aufhalten, nach anderthalb Sekunden gilt die aus config.js
 const animeList = CONFIG.anime?.automatisch ? await Promise.race([fetch("anime.json", { cache: "no-cache" }).then(r => r.ok ? r.json() : null).then(l => Array.isArray(l) ? l.filter(a => a?.name && a.status) : null).catch(() => null), new Promise(r => setTimeout(r, 1500))]) : null;
-const anime = await import("./anime.js?v=25").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
-const musik = await import("./musik.js?v=25").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
+const anime = await import("./anime.js?v=26").then(x => x.default({ $, make, say, tr, num, calm, click, auto: animeList, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Anime nicht verfügbar:", err); });
+const musik = await import("./musik.js?v=26").then(x => x.default({ $, make, say, tr, num, calm, wake: () => { if (ready) queue(); } })).catch(err => { console.warn("Musik nicht verfügbar:", err); });
 await document.fonts.load("600 40px Rubik").catch(() => {});
 try {
-  const { T, environment, keyboard, computer, laptop, phone, arena, yard, turntable, manga, WORLDS } = await import("./world.js?v=25");
+  const { T, environment, keyboard, computer, laptop, phone, arena, yard, turntable, manga, WORLDS } = await import("./world.js?v=26");
   const renderer = new T.WebGLRenderer({ canvas: $("gl"), antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.toneMapping = T.NeutralToneMapping; renderer.toneMappingExposure = 1.05;
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(32, 1, .1, 60); scene.environment = environment(renderer);
@@ -204,9 +204,20 @@ try {
     };
     return (...v) => { const b = el.getBoundingClientRect(); if (b.top > innerHeight * 1.6 || b.bottom < 0) return; run ??= make3d(); if (b.top < innerHeight) run(...v); };
   };
-  gl.pc = extra($("pc"), (root, el) => { const o = computer(); root.add(o.g); const all = o.all; el.addEventListener("click", () => { o.act(); tone(180, 520, .16, .5, "sawtooth"); }); return { all,
-    size: vis => root.scale.setScalar(Math.min(innerWidth < 760 ? 1.32 : 1.44, vis / 3.9)),
-    draw(t, ps, dt) { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = Math.sin(t * .9) * .04 + (innerWidth < 760 ? -.12 : .06); el.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); },
+  // Der PC steht frei auf der Seite: Größe und Höhe so wählen, dass das Gehäuse in jeder Drehung ganz im Bild und unter den Knöpfen oben bleibt
+  const freeSize = (vis, H) => {
+    const top = 3.154 * (1 - 2 * (innerWidth < 760 ? 70 : 52) / H), low = -3.154 * .9, side = vis / 2 * .96;
+    for (let k = 1.44; k > .4; k -= .02) {
+      let a = -9, b = 9, w = 0; for (const rx of [.01, .27]) for (const ry of [-.97, -.5, -.03]) for (const x of [-1.46, 1.46]) for (const y of [-1.93, 1.79]) for (const z of [-.96, .96]) {
+        const X = (x * Math.cos(ry) + z * Math.sin(ry)) * k, q = z * Math.cos(ry) - x * Math.sin(ry), Y = (y * Math.cos(rx) - q * Math.sin(rx)) * k, d = (11 - (y * Math.sin(rx) + q * Math.cos(rx)) * k) / 11; w = Math.max(w, Math.abs(X / d)); a = Math.max(a, low * d - Y); b = Math.min(b, top * d - Y);
+      }
+      if (w <= side && b - a > .09) return [k, (a + b) / 2];
+    }
+    return [.4, 0];
+  };
+  gl.pc = extra($("pc"), (root, el) => { const o = computer(); root.add(o.g); const all = o.all; let mid = 0; el.addEventListener("click", () => { o.act(); tone(180, 520, .16, .5, "sawtooth"); }); return { all,
+    size: vis => { const [k, y] = freeSize(vis, el.clientHeight); root.scale.setScalar(k); mid = y; },
+    draw(t, ps, dt) { root.rotation.set(.14 + m.y * .12, -.5 + Math.sin(t * .45) * .16 + m.x * .3, 0); root.position.y = mid + Math.sin(t * .9) * .04; el.style.setProperty("--on", o.update(t, ps, dt).toFixed(3)); },
   }; });
   gl.aim = extra($("range"), root => { const o = arena(); root.add(o.g); gl.arena = o; return { size: v => { o.vis = v; }, draw: (...v) => o.update(...v) }; });
   gl.deck = extra($("deck"), root => { const o = turntable(CONFIG.name); root.add(o.g); if (musik) { musik.deck = o; musik.cover(); } $("deck").addEventListener("click", () => { o.scratch(); tone(300, 900, .09, .35, "sawtooth"); setTimeout(() => tone(800, 200, .12, .35, "sawtooth"), 100); }); return {
@@ -235,8 +246,8 @@ try {
 } catch (err) { console.warn("3D nicht verfügbar:", err); $("setup").classList.add("flat"); }
 for (const s of CONFIG.spiele) if (PAL.length <= N) PAL.push({ bg: "#1d0d4d", glow: "#6a35ea", word: "#9a70ff" });
 const sheets = view.querySelectorAll(".sheet");
-const extras = await import("./extras.js?v=25").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
-const gaps = await import("./gaps.js?v=25").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
+const extras = await import("./extras.js?v=26").then(x => x.default({ $, make, say, tr, num, go, tone, calm, clamp, drawer, frame, arena: () => gl?.arena, wake: () => queue() })).catch(err => { console.warn("Extras nicht verfügbar:", err); });
+const gaps = await import("./gaps.js?v=26").then(x => x.default({ $, make, clamp, calm, click, name: CONFIG.name, games: { list: CONFIG.spiele, dev: P }, pictures, devColor, playing: () => !!musik?.on() })).catch(err => { console.warn("Übergänge nicht verfügbar:", err); });
 const paint = (e, i, p) => { if (e.dataset.i !== String(i)) { e.dataset.i = i; e.style.setProperty("--bg", p.bg); e.style.setProperty("--glow", p.glow); } };
 // Farbwechsel als schräger Schnitt, der mit dem Objekt durchs Bild zieht
 const wipe = (pair, c, max, color) => { const a = Math.min(max, Math.floor(c)), b = Math.min(max, a + 1), k = c - a, x = 115 - k * 130; paint(pair[0], a, color(a)); paint(pair[1], b, color(b)); pair[1].style.clipPath = `polygon(${x + 14}% 0,130% 0,130% 100%,${x - 14}% 100%)`; pair[1].style.visibility = k > .001 ? "visible" : "hidden"; };
@@ -289,7 +300,7 @@ function tick(ms) {
     gl?.dev?.(t, calm ? 5 : dt, dev, calm ? 1 : smooth((r + .72) / .66));
   }
   // Erst wird der Link lesbar, danach fliegt das passende Teil in den PC
-  const phone = innerWidth < 760, from = phone ? .78 : .68, span = phone ? .24 : .28;
+  const phone = innerWidth < 760, from = phone ? .78 : .68, span = phone ? .2 : .28;
   const ps = gear.map(d => { const y = d.getBoundingClientRect().top / innerHeight, p = clamp((.96 - y) / .18); if (d.p !== p) d.style.setProperty("--p", (d.p = p).toFixed(3)); return clamp((from - y) / span); });
   gl?.pc?.(t, ps, calm ? 1 : dt);
   gl?.yard?.(t, dt);
