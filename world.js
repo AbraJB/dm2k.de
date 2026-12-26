@@ -437,7 +437,7 @@ export function computer() {
   mesh(box(.07, 3.36, .07, .02), black, -1.38, 0, .88, c); // vorne rechts stößt Glas an Glas, wie beim echten H6 Flow
   for (const [x, z] of [[-1.1, -.65], [.4, -.65], [-1.1, .65], [1.1, .65]]) mesh(new T.CylinderGeometry(.13, .1, .14, 24), black, x, -1.85, z, c);
   for (let i = 0; i < 3; i++) { const f = fan(.44, 1, 1.06 - i * 1.02, -.46, c, i % 2 ? lilac : green); f.rotation.y = -.72; } const back = fan(.42, -1.32, 1, -.2, c, lilac); back.rotation.y = Math.PI / 2;
-  const side = mesh(new T.PlaneGeometry(2.74, 3.32), glass, 0, 0, .93, c), front = mesh(new T.PlaneGeometry(1.12, 3.32).rotateY(Math.PI / 2), glass, 1.44, 0, .365, c);
+  const pane = glass.clone(), side = mesh(new T.PlaneGeometry(2.74, 3.32), pane, 0, 0, .93, c), front = mesh(new T.PlaneGeometry(1.12, 3.32).rotateY(Math.PI / 2), glass, 1.44, 0, .365, c);
   // Mainboard
   const b = part([-.6, 1.2, 4.2], [-.5, .8, .3]);
   mesh(box(1.75, 2, .05, .02), pcb, -.35, .55, -.84, b); mesh(box(.3, .8, .22, .05), violet, -1.02, 1, -.72, b); mesh(box(.75, .24, .2, .05), violet, -.42, 1.4, -.72, b); mesh(box(.5, .4, .1, .04), violet, .2, -.2, -.78, b); mesh(box(.42, .42, .05, .01), steel, -.42, .85, -.8, b);
@@ -448,7 +448,7 @@ export function computer() {
   const v = part([2.6, -.8, 3.6], [.4, -1.2, .4]), gx = -.4;
   mesh(box(1.84, .34, 1.02, .07), black, gx, -.22, -.22, v); mesh(box(1.86, .035, 1.06, .012), pcb, gx, -.03, -.24, v); mesh(box(.95, .05, .12, .01), steel, -.45, -.01, -.79, v); mesh(box(.03, .5, 1.02, .01), steel, -1.325, -.2, -.24, v);
   for (let i = 0; i < 5; i++) { const w = mesh(box(.05, .012, .6, .004), violet, gx - .62 + i * .09, -.008, -.2, v); w.rotation.y = .5; }
-  mesh(box(1.72, .03, .02, .008), lilac, gx, -.345, .29, v); { const t = document.createElement("canvas"); t.width = 512; t.height = 96; const x = t.getContext("2d"); x.font = "900 84px Anybody, sans-serif"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText("RADEON", 8, 52); const q = new T.CanvasTexture(t), m = new T.MeshStandardMaterial({ color: "#000", emissive: "#cbb5ff", emissiveMap: q, alphaMap: q, transparent: true, emissiveIntensity: 1.6 }); lit.push([m, 1.6]); mesh(new T.PlaneGeometry(.92, .1725), m, gx - .3, -.19, .292, v); }
+  mesh(box(1.72, .03, .02, .008), lilac, gx, -.345, .29, v); { const t = document.createElement("canvas"); t.width = 2048; t.height = 384; const x = t.getContext("2d"); x.scale(4, 4); x.font = "900 84px Anybody, sans-serif"; x.textBaseline = "middle"; x.fillStyle = "#fff"; x.fillText("RADEON", 8, 52); const q = new T.CanvasTexture(t); q.anisotropy = 8; const m = new T.MeshStandardMaterial({ color: "#000", emissive: "#cbb5ff", emissiveMap: q, alphaMap: q, transparent: true, emissiveIntensity: 1.6 }); lit.push([m, 1.6]); mesh(new T.PlaneGeometry(.92, .1725), m, gx - .3, -.19, .292, v); }
   mesh(box(.5, .16, .02, .01), violet, gx + .58, -.19, .285, v); for (let i = 0; i < 3; i++) { const f = fan(.27, gx - .59 + i * .59, -.385, -.22, v, green, false); f.rotation.x = Math.PI / 2; }
   // Prozessor
   const u = part([-1.2, 2.6, 3.2], [1.6, 1.2, 1.6]); mesh(box(.36, .36, .04, .01), mat("#1c8a36"), -.42, .85, -.765, u); mesh(box(.29, .29, .05, .03), steel, -.42, .85, -.735, u); mesh(box(.12, .12, .01, .004), green, -.42, .85, -.706, u);
@@ -478,7 +478,7 @@ export function computer() {
   // Jedes Teil fliegt erst vor seinen Platz und schiebt sich dann gerade hinein. Der Ablauf läuft nach Zeit, damit beim Anhalten nichts halb eingebaut hängen bleibt.
   side.userData.keep = front.userData.keep = true; for (const l of cordMeshes) l.userData.keep = true; plugs.forEach(q => { q.userData.keep = true; }); parts.forEach(q => fuse(q.p));
   let power = 0, end = 0, flash = 0, speed = .5; const want = parts.map(() => false), go = parts.map(() => 0), ease = x => x * x * (3 - 2 * x), soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
-  return { g, size: 4.5, all() { parts.forEach(q => { q.p.visible = true; }); hero.g.visible = side.visible = front.visible = true; plugs.forEach(q => { q.visible = true; }); }, act() { hero.punch(); flash = 1; }, update(t, ps, dt) {
+  return { g, size: 4.5, offen: 0, get fertig() { return end >= 1 && power > .8; }, all() { parts.forEach(q => { q.p.visible = true; }); hero.g.visible = side.visible = front.visible = true; plugs.forEach(q => { q.visible = true; }); }, act() { hero.punch(); flash = 1; }, update(t, ps, dt) {
     const n = parts.length, now = dt >= 1; let behind = 0;
     for (let i = 0; i < n; i++) { const q = ps[i] ?? 1; if (q > .4) want[i] = true; else if (q < .15) want[i] = false; if (want[i] !== go[i] > .5) behind++; }
     speed += (.5 + Math.max(0, behind - 1) * .09 - speed) * (1 - Math.exp(-dt * 2)); const pace = dt * speed;
@@ -494,7 +494,8 @@ export function computer() {
     const at = (a, b) => ease(Math.min(1, Math.max(0, (end - a) / (b - a)))), plug = at(0, .3), hop = at(.22, .5), shut = at(.45, .68), on = end > .66 ? 1 : 0;
     cordMeshes.forEach(({ geometry: q }) => { q.setDrawRange(0, Math.floor(plug * 48) * 48); }); plugs.forEach(q => { q.visible = plug > .97; });
     hero.g.visible = hop > .001; hero.g.position.set(.72, -.995 + Math.sin(hop * Math.PI) * .5, .46 + (1 - hop) * 2.2); hero.g.scale.setScalar(Math.min(1, hop * 3) * .97); hero.update(t, dt);
-    side.visible = front.visible = shut > .001; side.position.z = .93 + (1 - shut) * 1.1; front.position.x = 1.44 + (1 - shut) * 1.1; glass.opacity = .13 * shut;
+    const pull = shut * (1 - this.offen); side.visible = pull > .001; front.visible = shut > .001; side.position.z = .93 + (1 - pull) * 1.1; pane.opacity = .13 * pull; // offen: Seitenglas fährt für den Kameraflug weg
+    front.position.x = 1.44 + (1 - shut) * 1.1; glass.opacity = .13 * shut;
     power += (on - power) * (now ? 1 : 1 - Math.exp(-dt * 2.6)); flash *= Math.exp(-dt * 2.2);
     fans.forEach((f, i) => { f.rotation.z -= Math.min(dt, .1) * (.6 + power * (13 + i % 3)); });
     lit.forEach(([m, p], i) => { m.emissiveIntensity = p * (.2 + power * (.85 + Math.sin(t * 2.6 + i * 2) * .22) + flash * .8); });

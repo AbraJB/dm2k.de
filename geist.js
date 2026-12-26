@@ -1,6 +1,6 @@
 // Der Geist: schwebt als kleiner 3D-Begleiter über die Seite, weicht den Texten aus und gibt Tipps zu den Geheimcodes.
 // Ein- und ausschalten in config.js über "geist". Alle Sprüche stehen hier, links Deutsch, rechts Englisch.
-import { T, mat, glow, mesh, puff, GREEN, VIOLET, BLACK, WHITE } from "./world.js?v=31";
+import { T, mat, glow, mesh, puff, GREEN, VIOLET, BLACK, WHITE } from "./world.js?v=32";
 
 const TEXT = {
   hallo: ["Buh! Tipp mich an, ich kenne die Geheimcodes dieser Seite.", "Boo! Tap me, I know the secret codes on this page."],
@@ -30,6 +30,8 @@ const TEXT = {
     tresor: ["700 Jahre Knast? Für mich ein verlängertes Wochenende.", "700 years in jail? That's a long weekend for me."],
     developing: ["Das hier ist selbst programmiert. Ich hab nur zugeschaut.", "This was all coded in-house. I just watched."],
     setup: ["Tipp mal auf den PC. Da drin ist es schön warm.", "Tap the PC. It's nice and warm in there."],
+    flug: ["Ich kenn den Weg, ich wohn hier drin.", "I know the way, I live in here."],
+    finale: ["Fass die Buchstaben ruhig mal an. Die halten das aus.", "Go ahead, touch the letters. They can take it."],
     anime: ["Tipp auf ein Cover, dann zeigt dir das Heft den Anime.", "Tap a cover and the book shows you that anime."],
     gaestebuch: ["Schreib was Nettes rein. Ich kann nur Buh.", "Write something nice. All I can write is boo."],
     unten: ["Schon ganz unten? Dann spiel doch eine Runde mit.", "All the way down already? Then join in for a round."],
@@ -101,7 +103,7 @@ export default ({ $, make, clamp, calm, tone, spoken, language, environment }) =
 
   // ---------- Platz suchen ----------
   // Prüft Stellen am linken und rechten Rand und nimmt die, an der am wenigsten Text und Knöpfe liegen
-  const WATCH = "a,button,h3,p,dt,dd,li,input,strong,#dots,footer h2,section h2,.cards canvas,dialog[open]";
+  const WATCH = "a,button,h3,p,dt,dd,li,input,strong,#dots,footer h2,section h2,.cards canvas,.frei,dialog[open]";
   function place() {
     const r = size * .36, rects = [];
     for (const e of document.querySelectorAll(WATCH)) {
@@ -132,7 +134,7 @@ export default ({ $, make, clamp, calm, tone, spoken, language, environment }) =
   const touch = matchMedia("(pointer: coarse)").matches, found = () => { let s = ""; try { s = localStorage.getItem("codes") || ""; } catch {} return s.split(","); };
   function hint() { const left = Object.keys(TEXT.codes).filter(c => !found().includes(c)); return !left.length ? TEXT.alle : touch ? left.length < 3 ? TEXT.mehr : TEXT.handy : TEXT.codes[left[tip++ % left.length]]; }
   function spot() {
-    const at = [...document.querySelectorAll("#stage,#developing,#setup,#anime,#gaestebuch,footer")].find(e => { const q = e.getBoundingClientRect(); return q.top <= H * .5 && q.bottom > H * .5; }); if (!at) return null;
+    const at = [...document.querySelectorAll("#stage,#developing,#setup,#flug,#anime,#gaestebuch,#finale,footer")].find(e => { const q = e.getBoundingClientRect(); return q.top <= H * .5 && q.bottom > H * .5; }); if (!at) return null;
     if (at.id === "stage") { const i = [...$("dots").children].findIndex(d => d.ariaCurrent === "true"); return i > 0 ? TEXT.orte[CONFIG.spiele[i - 1].bild] : touch ? null : TEXT.orte.start; }
     return TEXT.orte[at.id || "unten"];
   }
